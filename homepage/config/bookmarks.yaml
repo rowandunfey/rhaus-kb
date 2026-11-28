@@ -1,0 +1,19 @@
+- Knowledge base:
+    - RHaus KB:
+        - abbr: KB
+          href: /kb/
+          target: _self
+          description: Always-current notes on the whole setup
+    - KB repo:
+        - abbr: GH
+          href: https://github.com/rowandunfey/rhaus-kb
+- Admin:
+    - Proxmox:
+        - abbr: PX
+          href: https://192.168.4.50:8006
+    - Pi-hole admin:
+        - abbr: PH
+          href: http://192.168.4.48/admin/
+    - Hue Bridge:
+        - abbr: HU
+          href: http://192.168.4.25/

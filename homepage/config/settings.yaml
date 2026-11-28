@@ -1,0 +1,24 @@
+title: RHaus
+description: Home server dashboard and knowledge base
+theme: dark
+color: slate
+headerStyle: clean
+statusStyle: dot
+hideVersion: true
+target: _blank
+layout:
+  Server:
+    style: row
+    columns: 3
+  Media:
+    style: row
+    columns: 3
+  Music:
+    style: row
+    columns: 4
+  Smart home:
+    style: row
+    columns: 3
+  Network:
+    style: row
+    columns: 3

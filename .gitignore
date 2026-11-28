@@ -1,0 +1,4 @@
+secrets.env
+kb/site/
+homepage/config/logs/
+__pycache__/

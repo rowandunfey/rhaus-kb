@@ -1,0 +1,10 @@
+# Changelog
+
+Changes made to the setup, newest first.
+
+| Date | Change |
+| --- | --- |
+| 2026-11-28 | Created LXC 110 "rhaus" (Homepage dashboard + this KB) at 192.168.4.42 |
+| 2026-11-28 | Pi-hole: fixed the HaGeZi TIF list URL (stray `]`) |
+| 2026-11-28 | Boot order: Roon (101) before musicworker (102) with a 60 s delay; restarted slskd |
+| 2026-11-27 | WD My Passport 4 TB wiped and formatted ext4 `server-data` for the P50 |

@@ -1,0 +1,22 @@
+# RHaus dashboard stack on LXC 110 (192.168.4.42). Secrets come from /opt/rhaus/secrets.env (root-only, not in git).
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    restart: unless-stopped
+    env_file: /opt/rhaus/secrets.env
+    environment:
+      HOMEPAGE_ALLOWED_HOSTS: "192.168.4.42,rhaus,rhaus.lan,localhost"
+      TZ: America/New_York
+    volumes:
+      - ./homepage/config:/app/config
+    expose: ["3000"]
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy
+    restart: unless-stopped
+    ports: ["80:80"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./kb/site:/srv/kb:ro
+    depends_on: [homepage]

@@ -1,0 +1,31 @@
+# Server (P50)
+
+A Lenovo P50 at **192.168.4.50**: i7-6820HQ, 64 GB RAM, Proxmox VE. Guests, resources, disks and backups are on [Server (live)](live/server.md).
+
+## Guests and what they do
+
+| ID | Name | Role |
+| --- | --- | --- |
+| 100 | homeassistant | Home Assistant OS, also Music Assistant on :8095 |
+| 101 | roon | Roon Server (Ubuntu). USB device 059f:1070 passed through (LaCie drive, guess) |
+| 102 | musicworker | Album Scout (:8484) and slskd (Docker, :5030) |
+| 103 | shelflights | Govee shelf light engine (:8787). The only guest with a static IP (.51) |
+| 104 | sabnzbd | Usenet downloader (:7777) |
+| 105 | prowlarr | Indexer manager (:9696) |
+| 106 | radarr | Movies (:7878) |
+| 107 | sonarr | TV (:8989) |
+| 108 | jellyfin | Media server (:8096) |
+| 109 | recyclarr | Syncs TRaSH Guides custom formats into Radarr and Sonarr |
+| 110 | rhaus | This dashboard (Homepage) and KB, port 80. See the [Runbook](runbook.md) |
+
+LXCs 103 to 109 came from the community-scripts (tteck) installers. Guest disks live on `local-lvm`, a thin pool on the Micron NVMe.
+Tailscale's apt repo is set up on the host.
+
+## Boot order
+
+Roon (VM 101) boots before musicworker so its SMB share is up when slskd mounts it (see [Music](music.md)). The dashboard (110) starts last.
+
+## Known gaps
+
+- No backup job: nothing on the P50 is backed up (see [Open questions](open-questions.md)).
+- No QEMU guest agent on VM 102.

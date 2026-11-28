@@ -1,0 +1,40 @@
+site_name: RHaus KB
+site_url: http://192.168.4.42/kb/
+site_description: Rowan's home network, server, media and smart home
+theme:
+  name: material
+  palette:
+    - scheme: slate
+      primary: blue grey
+      toggle: {icon: material/brightness-4, name: Light mode}
+    - scheme: default
+      primary: blue grey
+      toggle: {icon: material/brightness-7, name: Dark mode}
+  features: [navigation.sections, navigation.top, search.highlight, content.code.copy]
+plugins: [search]
+markdown_extensions:
+  - admonition
+  - tables
+  - attr_list
+  - toc: {permalink: true}
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tasklist: {custom_checkbox: true}
+nav:
+  - Home: index.md
+  - Live status:
+      - Server: live/server.md
+      - Apps: live/apps.md
+      - Refresh log: live/refresh-log.md
+  - Notes:
+      - Network: network.md
+      - Server (P50): server.md
+      - Media stack: media.md
+      - Music: music.md
+      - Smart home: smart-home.md
+      - Storage and archive: storage.md
+      - Access: access.md
+  - Upkeep:
+      - Open questions: open-questions.md
+      - Runbook: runbook.md
+      - Changelog: changelog.md

@@ -1,0 +1,10 @@
+:80 {
+	redir /kb /kb/ 308
+	handle_path /kb/* {
+		root * /srv/kb
+		file_server
+	}
+	handle {
+		reverse_proxy homepage:3000
+	}
+}

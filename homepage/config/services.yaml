@@ -1,0 +1,149 @@
+- Server:
+    - P50 (Proxmox):
+        icon: proxmox.png
+        href: https://192.168.4.50:8006
+        description: Proxmox VE host, 192.168.4.50
+        widget:
+          type: proxmox
+          url: https://192.168.4.50:8006
+          username: "{{HOMEPAGE_VAR_PVE_TOKEN_ID}}"
+          password: "{{HOMEPAGE_VAR_PVE_TOKEN_SECRET}}"
+          node: p50
+    - Pi-hole:
+        icon: pi-hole.png
+        href: http://192.168.4.48/admin/
+        description: DNS and ad blocking, 192.168.4.48
+        widget:
+          type: pihole
+          url: http://192.168.4.48
+          version: 6
+          key: "{{HOMEPAGE_VAR_PIHOLE_APP_PASSWORD}}"
+    - Recyclarr:
+        icon: recyclarr.png
+        description: TRaSH profile sync (LXC 109, no web UI)
+        ping: 192.168.4.41
+        proxmoxNode: p50
+        proxmoxVMID: 109
+        proxmoxType: lxc
+
+- Media:
+    - Jellyfin:
+        icon: jellyfin.png
+        href: http://192.168.4.40:8096
+        description: Movies and TV (LXC 108)
+        proxmoxNode: p50
+        proxmoxVMID: 108
+        proxmoxType: lxc
+        widget:
+          type: jellyfin
+          url: http://192.168.4.40:8096
+          key: "{{HOMEPAGE_VAR_JELLYFIN_API_KEY}}"
+          enableBlocks: true
+          enableNowPlaying: true
+    - Radarr:
+        icon: radarr.png
+        href: http://192.168.4.29:7878
+        description: Movies (LXC 106)
+        proxmoxNode: p50
+        proxmoxVMID: 106
+        proxmoxType: lxc
+        widget:
+          type: radarr
+          url: http://192.168.4.29:7878
+          key: "{{HOMEPAGE_VAR_RADARR_API_KEY}}"
+    - Sonarr:
+        icon: sonarr.png
+        href: http://192.168.4.38:8989
+        description: TV (LXC 107)
+        proxmoxNode: p50
+        proxmoxVMID: 107
+        proxmoxType: lxc
+        widget:
+          type: sonarr
+          url: http://192.168.4.38:8989
+          key: "{{HOMEPAGE_VAR_SONARR_API_KEY}}"
+    - SABnzbd:
+        icon: sabnzbd.png
+        href: http://192.168.4.39:7777
+        description: Usenet downloads (LXC 104)
+        proxmoxNode: p50
+        proxmoxVMID: 104
+        proxmoxType: lxc
+        widget:
+          type: sabnzbd
+          url: http://192.168.4.39:7777
+          key: "{{HOMEPAGE_VAR_SABNZBD_API_KEY}}"
+    - Prowlarr:
+        icon: prowlarr.png
+        href: http://192.168.4.27:9696
+        description: Indexers (LXC 105)
+        proxmoxNode: p50
+        proxmoxVMID: 105
+        proxmoxType: lxc
+        widget:
+          type: prowlarr
+          url: http://192.168.4.27:9696
+          key: "{{HOMEPAGE_VAR_PROWLARR_API_KEY}}"
+
+- Music:
+    - Roon Server:
+        icon: roon.png
+        description: Music library and playback (VM 101)
+        siteMonitor: http://192.168.4.20:9330
+        proxmoxNode: p50
+        proxmoxVMID: 101
+    - Album Scout:
+        icon: mdi-album
+        href: http://192.168.4.21:8484
+        description: Album finder (musicworker, VM 102)
+        siteMonitor: http://192.168.4.21:8484
+        proxmoxNode: p50
+        proxmoxVMID: 102
+    - slskd:
+        icon: slskd.png
+        href: http://192.168.4.21:5030
+        description: Soulseek client (Docker on musicworker)
+        siteMonitor: http://192.168.4.21:5030
+    - Music Assistant:
+        icon: music-assistant.png
+        href: http://192.168.4.15:8095
+        description: Runs inside Home Assistant
+        siteMonitor: http://192.168.4.15:8095
+
+- Smart home:
+    - Home Assistant:
+        icon: home-assistant.png
+        href: http://192.168.4.15
+        description: VM 100
+        proxmoxNode: p50
+        proxmoxVMID: 100
+        widget:
+          type: homeassistant
+          url: http://192.168.4.15
+          key: "{{HOMEPAGE_VAR_HA_TOKEN}}"
+    - Shelf Lights:
+        icon: mdi-lightbulb-group
+        href: http://192.168.4.51:8787
+        description: Govee shelf engine (LXC 103)
+        siteMonitor: http://192.168.4.51:8787
+        proxmoxNode: p50
+        proxmoxVMID: 103
+        proxmoxType: lxc
+    - Hue Bridge:
+        icon: philips-hue.png
+        href: http://192.168.4.25/
+        description: Not yet in Home Assistant
+        ping: 192.168.4.25
+
+- Network:
+    - eero router:
+        icon: eero.png
+        description: Gateway 192.168.4.1, managed in the eero app
+        ping: 192.168.4.1
+    - RHaus (this dashboard):
+        icon: homepage.png
+        href: /kb/
+        description: LXC 110, 192.168.4.42
+        proxmoxNode: p50
+        proxmoxVMID: 110
+        proxmoxType: lxc

@@ -1,9 +1,9 @@
 # Server (live)
 
 !!! info "Generated"
-    This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-11-28 15:10 EST**. Edits here are overwritten; put notes in the other pages.
+    This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-11-28 15:11 EST**. Edits here are overwritten; put notes in the other pages.
 
-**P50** runs Proxmox VE 9.3.1 (kernel 7.0.14-30-pve), up 17h. RAM 24.6 GB of 62.6 GB used, CPU 4%, load 3.13 1.25 0.67. 11 guests, 11 running.
+**P50** runs Proxmox VE 9.3.1 (kernel 7.0.14-30-pve), up 17h. RAM 24.3 GB of 62.6 GB used, CPU 29%, load 3.26 1.45 0.76. 11 guests, 11 running.
 
 
 ## Guests
@@ -26,9 +26,9 @@
 
 | Storage | Type | Used | Total | Use |
 | --- | --- | --- | --- | --- |
-| backup | dir | 123.8 GB | 3666.4 GB | 3% |
 | local | dir | 25.5 GB | 93.9 GB | 27% |
 | local-lvm | lvmthin | 104.8 GB | 347.9 GB | 30% |
+| backup | dir | 125.6 GB | 3666.4 GB | 3% |
 
 ## Disks
 

@@ -7,6 +7,9 @@ statusStyle: dot
 hideVersion: true
 target: _blank
 layout:
+  Knowledge base:
+    style: row
+    columns: 3
   Server:
     style: row
     columns: 3

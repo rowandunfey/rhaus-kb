@@ -1,3 +1,20 @@
+- Knowledge base:
+    - RHaus KB:
+        icon: mdi-book-open-variant
+        href: /kb/
+        target: _self
+        description: Notes on the whole setup, searchable
+    - Live status:
+        icon: mdi-pulse
+        href: /kb/live/server/
+        target: _self
+        description: Guests, disks, backups and app health, refreshed nightly
+    - Open questions:
+        icon: mdi-help-circle-outline
+        href: /kb/open-questions/
+        target: _self
+        description: Things still to decide or fix
+
 - Server:
     - P50 (Proxmox):
         icon: proxmox.png
@@ -38,6 +55,7 @@
           type: jellyfin
           url: http://192.168.4.40:8096
           key: "{{HOMEPAGE_VAR_JELLYFIN_API_KEY}}"
+          version: 2
           enableBlocks: true
           enableNowPlaying: true
     - Radarr:
@@ -89,7 +107,7 @@
     - Roon Server:
         icon: roon.png
         description: Music library and playback (VM 101)
-        siteMonitor: http://192.168.4.20:9330
+        ping: 192.168.4.20
         proxmoxNode: p50
         proxmoxVMID: 101
     - Album Scout:
@@ -130,14 +148,14 @@
         proxmoxVMID: 103
         proxmoxType: lxc
     - Hue Bridge:
-        icon: philips-hue.png
+        icon: mdi-lightbulb-on-outline
         href: http://192.168.4.25/
         description: Not yet in Home Assistant
         ping: 192.168.4.25
 
 - Network:
     - eero router:
-        icon: eero.png
+        icon: mdi-router-wireless
         description: Gateway 192.168.4.1, managed in the eero app
         ping: 192.168.4.1
     - RHaus (this dashboard):

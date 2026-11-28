@@ -1,7 +1,7 @@
 # Apps (live)
 
 !!! info "Generated"
-    This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-11-28 15:11 EST**. Edits here are overwritten; put notes in the other pages.
+    This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-11-28 16:04 EST**. Edits here are overwritten; put notes in the other pages.
 
 7 of 7 apps answered their API; 9 of 9 web endpoints are up.
 
@@ -10,13 +10,13 @@
 
 | App | Address | Version | Detail | Health |
 | --- | --- | --- | --- | --- |
-| Radarr | http://192.168.4.29:7878 | 7.0.3.10918 | 3 movies; root free 3.46 TB | OK |
+| Radarr | http://192.168.4.29:7878 | 7.0.3.10918 | 3 movies; root free 3.40 TB | OK |
 | Sonarr | http://192.168.4.38:8989 | 4.0.20.3014 | 0 series | OK |
 | Prowlarr | http://192.168.4.27:9696 | 3.1.0.5799 | indexers: DrunkenSlug | OK |
-| SABnzbd | http://192.168.4.39:7777 | 5.1.3 | 0 in queue, Idle, 3540.83 GB free | OK |
+| SABnzbd | http://192.168.4.39:7777 | 5.1.3 | 0 in queue, Idle, 3486.44 GB free | OK |
 | Jellyfin | http://192.168.4.40:8096 | 12.4.0 | 3 movies, 0 series, 0 episodes | OK |
 | Home Assistant | http://192.168.4.15 | 2026.11.2 | 0 automations, 1 lights, 9 media players | 3 warning(s) |
-| Pi-hole | http://192.168.4.48 | v6.6 | 96,622 queries/24h, 16% blocked, 1,129,429 domains on 3 lists | OK |
+| Pi-hole | http://192.168.4.48 | v6.6 | 97,225 queries/24h, 16% blocked, 1,129,429 domains on 3 lists | OK |
 
 ## Web endpoints
 

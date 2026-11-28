@@ -3,7 +3,7 @@
 - [x] Backups set up 2026-11-28 (local, on the WD disk). See [Backups and rebuild](backup-rebuild.md).
 - [ ] Offsite copy: Backblaze B2 (Rowan to set up the account).
 - [ ] Pi-hole Teleporter export needs app_sudo turned on in Pi-hole.
-- [ ] Is Roon's music library on the USB drive passed into VM 101?
+- [x] Roon music is on the LaCie USB drive in VM 101. Replaceable, so not backed up (Rowan, 2026-11-28).
 - [ ] Is musicworker's slskd meant to start on boot (and should its compose wait for the Roon mount)?
 - [ ] What are .23/.35 ("SHIP 2.0"), .28 (:8000) and .43 (lighttpd)?
 - [ ] Does anything besides media go on the WD `server-data` disk?

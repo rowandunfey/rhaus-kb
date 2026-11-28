@@ -27,5 +27,5 @@ Roon (VM 101) boots before musicworker so its SMB share is up when slskd mounts 
 
 ## Known gaps
 
-- No backup job: nothing on the P50 is backed up (see [Open questions](open-questions.md)).
+- Backups: nightly guest backups and host config to the WD disk. See [Backups and rebuild](backup-rebuild.md).
 - No QEMU guest agent on VM 102.

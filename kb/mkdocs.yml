@@ -37,4 +37,5 @@ nav:
   - Upkeep:
       - Open questions: open-questions.md
       - Runbook: runbook.md
+      - Backups and rebuild: backup-rebuild.md
       - Changelog: changelog.md

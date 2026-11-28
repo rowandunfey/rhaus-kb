@@ -1,0 +1,7 @@
+[Unit]
+Description=RHaus P50 host config and Pi-hole backup
+RequiresMountsFor=/mnt/storage
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/rhaus-host-backup.sh

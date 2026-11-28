@@ -3,7 +3,7 @@
 !!! info "Generated"
     This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-11-28 14:24 EST**. Edits here are overwritten; put notes in the other pages.
 
-**P50** runs Proxmox VE 9.3.1 (kernel #1), up 17h. RAM 22.8 GB of 62.6 GB used, CPU 0%, load 0.72 0.56 0.44. 11 guests, 11 running.
+**P50** runs Proxmox VE 9.3.1 (kernel 7.0.14-30-pve), up 17h. RAM 22.9 GB of 62.6 GB used, CPU 0%, load 1.33 0.74 0.50. 11 guests, 11 running.
 
 
 ## Guests
@@ -20,14 +20,14 @@
 | 107 | sonarr | LXC | running | 192.168.4.38 | 2 | 1.0 GB | 3.9 GB | 3h | yes |  |
 | 108 | jellyfin | LXC | running | 192.168.4.40 | 2 | 2.0 GB | 15.6 GB | 3h | yes |  |
 | 109 | recyclarr | LXC | running | 192.168.4.41 | 1 | 0.5 GB | 1.9 GB | 2h | yes |  |
-| 110 | rhaus | LXC | running | ? | 1 | 1.0 GB | 7.8 GB | 0h | yes | order=9,up=10 |
+| 110 | rhaus | LXC | running | 192.168.4.42 | 1 | 1.0 GB | 7.8 GB | 0h | yes | order=9,up=10 |
 
 ## Storage
 
 | Storage | Type | Used | Total | Use |
 | --- | --- | --- | --- | --- |
+| local-lvm | lvmthin | 104.8 GB | 347.9 GB | 30% |
 | local | dir | 25.5 GB | 93.9 GB | 27% |
-| local-lvm | lvmthin | 104.7 GB | 347.9 GB | 30% |
 
 ## Disks
 

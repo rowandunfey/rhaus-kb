@@ -150,7 +150,13 @@ def server_page():
         net = cfg.get("net0", "")
         mac = (re.search(r"([0-9A-Fa-f]{2}(?::[0-9A-Fa-f]{2}){5})", net) or [None])[0]
         ipm = re.search(r"ip=([\d.]+)/", net)
-        ip = ipm.group(1) + " (static)" if ipm else (macs.get(mac.lower(), "?") if mac else "?")
+        if ipm:
+            ip = ipm.group(1) + " (static)"
+        elif kind == "lxc" and g.get("status") == "running":
+            ifs = safe(f"ifaces {g['vmid']}", lambda: pve(f"/nodes/{NODE}/lxc/{g['vmid']}/interfaces"), []) or []
+            ip = next((i["inet"].split("/")[0] for i in ifs if i.get("name") == "eth0" and i.get("inet")), "?")
+        else:
+            ip = macs.get(mac.lower(), "?") if mac else "?"
         rows.append([
             g["vmid"], g["name"], "VM" if kind == "qemu" else "LXC", g.get("status"), ip,
             g.get("maxcpu"), gb(g.get("maxmem", 0)), gb(g.get("maxdisk", 0)),
@@ -165,7 +171,7 @@ def server_page():
               (f"{100 - d['wearout']}% used" if isinstance(d.get("wearout"), int) else "")] for d in disks]
     jobs = safe("pve backup jobs", lambda: pve("/cluster/backup"), []) or []
     mem = st.get("memory", {})
-    lead = (f"**P50** runs Proxmox VE {ver.get('version', '?')} (kernel {st.get('kversion', '?').split()[2] if st.get('kversion') else '?'}), "
+    lead = (f"**P50** runs Proxmox VE {ver.get('version', '?')} (kernel {st.get('kversion', '?').split()[1] if st.get('kversion') else '?'}), "
             f"up {ago(st.get('uptime'))}. RAM {gb(mem.get('used', 0))} of {gb(mem.get('total', 0))} used, "
             f"CPU {100 * st.get('cpu', 0):.0f}%, load {' '.join(st.get('loadavg', []))}. "
             f"{len(res)} guests, {sum(1 for g in res if g.get('status') == 'running')} running.")

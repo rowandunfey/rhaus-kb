@@ -4,6 +4,7 @@ Changes made to the setup, newest first.
 
 | Date | Change |
 | --- | --- |
+| 2026-11-29 | Archive: Silicon Power 2 TB backup drive imported (216,044 new files, 230 GB) into both archive copies; archive now 330,613 files, 1.14 TB. T7 Shield nearly full |
 | 2026-11-29 | Added friendly .local names for all main services (avahi aliases + Caddy on LXC 110). |
 | 2026-11-28 | RHaus nightly refresh: the systemd unit had no HOME, so git could not find its identity and the commit step failed (the 05:30 run would have failed too). Added Environment=HOME=/root |
 | 2026-11-28 | Quality: Sonarr and Radarr profiles now accept any quality, best first, with upgrades (Sonarr was WEB 2160p only, so shows with no 4K release never downloaded). Changed in the Recyclarr configs. Radarr Connect "Jellyfin" added. Searched all missing episodes |

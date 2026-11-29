@@ -4,6 +4,9 @@ Changes made to the setup, newest first.
 
 | Date | Change |
 | --- | --- |
+| 2026-11-29 | Sonarr, Radarr, Prowlarr: Authentication Required = Disabled for Local Addresses, plus Allowed Hosts and Trusted Networks `192.168.4.0/22`; services restarted. See [Access](access.md#app-logins-on-the-home-network) |
+| 2026-11-29 | SABnzbd: web username and password cleared (`inet_exposure = 0`, API key unchanged) |
+| 2026-11-29 | slskd: web login turned off (`web.authentication.disabled: true`), Album Scout API key kept |
 | 2026-11-29 | Backup Pi-hole: LXC 111 "pihole-backup" at 192.168.4.49 (Debian 13, Pi-hole v6.6, static IP, starts first). Password in `PIHOLE_BACKUP_PASSWORD`. Covered by the nightly guest backup (the job backs up all guests) |
 | 2026-11-29 | Backup Pi-hole: hourly one-way sync from the Pi with nebula-sync v0.11.3 on LXC 110 (`pihole-sync.timer`, :20); first sync verified with `pihole-compare.py` |
 | 2026-11-29 | Backup Pi-hole: `pihole-backup.local` name, dashboard tile with Pi-hole widget, and a row on the live Apps page |

@@ -14,6 +14,24 @@ What Claude (and scripts) can reach, and where the keys live. **No secret is eve
 | GitHub deploy key on LXC 110 | Read/write to `rhaus-kb` only |
 | eero | No API; reservations are in the eero app |
 
+## App logins on the home network
+
+Since 2026-11-29 the media apps open without a login prompt from devices on the home network. API keys are unchanged, so Homepage and the apps' links to each other keep working.
+
+| App | Login now | How it was done | Backup to revert |
+| --- | --- | --- | --- |
+| Sonarr, Radarr, Prowlarr (LXCs 107, 106, 105) | None from home addresses; outside addresses still get the Forms login (same username and password) | Settings, General, Security: Authentication Required = *Disabled for Local Addresses*. These versions also require **Allowed Hosts** (set to `<app>.local, <ip>, <app>, localhost`) and we set **Trusted Networks** = `192.168.4.0/22` so requests through Caddy count as local. Both take effect only after a restart | `/var/lib/<app>/config.xml.bak-auth-20261129` |
+| SABnzbd (LXC 104) | None | Username and password cleared in `[misc]` of `/root/.sabnzbd/sabnzbd.ini`. `inet_exposure = 0` keeps it to local addresses; `host_whitelist` still has `sabnzbd.local` | `/root/.sabnzbd/sabnzbd.ini.bak-auth-20261129` |
+| slskd (musicworker, VM 102) | None | `web.authentication.disabled: true` in `~/services/slskd/app/slskd.yml`; the Album Scout API key is kept | `~/services/slskd/app/slskd.yml.bak-auth-20261129` |
+| Album Scout | None (it has no login) | Nothing changed | |
+| Homepage (`rhaus.local`) | None (it has no login) | Nothing changed | |
+| Pi-hole (.48 and .49) | Still asks for a password | Left alone: nebula-sync and the dashboard use those passwords | |
+| Proxmox, Home Assistant, Jellyfin | Still ask for a login | Left alone on purpose | |
+
+A new hostname for an arr app (for example a new `.local` alias) must be added to its Allowed Hosts, or the app will refuse requests sent with that name.
+
+**To revert one app:** stop its service, copy the `.bak-auth-20261129` file back over the live file, and start the service. For Sonarr on the P50: `pct exec 107 -- systemctl stop sonarr`, `pct exec 107 -- cp -p /var/lib/sonarr/config.xml.bak-auth-20261129 /var/lib/sonarr/config.xml`, `pct exec 107 -- systemctl start sonarr`. For slskd, on musicworker: copy the file back, then `docker compose restart` in `~/services/slskd`.
+
 ## Where keys live
 
 - Windows PC: `C:\Users\rowan\.rhaus\secrets.env` and the SSH key, outside OneDrive, readable only by Rowan's account.

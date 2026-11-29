@@ -11,6 +11,9 @@ LXC **110 "rhaus"** on the P50, **192.168.4.42**, Debian 13, 1 core, 1 GB RAM, 8
 | `kb/` | This KB (MkDocs Material). `kb/docs/live/` is generated |
 | `scripts/refresh.py` | Regenerates the live pages from the APIs |
 | `scripts/nightly.sh` | Pull, refresh, build the site, commit and push |
+| `scripts/status.py` | Builds `status/summary.json` for the Status tiles every 15 minutes (`rhaus-status.timer`). Thresholds for Needs attention are at its top |
+| `status/` | `host.json` (pushed by the P50) and `summary.json`. Served at `/status/`. Not in git |
+| `host/` | Copies of the scripts and timers installed on the P50 host |
 | `secrets.env` | Keys for Homepage and the refresh (root-only, not in git) |
 
 ## Common tasks
@@ -21,3 +24,14 @@ LXC **110 "rhaus"** on the P50, **192.168.4.42**, Debian 13, 1 core, 1 GB RAM, 8
 - **Update Homepage and Caddy:** `cd /opt/rhaus && docker compose pull && docker compose up -d`
 - **Logs:** `journalctl -u rhaus-refresh` and `docker logs homepage`.
 - **Rotate a key:** change it in `/opt/rhaus/secrets.env` and in the Windows PC's `secrets.env`, then `docker compose up -d`.
+
+## Status tiles
+
+- The P50 runs `/usr/local/sbin/rhaus-status.py` every 15 minutes (`rhaus-status.timer` on the host, source in `host/`). It reads pool and disk space, backup results, the mover's and host backup's last runs and the SABnzbd incomplete size, and copies `host.json` into this container with `pct push`. It changes nothing else.
+- Two minutes later `scripts/status.py` here adds Home Assistant's last backup, checks the thresholds and writes `summary.json`. The three Status tiles read it through Caddy.
+- The nightly refresh (05:30) uses the same data for the Needs attention, Storage pool and Backups sections of the live Server page.
+- If the tiles look stale: `systemctl status rhaus-status.timer` on both the P50 and this container.
+
+## Keeping the KB current
+
+Any change to the setup gets a line in the [Changelog](changelog.md) and an update to the related Notes page, in the same commit. The Needs attention list catches some drift by itself: a guest that exists in Proxmox but isn't in the [Server](server.md) table shows up there.

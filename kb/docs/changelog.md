@@ -4,6 +4,7 @@ Changes made to the setup, newest first.
 
 | Date | Change |
 | --- | --- |
+| 2026-11-28 | Dashboard: Status tiles (Needs attention, Backups, Storage pool) fed by a 15-minute host status script on the P50; live Server page gains backup results and a pool section; KB refresh moved to 05:30, after the mover |
 | 2026-11-28 | Storage pool: AKIRA SSD formatted ext4 `fast3`, mergerfs `/mnt/pool` (SSD + WD), media containers 104/106/107/108 now mount the pool. Nightly mover at 05:00 |
 | 2026-11-28 | VM 102 musicworker: disk discard + SSD emulation on, so weekly fstrim shrinks its thin disk and backups |
 | 2026-11-28 | Backups: Proxmox storage `backup` on the WD disk, nightly job `nightly-guests`, host config timer, HA daily backups |

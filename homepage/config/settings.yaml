@@ -10,6 +10,9 @@ layout:
   Knowledge base:
     style: row
     columns: 3
+  Status:
+    style: row
+    columns: 3
   Server:
     style: row
     columns: 3

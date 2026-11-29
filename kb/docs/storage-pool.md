@@ -73,7 +73,7 @@ Branches point at a subfolder (`.../pool`, `.../data`) that only exists when the
 
 ## The mover
 
-A small script on the host, run by a systemd timer at 05:00, after the backups (02:15 to about 03:00) and the KB refresh (04:00):
+A small script on the host, run by a systemd timer at 05:00, after the backups (02:15 to about 03:00). The KB refresh runs after it, at 05:30:
 
 1. For each SSD branch, find files under `media/` and `usenet/complete/` not modified for 3 days.
 2. `rsync --remove-source-files -aH` them to the same relative path under `/mnt/slow`. This works on the branches directly, not through `/mnt/pool`.
@@ -168,3 +168,4 @@ UUID=e6033773-a290-48be-908a-12a46a70ed57 /mnt/disks/fast3 ext4 defaults,noatime
 - Dry run: `rhaus-mover.sh --dry-run`. Thresholds can be overridden with `AGE_MIN` (minutes), `HIGH` and `LOW`.
 - Tested 2026-11-28 with a dummy file: it moved to the WD with its owner and date kept, and was still visible at the same path in `/mnt/pool`.
 - Reserved blocks: `fast3` set to 0% (`tune2fs -m 0`). The WD was already 0%.
+- The mover's last run, the pool's free space and the SSD tier's fill show on the dashboard's Storage pool tile and the [live Server page](live/server.md#storage-pool).

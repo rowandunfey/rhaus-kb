@@ -4,6 +4,11 @@
 		root * /srv/kb
 		file_server
 	}
+	handle_path /status/* {
+		root * /srv/status
+		header Cache-Control no-store
+		file_server
+	}
 	handle {
 		reverse_proxy homepage:3000
 	}

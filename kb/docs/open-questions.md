@@ -13,5 +13,6 @@
 - [x] Settled 2026-11-28: the KB lives here (Markdown in git, served by the dashboard), not in the Claude Doc.
 - [x] Settled: eero router, guest IPs reserved in the eero app.
 - [x] Settled: slskd runs in Docker on musicworker, port 5030.
+- [ ] Home Assistant shows no automatic backup on record and no next scheduled backup (2026-11-28). Check after its first 02:00 run; the Needs attention tile shows it until one succeeds.
 - [ ] Storage pool decisions (see [Storage pool design](storage-pool.md#decisions-for-rowan)): a third archive copy on the P50, and a second 20 TB for parity.
-- [ ] SABnzbd `usenet/incomplete` holds 430 GB of probably stuck jobs on 2026-11-29, up from 240 GB the day before (Andor S02, Fargo S05 among them). It is still growing.
+- [ ] SABnzbd `usenet/incomplete` held 240 GB of probably stuck jobs on 2026-11-28. On the evening of 2026-11-28 it was down to about 87 GB while the media folder grew to 510 GB, so most jobs seem to have finished. The Needs attention tile flags it again above 300 GB.

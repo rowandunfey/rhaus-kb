@@ -10,7 +10,7 @@ Set up 2026-11-28. No secrets belong on this page or anywhere in this repo. Wher
 | P50 host config | `/usr/local/sbin/rhaus-host-backup.sh` (timer `rhaus-host-backup.timer`), keeps 90 days | `/mnt/storage/backup/host/` | Nightly 02:15 |
 | Pi-hole (.48) | Teleporter export, same script | `/mnt/storage/backup/host/` | Sundays 02:15 |
 | All 11 guests (VMs 100-102, LXCs 103-110) | Proxmox job `nightly-guests`: vzdump, snapshot mode, zstd | Proxmox storage `backup` = `/mnt/storage/backup/dump/` | Nightly 02:30 |
-| This KB and dashboard | Git, `rowandunfey/rhaus-kb` | GitHub | Nightly 04:00 push |
+| This KB and dashboard | Git, `rowandunfey/rhaus-kb` | GitHub | Nightly 05:30 push |
 | Secrets (`C:\Users\rowan\.rhaus`) | *To do: encrypted archive* | | |
 | Offsite copy | *Later: Backblaze B2 with rclone, encrypted* | | |
 
@@ -59,7 +59,7 @@ The host archives include `/root/.ssh` and Tailscale state, so `/mnt/storage/bac
 8. **Reinstall Tailscale** on the host (`tailscale up`) and approve it in the Tailscale admin console.
 9. **Check IP reservations** in the eero app. Restored guests keep their MAC addresses, so they get the same IPs back.
 10. **Start order.** Start 101 Roon before 102 musicworker, because slskd mounts Roon's SMB share.
-11. **Recreate the jobs.** Recreate the backup job with `pvesh create /cluster/backup --id nightly-guests --schedule 02:30 --storage backup --all 1 --mode snapshot --compress zstd --notes-template '{{guestname}}'`. Reinstall the host backup script and timer from `host/` in this repo, then `systemctl enable --now rhaus-host-backup.timer`. The script also needs `/root/.config/rhaus-backup/pihole.env` (`PIHOLE_APP_PASSWORD`).
+11. **Recreate the jobs.** Recreate the backup job with `pvesh create /cluster/backup --id nightly-guests --schedule 02:30 --storage backup --all 1 --mode snapshot --compress zstd --notes-template '{{guestname}}'`. Reinstall the host backup script and timer from `host/` in this repo, then `systemctl enable --now rhaus-host-backup.timer`. Do the same for `rhaus-status.py` and its timer (they feed the dashboard's Status tiles), and the pool mover described in [Storage pool design](storage-pool.md). The script also needs `/root/.config/rhaus-backup/pihole.env` (`PIHOLE_APP_PASSWORD`).
 12. **Verify.** Open the dashboard at `http://192.168.4.42`, then run the refresh so the live pages update.
 
 ## Restore one guest

@@ -1,0 +1,6 @@
+[Unit]
+Description=RHaus dashboard status summary
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/rhaus/scripts/status.py

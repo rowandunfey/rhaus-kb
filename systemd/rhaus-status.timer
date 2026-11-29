@@ -1,0 +1,9 @@
+[Unit]
+Description=RHaus dashboard status summary every 15 minutes (2 minutes after the P50 pushes host.json)
+
+[Timer]
+OnCalendar=*:02/15
+Persistent=true
+
+[Install]
+WantedBy=timers.target

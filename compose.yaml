@@ -19,4 +19,5 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./kb/site:/srv/kb:ro
+      - ./status:/srv/status:ro
     depends_on: [homepage]

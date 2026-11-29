@@ -15,6 +15,59 @@
         target: _self
         description: Things still to decide or fix
 
+- Status:
+    - Needs attention:
+        icon: mdi-alert-circle-outline
+        href: /kb/live/server/#needs-attention
+        target: _self
+        description: Checked every 15 minutes
+        widget:
+          type: customapi
+          url: http://caddy/status/summary.json
+          refreshInterval: 300000
+          display: dynamic-list
+          mappings:
+            items: attention
+            name: title
+            label: detail
+            limit: 6
+    - Backups:
+        icon: mdi-backup-restore
+        href: /kb/live/server/#backups
+        target: _self
+        description: HA 2:00 AM, host 2:15, guests 2:30
+        widget:
+          type: customapi
+          url: http://caddy/status/summary.json
+          refreshInterval: 300000
+          mappings:
+            - field: guests_backed_up
+              label: Guests OK
+            - field: last_guest_backup
+              label: Guests
+            - field: last_host_backup
+              label: Host
+            - field: last_ha_backup
+              label: HA
+    - Storage pool:
+        icon: mdi-harddisk
+        href: /kb/live/server/#storage-pool
+        target: _self
+        description: SSD tier + WD, mover 5:00 AM
+        widget:
+          type: customapi
+          url: http://caddy/status/summary.json
+          refreshInterval: 300000
+          mappings:
+            - field: pool_free
+              label: Pool free
+            - field: ssd_used
+              label: SSD tier
+            - field: mover_last
+              label: Mover
+            - field: incomplete
+              label: Incomplete
+
 - Server:
     - P50 (Proxmox):
         icon: proxmox.png

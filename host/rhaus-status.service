@@ -1,0 +1,8 @@
+[Unit]
+Description=RHaus host status for the dashboard (LXC 110)
+
+[Service]
+Type=oneshot
+Nice=10
+IOSchedulingClass=idle
+ExecStart=/usr/local/sbin/rhaus-status.py

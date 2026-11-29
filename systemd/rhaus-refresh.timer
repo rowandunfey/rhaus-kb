@@ -2,7 +2,7 @@
 Description=Nightly RHaus KB refresh
 
 [Timer]
-OnCalendar=*-*-* 04:00
+OnCalendar=*-*-* 05:30
 Persistent=true
 RandomizedDelaySec=5m
 

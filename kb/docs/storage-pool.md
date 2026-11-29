@@ -1,7 +1,7 @@
 # Storage pool design (P50)
 
-!!! note "Status: design only, nothing built yet"
-    Written 2026-11-28. No drive has been wiped and no config changed for this. Every wipe, format and config change below needs Rowan's OK at the time, and a drive is only wiped once [Storage and archive](storage.md) marks it as archived.
+!!! note "Status: pool live since 2026-11-28 with AKIRA (`fast3`) + WD; mover not set up yet"
+    Built 2026-11-28 with Rowan's OK: AKIRA (Samsung 850 EVO, serial S21HNXAG549296V) wiped and formatted ext4 `fast3` (UUID e6033773-a290-48be-908a-12a46a70ed57), on USB. `mergerfs` installed; `/mnt/slow` = WD, `/mnt/pool` = fast3 + slow; containers 104, 106, 107 and 108 now bind-mount `/mnt/pool`. Still to do: the mover, the internal SSD (`fast1`), the 950 PRO, SnapRAID. Every further wipe or config change needs Rowan's OK, and a drive is only wiped once [Storage and archive](storage.md) marks it as archived.
 
 ## The short version
 
@@ -141,3 +141,21 @@ Once AKIRA is archived and Rowan OKs the wipe: ext4 `fast3` over USB (moving to 
 1. Settled: one SSD in the internal bay, one over USB.
 2. A third archive copy on the P50, which would also make it the single source for the B2 off-site backup (recommended).
 3. A second 20 TB as SnapRAID parity (recommended, while it's on sale).
+
+## As built (2026-11-28)
+
+`/etc/fstab` on the P50 (backup of the old one: `/etc/fstab.bak-2026-11-28-*`):
+
+```
+UUID=e6033773-a290-48be-908a-12a46a70ed57 /mnt/disks/fast3 ext4 defaults,noatime,nofail,x-systemd.device-timeout=10s 0 2
+/mnt/storage/data /mnt/slow fuse.mergerfs cache.files=off,category.create=mfs,moveonenospc=true,dropcacheonclose=true,fsname=slow,nofail,x-systemd.requires-mounts-for=/mnt/storage,x-systemd.before=pve-guests.service 0 0
+/mnt/disks/fast3/pool:/mnt/slow /mnt/pool fuse.mergerfs cache.files=off,category.create=ff,minfreespace=100G,moveonenospc=true,dropcacheonclose=true,fsname=pool,nofail,x-systemd.requires-mounts-for=/mnt/slow,x-systemd.before=pve-guests.service 0 0
+```
+
+- Mount-point folders `/mnt/disks/fast3`, `/mnt/slow` and `/mnt/pool` are immutable (`chattr +i`), so nothing can write to them on the root disk if a mount is missing.
+- `/mnt/disks/fast3/pool` is owned by 100000:100000, mode 775, matching `/mnt/storage/data` (container root in the unprivileged LXCs).
+- Bind mounts: 104, 106 and 107 use `mp0: /mnt/pool,mp=/data`; 108 uses `/mnt/pool/media` read-only. The old configs are saved as `/root/lxc-<id>.conf.bak-pool` on the host.
+- Checked after the switch: SABnzbd resumed its active download (64 MB/s), Radarr and Sonarr health are clean, Jellyfin answers, and a test write from inside 104 worked. Downloads already in progress keep writing to the WD, because they already exist there. New ones land on the SSD.
+- Not yet tested: a full reboot. After the next one, check that `/mnt/pool` mounts before the guests start.
+
+**Rollback:** stop 104, 106, 107 and 108, copy each `/root/lxc-<id>.conf.bak-pool` back to `/etc/pve/lxc/<id>.conf`, start them again, then remove the three pool lines from `/etc/fstab`. The files are untouched on the WD, except anything new that landed on the SSD, which needs copying back first.

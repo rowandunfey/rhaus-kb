@@ -23,4 +23,4 @@ One deduplicated archive holding every unique file from every old drive, boot dr
 
 Disk health and free space on the P50: [Server (live)](live/server.md).
 
-Planned P50 storage pool (mergerfs with an SSD landing tier, SnapRAID later): [Storage pool design](storage-pool.md).
+P50 storage pool (mergerfs with an SSD landing tier, live since 2026-11-28; SnapRAID later): [Storage pool design](storage-pool.md).

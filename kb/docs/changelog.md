@@ -4,6 +4,7 @@ Changes made to the setup, newest first.
 
 | Date | Change |
 | --- | --- |
+| 2026-11-28 | Quality: Sonarr and Radarr profiles now accept any quality, best first, with upgrades (Sonarr was WEB 2160p only, so shows with no 4K release never downloaded). Changed in the Recyclarr configs. Radarr Connect "Jellyfin" added. Searched all missing episodes |
 | 2026-11-28 | Jellyfin "Shows" was empty: it had last scanned at 11:59 when `/data/media/tv` was still empty, so it never watched that folder. Ran a library scan (87 episodes found) and added a Sonarr Connect "Jellyfin" that refreshes the library on every import |
 | 2026-11-28 | Dashboard: Status tiles (Needs attention, Backups, Storage pool) fed by a 15-minute host status script on the P50; live Server page gains backup results and a pool section; KB refresh moved to 05:30, after the mover |
 | 2026-11-28 | Storage pool: AKIRA SSD formatted ext4 `fast3`, mergerfs `/mnt/pool` (SSD + WD), media containers 104/106/107/108 now mount the pool. Nightly mover at 05:00 |

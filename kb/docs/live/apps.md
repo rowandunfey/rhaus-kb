@@ -13,10 +13,10 @@
 | Radarr | http://192.168.4.29:7878 | 7.0.3.10918 | 3 movies; root free 3.09 TB | OK |
 | Sonarr | http://192.168.4.38:8989 | 4.0.20.3014 | 4 series | OK |
 | Prowlarr | http://192.168.4.27:9696 | 3.1.0.5799 | indexers: altHUB, DrunkenSlug | OK |
-| SABnzbd | http://192.168.4.39:7777 | 5.1.3 | 30 in queue, Downloading, 3166.83 GB free | OK |
+| SABnzbd | http://192.168.4.39:7777 | 5.1.3 | 30 in queue, Downloading, 3163.21 GB free | OK |
 | Jellyfin | http://192.168.4.40:8096 | 12.4.0 | 3 movies, 4 series, 90 episodes | OK |
 | Home Assistant | http://192.168.4.15 | 2026.11.2 | 0 automations, 1 lights, 9 media players | 2 warning(s) |
-| Pi-hole | http://192.168.4.48 | v6.6 | 107,250 queries/24h, 22% blocked, 1,129,429 domains on 3 lists | OK |
+| Pi-hole | http://192.168.4.48 | v6.6 | 107,344 queries/24h, 22% blocked, 1,129,429 domains on 3 lists | OK |
 
 ## Web endpoints
 

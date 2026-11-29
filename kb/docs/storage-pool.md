@@ -1,7 +1,7 @@
 # Storage pool design (P50)
 
-!!! note "Status: pool live since 2026-11-28 with AKIRA (`fast3`) + WD; mover not set up yet"
-    Built 2026-11-28 with Rowan's OK: AKIRA (Samsung 850 EVO, serial S21HNXAG549296V) wiped and formatted ext4 `fast3` (UUID e6033773-a290-48be-908a-12a46a70ed57), on USB. `mergerfs` installed; `/mnt/slow` = WD, `/mnt/pool` = fast3 + slow; containers 104, 106, 107 and 108 now bind-mount `/mnt/pool`. Still to do: the mover, the internal SSD (`fast1`), the 950 PRO, SnapRAID. Every further wipe or config change needs Rowan's OK, and a drive is only wiped once [Storage and archive](storage.md) marks it as archived.
+!!! note "Status: pool live since 2026-11-28 with AKIRA (`fast3`) + WD, nightly mover on"
+    Built 2026-11-28 with Rowan's OK: AKIRA (Samsung 850 EVO, serial S21HNXAG549296V) wiped and formatted ext4 `fast3` (UUID e6033773-a290-48be-908a-12a46a70ed57), on USB. `mergerfs` installed; `/mnt/slow` = WD, `/mnt/pool` = fast3 + slow; containers 104, 106, 107 and 108 now bind-mount `/mnt/pool`. Mover installed (05:00). Still to do: the internal SSD (`fast1`), the 950 PRO, SnapRAID. Every further wipe or config change needs Rowan's OK, and a drive is only wiped once [Storage and archive](storage.md) marks it as archived.
 
 ## The short version
 
@@ -159,3 +159,12 @@ UUID=e6033773-a290-48be-908a-12a46a70ed57 /mnt/disks/fast3 ext4 defaults,noatime
 - Not yet tested: a full reboot. After the next one, check that `/mnt/pool` mounts before the guests start.
 
 **Rollback:** stop 104, 106, 107 and 108, copy each `/root/lxc-<id>.conf.bak-pool` back to `/etc/pve/lxc/<id>.conf`, start them again, then remove the three pool lines from `/etc/fstab`. The files are untouched on the WD, except anything new that landed on the SSD, which needs copying back first.
+
+### Mover (installed 2026-11-28)
+
+- Script `/usr/local/sbin/rhaus-mover.sh`, run by `rhaus-mover.timer` daily at 05:00 (`Persistent=true`, so a missed run happens at the next boot). Logs: `journalctl -u rhaus-mover`.
+- For each mounted SSD branch (`/mnt/disks/fast*/pool`), it moves files under `media/`, `usenet/complete/` and `music/` that haven't changed for 3 days to `/mnt/slow`, using `rsync -aHX --remove-source-files` at idle I/O priority. Files that are open are skipped. `usenet/incomplete/` is never touched.
+- If an SSD is still over 75% full after that, it moves the oldest files until it's under 60%. Empty folders older than an hour are removed afterwards.
+- Dry run: `rhaus-mover.sh --dry-run`. Thresholds can be overridden with `AGE_MIN` (minutes), `HIGH` and `LOW`.
+- Tested 2026-11-28 with a dummy file: it moved to the WD with its owner and date kept, and was still visible at the same path in `/mnt/pool`.
+- Reserved blocks: `fast3` set to 0% (`tune2fs -m 0`). The WD was already 0%.

@@ -145,9 +145,9 @@ def build():
         "last_guest_backup": ago(newest_guest, now),
         "last_host_backup": ago(hb.get("config"), now),
         "last_ha_backup": ago(ha, now) if ha else "none yet",
-        "pool_free": f"{size(pool.get('free'))} of {size(pool.get('total'))}" if pool.get("mounted") else "not mounted",
+        "pool_free": size(pool.get("free")) if pool.get("mounted") else "not mounted",
         "ssd_used": ", ".join(f"{s['pct']}%" for s in ssd if s.get("mounted")) or "none",
-        "mover_last": (ago(mover.get("ended"), now) + ("" if mover.get("ok") else ", failed")) if mover.get("ran") else "not run yet",
+        "mover_last": (ago(mover.get("ended"), now) + ("" if mover.get("ok") else ", failed")) if mover.get("ran") else "not yet",
         "incomplete": size(inc),
     }
     return summary, host

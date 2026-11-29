@@ -4,6 +4,7 @@ Changes made to the setup, newest first.
 
 | Date | Change |
 | --- | --- |
+| 2026-11-28 | RHaus nightly refresh: the systemd unit had no HOME, so git could not find its identity and the commit step failed (the 05:30 run would have failed too). Added Environment=HOME=/root |
 | 2026-11-28 | Friendly names: avahi on LXC 110 publishes rhaus.local, jellyfin.local, sonarr.local, radarr.local, prowlarr.local, sabnzbd.local, albumscout.local, slskd.local, shelves.local, musicassistant.local and proxmox.local; Caddy routes each to its app (proxmox.local redirects to :8006). Homepage links now use them. SABnzbd host_whitelist gains sabnzbd.local (backup sabnzbd.ini.bak-localnames-20261128) |
 | 2026-11-28 | Quality: Sonarr and Radarr profiles now accept any quality, best first, with upgrades (Sonarr was WEB 2160p only, so shows with no 4K release never downloaded). Changed in the Recyclarr configs. Radarr Connect "Jellyfin" added. Searched all missing episodes |
 | 2026-11-28 | Jellyfin "Shows" was empty: it had last scanned at 11:59 when `/data/media/tv` was still empty, so it never watched that folder. Ran a library scan (87 episodes found) and added a Sonarr Connect "Jellyfin" that refreshes the library on every import |

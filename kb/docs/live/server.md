@@ -1,34 +1,52 @@
 # Server (live)
 
 !!! info "Generated"
-    This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-11-28 20:20 EST**. Edits here are overwritten; put notes in the other pages.
+    This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-11-28 21:09 EST**. Edits here are overwritten; put notes in the other pages.
 
-**P50** runs Proxmox VE 9.3.1 (kernel 7.0.14-30-pve), up 22h. RAM 23.4 GB of 62.6 GB used, CPU 10%, load 5.08 4.94 4.91. 11 guests, 11 running.
+**P50** runs Proxmox VE 9.3.1 (kernel 7.0.14-30-pve), up 23h. RAM 23.1 GB of 62.6 GB used, CPU 10%, load 2.70 3.86 5.68. 11 guests, 11 running.
 
+
+## Needs attention
+
+- **Home Assistant has no automatic backup on record**: check Settings, System, Backups in HA
+
+The same list is on the dashboard's Needs attention tile, updated every 15 minutes. Thresholds are at the top of `scripts/status.py`.
 
 ## Guests
 
 | ID | Name | Type | Status | IP | Cores | RAM | Disk | Uptime | On boot | Startup |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 100 | homeassistant | VM | running | 192.168.4.15 | 4 | 8.0 GB | 32.0 GB | 22h | yes |  |
-| 101 | roon | VM | running | 192.168.4.20 | 4 | 8.0 GB | 96.0 GB | 22h | yes | order=1,up=60 |
+| 100 | homeassistant | VM | running | 192.168.4.15 | 4 | 8.0 GB | 32.0 GB | 23h | yes |  |
+| 101 | roon | VM | running | 192.168.4.20 | 4 | 8.0 GB | 96.0 GB | 23h | yes | order=1,up=60 |
 | 102 | musicworker | VM | running | 192.168.4.21 | 2 | 4.0 GB | 64.0 GB | 1h | yes | order=2 |
-| 103 | shelflights | LXC | running | 192.168.4.51 (static) | 1 | 0.2 GB | 1.9 GB | 22h | yes |  |
-| 104 | sabnzbd | LXC | running | 192.168.4.39 | 2 | 2.0 GB | 4.8 GB | 22h | yes |  |
-| 105 | prowlarr | LXC | running | 192.168.4.27 | 2 | 1.0 GB | 3.9 GB | 21h | yes |  |
-| 106 | radarr | LXC | running | 192.168.4.29 | 2 | 1.0 GB | 3.9 GB | 21h | yes |  |
-| 107 | sonarr | LXC | running | 192.168.4.38 | 2 | 1.0 GB | 3.9 GB | 9h | yes |  |
-| 108 | jellyfin | LXC | running | 192.168.4.40 | 2 | 2.0 GB | 15.6 GB | 9h | yes |  |
-| 109 | recyclarr | LXC | running | 192.168.4.41 | 1 | 0.5 GB | 1.9 GB | 7h | yes |  |
+| 103 | shelflights | LXC | running | 192.168.4.51 (static) | 1 | 0.2 GB | 1.9 GB | 23h | yes |  |
+| 104 | sabnzbd | LXC | running | 192.168.4.39 | 2 | 2.0 GB | 4.8 GB | 0h | yes |  |
+| 105 | prowlarr | LXC | running | 192.168.4.27 | 2 | 1.0 GB | 3.9 GB | 22h | yes |  |
+| 106 | radarr | LXC | running | 192.168.4.29 | 2 | 1.0 GB | 3.9 GB | 0h | yes |  |
+| 107 | sonarr | LXC | running | 192.168.4.38 | 2 | 1.0 GB | 3.9 GB | 0h | yes |  |
+| 108 | jellyfin | LXC | running | 192.168.4.40 | 2 | 2.0 GB | 15.6 GB | 0h | yes |  |
+| 109 | recyclarr | LXC | running | 192.168.4.41 | 1 | 0.5 GB | 1.9 GB | 8h | yes |  |
 | 110 | rhaus | LXC | running | 192.168.4.42 | 1 | 1.0 GB | 7.8 GB | 6h | yes | order=9,up=10 |
 
 ## Storage
 
 | Storage | Type | Used | Total | Use |
 | --- | --- | --- | --- | --- |
-| local | dir | 25.6 GB | 93.9 GB | 27% |
 | local-lvm | lvmthin | 104.9 GB | 347.9 GB | 30% |
-| backup | dir | 733.2 GB | 3666.4 GB | 20% |
+| local | dir | 25.6 GB | 93.9 GB | 27% |
+| backup | dir | 713.3 GB | 3666.4 GB | 19% |
+
+## Storage pool
+
+| Branch | Path | Used | Free | Use |
+| --- | --- | --- | --- | --- |
+| Pool (all branches) | /mnt/pool | 779.7 GB | 3344.1 GB | 19% |
+| Hard-drive tier | /mnt/slow | 713.3 GB | 2953.1 GB | 20% |
+| SSD tier `fast3` | /mnt/disks/fast3 | 66.4 GB | 390.9 GB | 15% |
+
+The mover has not run on its timer yet.
+
+SABnzbd `usenet/incomplete`: **87 GB**.
 
 ## Disks
 
@@ -36,6 +54,7 @@
 | --- | --- | --- | --- | --- | --- |
 | /dev/nvme0n1 | Micron 2450 NVMe 512GB | 476.9 GB | nvme | PASSED | 3% used |
 | /dev/nvme1n1 | Samsung SSD 950 PRO 512GB | 476.9 GB | nvme | PASSED | 1% used |
+| /dev/sda | Samsung_SSD_850_EVO_500GB | 465.8 GB | hdd | PASSED |  |
 | /dev/sdb | WDC_WD40NMZW-11GX6S1 | 3726.0 GB | hdd | PASSED |  |
 
 ## Backups
@@ -43,3 +62,28 @@
 | Job | Schedule | Storage | Guests | Enabled |
 | --- | --- | --- | --- | --- |
 | nightly-guests | 02:30 | backup | all | yes |
+
+Last backup run: **2026-11-28 15:22**, OK.
+
+### Newest backup per guest
+
+| ID | Name | Newest backup | Size |
+| --- | --- | --- | --- |
+| 100 | homeassistant | 2026-11-28 15:09 | 6.2 GB |
+| 101 | roon | 2026-11-28 15:10 | 6.5 GB |
+| 102 | musicworker | 2026-11-28 15:12 | 48.6 GB |
+| 103 | shelflights | 2026-11-28 15:19 | 0.2 GB |
+| 104 | sabnzbd | 2026-11-28 15:19 | 0.3 GB |
+| 105 | prowlarr | 2026-11-28 15:20 | 0.3 GB |
+| 106 | radarr | 2026-11-28 15:20 | 0.4 GB |
+| 107 | sonarr | 2026-11-28 15:21 | 0.3 GB |
+| 108 | jellyfin | 2026-11-28 15:21 | 0.4 GB |
+| 109 | recyclarr | 2026-11-28 15:21 | 0.4 GB |
+| 110 | rhaus | 2026-11-28 15:21 | 0.8 GB |
+
+### Other backups
+
+- Host config: 2026-11-28 19:19
+- Pi-hole export (Sundays): 2026-11-28 19:19
+- Home Assistant (its own daily backup): none yet
+- Backup disk: 713.3 GB used, 2953.1 GB free

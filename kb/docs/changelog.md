@@ -4,6 +4,7 @@ Changes made to the setup, newest first.
 
 | Date | Change |
 | --- | --- |
+| 2026-11-28 | VM 102 musicworker: disk discard + SSD emulation on, so weekly fstrim shrinks its thin disk and backups |
 | 2026-11-28 | Backups: Proxmox storage `backup` on the WD disk, nightly job `nightly-guests`, host config timer, HA daily backups |
 | 2026-11-28 | Created LXC 110 "rhaus" (Homepage dashboard + this KB) at 192.168.4.42 |
 | 2026-11-28 | Pi-hole: fixed the HaGeZi TIF list URL (stray `]`) |

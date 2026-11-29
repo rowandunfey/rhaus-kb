@@ -1,24 +1,24 @@
 - Knowledge base:
     - RHaus KB:
         icon: mdi-book-open-variant
-        href: /kb/
+        href: http://rhaus.local/kb/
         target: _self
         description: Notes on the whole setup, searchable
     - Live status:
         icon: mdi-pulse
-        href: /kb/live/server/
+        href: http://rhaus.local/kb/live/server/
         target: _self
         description: Guests, disks, backups and app health, refreshed nightly
     - Open questions:
         icon: mdi-help-circle-outline
-        href: /kb/open-questions/
+        href: http://rhaus.local/kb/open-questions/
         target: _self
         description: Things still to decide or fix
 
 - Status:
     - Needs attention:
         icon: mdi-alert-circle-outline
-        href: /kb/live/server/#needs-attention
+        href: http://rhaus.local/kb/live/server/#needs-attention
         target: _self
         description: Checked every 15 minutes
         widget:
@@ -33,7 +33,7 @@
             limit: 6
     - Backups:
         icon: mdi-backup-restore
-        href: /kb/live/server/#backups
+        href: http://rhaus.local/kb/live/server/#backups
         target: _self
         description: HA 2:00 AM, host 2:15, guests 2:30
         widget:
@@ -51,7 +51,7 @@
               label: HA
     - Storage pool:
         icon: mdi-harddisk
-        href: /kb/live/server/#storage-pool
+        href: http://rhaus.local/kb/live/server/#storage-pool
         target: _self
         description: SSD tier + WD, mover 5:00 AM
         widget:
@@ -71,7 +71,7 @@
 - Server:
     - P50 (Proxmox):
         icon: proxmox.png
-        href: http://proxmox.local
+        href: http://proxmox.local/
         description: Proxmox VE host, 192.168.4.50
         widget:
           type: proxmox
@@ -99,7 +99,7 @@
 - Media:
     - Jellyfin:
         icon: jellyfin.png
-        href: http://jellyfin.local
+        href: http://jellyfin.local/
         description: Movies and TV (LXC 108)
         proxmoxNode: p50
         proxmoxVMID: 108
@@ -113,7 +113,7 @@
           enableNowPlaying: true
     - Radarr:
         icon: radarr.png
-        href: http://radarr.local
+        href: http://radarr.local/
         description: Movies (LXC 106)
         proxmoxNode: p50
         proxmoxVMID: 106
@@ -124,7 +124,7 @@
           key: "{{HOMEPAGE_VAR_RADARR_API_KEY}}"
     - Sonarr:
         icon: sonarr.png
-        href: http://sonarr.local
+        href: http://sonarr.local/
         description: TV (LXC 107)
         proxmoxNode: p50
         proxmoxVMID: 107
@@ -135,7 +135,7 @@
           key: "{{HOMEPAGE_VAR_SONARR_API_KEY}}"
     - SABnzbd:
         icon: sabnzbd.png
-        href: http://sabnzbd.local
+        href: http://sabnzbd.local/
         description: Usenet downloads (LXC 104)
         proxmoxNode: p50
         proxmoxVMID: 104
@@ -146,7 +146,7 @@
           key: "{{HOMEPAGE_VAR_SABNZBD_API_KEY}}"
     - Prowlarr:
         icon: prowlarr.png
-        href: http://prowlarr.local
+        href: http://prowlarr.local/
         description: Indexers (LXC 105)
         proxmoxNode: p50
         proxmoxVMID: 105
@@ -165,26 +165,26 @@
         proxmoxVMID: 101
     - Album Scout:
         icon: mdi-album
-        href: http://albumscout.local
+        href: http://albumscout.local/
         description: Album finder (musicworker, VM 102)
         siteMonitor: http://192.168.4.21:8484
         proxmoxNode: p50
         proxmoxVMID: 102
     - slskd:
         icon: slskd.png
-        href: http://slskd.local
+        href: http://slskd.local/
         description: Soulseek client (Docker on musicworker)
         siteMonitor: http://192.168.4.21:5030
     - Music Assistant:
         icon: music-assistant.png
-        href: http://musicassistant.local
+        href: http://musicassistant.local/
         description: Runs inside Home Assistant
         siteMonitor: http://192.168.4.15:8095
 
 - Smart home:
     - Home Assistant:
         icon: home-assistant.png
-        href: http://homeassistant.local
+        href: http://homeassistant.local/
         description: VM 100
         proxmoxNode: p50
         proxmoxVMID: 100
@@ -194,7 +194,7 @@
           key: "{{HOMEPAGE_VAR_HA_TOKEN}}"
     - Shelf Lights:
         icon: mdi-lightbulb-group
-        href: http://shelves.local
+        href: http://shelves.local/
         description: Govee shelf engine (LXC 103)
         siteMonitor: http://192.168.4.51:8787
         proxmoxNode: p50
@@ -213,7 +213,7 @@
         ping: 192.168.4.1
     - RHaus (this dashboard):
         icon: homepage.png
-        href: /kb/
+        href: http://rhaus.local/kb/
         description: LXC 110, 192.168.4.42
         proxmoxNode: p50
         proxmoxVMID: 110

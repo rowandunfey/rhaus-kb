@@ -64,3 +64,6 @@ http://shelves.local {
 http://musicassistant.local {
 	reverse_proxy 192.168.4.15:8095
 }
+http://kb.local {
+	redir http://rhaus.local/kb{uri} 302
+}

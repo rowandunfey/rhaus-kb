@@ -6,7 +6,7 @@ After=avahi-daemon.service
 [Service]
 ExecStart=/usr/bin/avahi-publish -a -R %i.local 192.168.4.42
 Restart=always
-RestartSec=10
+RestartSec=5
 
 [Install]
 WantedBy=multi-user.target

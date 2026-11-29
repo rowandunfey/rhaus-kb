@@ -3,3 +3,4 @@ kb/site/
 homepage/config/logs/
 __pycache__/
 status/
+*.bak-*

@@ -29,19 +29,20 @@ Live query and list numbers are on [Apps (live)](live/apps.md).
 
 ## Friendly names (.local)
 
-Type these in a browser on the home network; no IP or port needed. They work on Windows, Mac, iPhone/iPad and recent Android, which all look up `.local` names with mDNS (Pi-hole isn't involved).
+Type these in a browser on the home network (they don't work away from home); no IP or port needed. In Chrome, type the trailing slash (`jellyfin.local/`), otherwise Chrome may treat it as a search. They work on Windows, Mac, iPhone/iPad and recent Android, which all look up `.local` names with mDNS (Pi-hole isn't involved).
 
 | Name | Opens | How |
 | --- | --- | --- |
 | `rhaus.local` | This dashboard (KB at `rhaus.local/kb/`) | RHaus |
-| `homeassistant.local` | Home Assistant | Home Assistant advertises it itself |
-| `musicassistant.local` | Music Assistant (HA add-on, .15:8095) | RHaus |
-| `jellyfin.local` | Jellyfin | RHaus |
-| `sonarr.local`, `radarr.local`, `prowlarr.local`, `sabnzbd.local` | The media apps | RHaus |
-| `albumscout.local`, `slskd.local` | Album Scout and slskd on musicworker | RHaus |
-| `shelves.local` | Shelf Lights | RHaus |
-| `proxmox.local` | Redirects to `https://192.168.4.50:8006` | RHaus (redirect only: Proxmox's login needs HTTPS) |
-| `pihole.local/admin` | Pi-hole | Pi-hole advertises it itself (the bare name gives a 404) |
+| `kb.local` | Redirects to `rhaus.local/kb/` | RHaus |
+| `homeassistant.local` | Home Assistant (192.168.4.15:80) | Home Assistant advertises it itself; RHaus must never publish it |
+| `musicassistant.local` | Music Assistant (192.168.4.15:8095) | RHaus |
+| `jellyfin.local` | Jellyfin (192.168.4.40:8096) | RHaus |
+| `sonarr.local`, `radarr.local`, `prowlarr.local`, `sabnzbd.local` | Sonarr .38:8989, Radarr .29:7878, Prowlarr .27:9696, SABnzbd .39:7777 | RHaus |
+| `albumscout.local`, `slskd.local` | Album Scout .21:8484 and slskd .21:5030 (musicworker) | RHaus |
+| `shelves.local` | Shelf Lights (192.168.4.51:8787) | RHaus |
+| `proxmox.local` | Redirects to `https://192.168.4.50:8006` | RHaus (redirect only: Proxmox sets its login cookie Secure, so login can't work over plain HTTP) |
+| `pihole.local/admin` | Pi-hole | Pi-hole (192.168.4.48) advertises it itself, so RHaus can't publish it; the bare name gives a 404 |
 
 How "RHaus" names work: LXC 110 runs avahi-daemon (host name `rhaus`, eth0 only) plus one `avahi-alias@<name>.service` per name, each running `avahi-publish -a -R <name>.local 192.168.4.42`. Caddy (`/opt/rhaus/Caddyfile`) then sends each name to its app by host name. Unit file copy: `systemd/avahi-alias@.service` in this repo.
 

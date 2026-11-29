@@ -1,9 +1,9 @@
 # Apps (live)
 
 !!! info "Generated"
-    This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-11-29 10:15 EST**. Edits here are overwritten; put notes in the other pages.
+    This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-11-29 11:56 EST**. Edits here are overwritten; put notes in the other pages.
 
-7 of 7 apps answered their API; 9 of 9 web endpoints are up.
+8 of 8 apps answered their API; 10 of 10 web endpoints are up.
 
 
 ## App status
@@ -16,7 +16,8 @@
 | SABnzbd | http://192.168.4.39:7777 | 5.1.3 | 0 in queue, Idle, 3084.11 GB free | OK |
 | Jellyfin | http://192.168.4.40:8096 | 12.4.0 | 3 movies, 4 series, 132 episodes | OK |
 | Home Assistant | http://192.168.4.15 | 2026.11.2 | 0 automations, 1 lights, 9 media players | 2 warning(s) |
-| Pi-hole | http://192.168.4.48 | v6.6 | 117,887 queries/24h, 28% blocked, 1,129,269 domains on 3 lists | OK |
+| Pi-hole | http://192.168.4.48 | v6.6 | 117,368 queries/24h, 29% blocked, 1,129,763 domains on 3 lists | OK |
+| Pi-hole (backup) | http://192.168.4.49 | v6.6 | 9 queries/24h, 33% blocked, 1,129,763 domains on 3 lists | OK |
 
 ## Web endpoints
 
@@ -31,6 +32,7 @@
 | Home Assistant | http://192.168.4.15/ | up |
 | Jellyfin | http://192.168.4.40:8096/ | up |
 | Pi-hole | http://192.168.4.48/admin/ | up |
+| Pi-hole (backup) | http://192.168.4.49/admin/ | up |
 
 ## Warnings
 

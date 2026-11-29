@@ -9,7 +9,7 @@ Set up 2026-11-28. No secrets belong on this page or anywhere in this repo. Wher
 | Home Assistant | HA automatic backup, encrypted (key `HA_BACKUP_KEY`), keeps 3 | Inside VM 100, so also in its vzdump | Daily 02:00 |
 | P50 host config | `/usr/local/sbin/rhaus-host-backup.sh` (timer `rhaus-host-backup.timer`), keeps 90 days | `/mnt/storage/backup/host/` | Nightly 02:15 |
 | Pi-hole (.48) | Teleporter export, same script | `/mnt/storage/backup/host/` | Sundays 02:15 |
-| All 11 guests (VMs 100-102, LXCs 103-110) | Proxmox job `nightly-guests`: vzdump, snapshot mode, zstd | Proxmox storage `backup` = `/mnt/storage/backup/dump/` | Nightly 02:30 |
+| All 12 guests (VMs 100-102, LXCs 103-111) | Proxmox job `nightly-guests`: vzdump, snapshot mode, zstd | Proxmox storage `backup` = `/mnt/storage/backup/dump/` | Nightly 02:30 |
 | This KB and dashboard | Git, `rowandunfey/rhaus-kb` | GitHub | Nightly 05:30 push |
 | Secrets (`C:\Users\rowan\.rhaus`) | *To do: encrypted archive* | | |
 | Offsite copy | *Later: Backblaze B2 with rclone, encrypted* | | |
@@ -42,6 +42,7 @@ Sizes measured 2026-11-29.
 | 108 jellyfin | `/var/lib/jellyfin`, `/etc/jellyfin` | 302 MB |
 | 109 recyclarr | `/root/.config/recyclarr` | 78 MB |
 | 110 rhaus | `/opt/rhaus` (git) and `/opt/rhaus/secrets.env` | small |
+| 111 pihole-backup | `/etc/pihole` (a copy of the Pi's settings, refreshed hourly) | small |
 
 ## Rebuild the P50 from scratch
 
@@ -56,7 +57,7 @@ Sizes measured 2026-11-29.
    ```
 4. **Read the last host inventory** (`/mnt/storage/backup/host/p50-inventory-<date>.txt`). It lists every guest's config and the disk layout.
 5. **Restore host config** from `p50-config-<date>.tar.gz`. Extract to a temp folder and compare rather than overwrite: `/etc/network/interfaces`, apt sources (no-subscription and Tailscale repos), `/etc/fstab`, `/usr/local/sbin`, `/etc/systemd/system`. Don't copy `/etc/pve` back wholesale. Restoring the guests recreates their configs.
-6. **Restore the guests** from Datacenter > `backup`, or with `qmrestore` and `pct restore`. Do 100 Home Assistant, 101 Roon and 102 musicworker first, then 103 to 110.
+6. **Restore the guests** from Datacenter > `backup`, or with `qmrestore` and `pct restore`. Do 100 Home Assistant, 101 Roon and 102 musicworker first, then 103 to 111. Start 111 first if the Pi is also down, so the network has DNS.
 7. **Re-attach passthrough.** VM 101 Roon needs the LaCie USB drive (`059f:1070`). Plug it in before starting the VM.
 8. **Reinstall Tailscale** on the host (`tailscale up`) and approve it in the Tailscale admin console.
 9. **Check IP reservations** in the eero app. Restored guests keep their MAC addresses, so they get the same IPs back.
@@ -73,6 +74,8 @@ To move Home Assistant to new hardware, use an HA backup instead. Install HA, ch
 ## Restore Pi-hole
 
 In Pi-hole, go to Settings > Teleporter and import the latest `pihole-teleporter-<date>.zip`.
+
+The backup Pi-hole (LXC 111) is in the nightly guest backup. Restoring it is rarely worth it: a fresh Debian container with Pi-hole installed gets all its settings back at the next hourly sync. See [Updating the Pi-hole safely](pihole-update.md).
 
 ## Test the backups
 

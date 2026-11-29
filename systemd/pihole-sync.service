@@ -1,0 +1,9 @@
+[Unit]
+Description=Copy Pi-hole settings from the Pi (.48) to the backup Pi-hole (.49) with nebula-sync
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+TimeoutStartSec=15min
+ExecStart=/opt/rhaus/scripts/pihole-sync.sh

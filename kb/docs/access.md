@@ -10,6 +10,7 @@ What Claude (and scripts) can reach, and where the keys live. **No secret is eve
 | Radarr, Sonarr, Prowlarr, SABnzbd, Jellyfin API keys | App settings and status |
 | Home Assistant long-lived token | Devices, integrations, automations |
 | Pi-hole app password | DNS settings, lists, stats |
+| Backup Pi-hole web password (`PIHOLE_BACKUP_PASSWORD`) | Full admin of the backup at .49; used by the hourly sync and the dashboard |
 | GitHub deploy key on LXC 110 | Read/write to `rhaus-kb` only |
 | eero | No API; reservations are in the eero app |
 
@@ -20,4 +21,4 @@ What Claude (and scripts) can reach, and where the keys live. **No secret is eve
 
 ## Getting a key again
 
-Prowlarr, Radarr, Sonarr: Settings, General, API Key. SABnzbd: Config, General, API Key. Jellyfin: Dashboard, API Keys. Home Assistant: your profile, Security, Long-lived access tokens. Pi-hole: Settings, Web interface/API, App password.
+Prowlarr, Radarr, Sonarr: Settings, General, API Key. SABnzbd: Config, General, API Key. Jellyfin: Dashboard, API Keys. Home Assistant: your profile, Security, Long-lived access tokens. Pi-hole: Settings, Web interface/API, App password. Backup Pi-hole: set a new one with `pct exec 111 -- /usr/local/bin/pihole setpassword` on the P50, then update both `secrets.env` files.

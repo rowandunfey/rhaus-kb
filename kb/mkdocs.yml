@@ -38,5 +38,6 @@ nav:
   - Upkeep:
       - Open questions: open-questions.md
       - Runbook: runbook.md
+      - Updating the Pi-hole: pihole-update.md
       - Backups and rebuild: backup-rebuild.md
       - Changelog: changelog.md

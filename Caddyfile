@@ -64,6 +64,11 @@ http://shelves.local {
 http://musicassistant.local {
 	reverse_proxy 192.168.4.15:8095
 }
+# Backup Pi-hole (LXC 111). The Pi at .48 publishes pihole.local itself; this name is ours.
+http://pihole-backup.local {
+	redir / /admin/ 302
+	reverse_proxy 192.168.4.49:80
+}
 http://kb.local {
 	redir http://rhaus.local/kb{uri} 302
 }

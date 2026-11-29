@@ -1,6 +1,6 @@
 # Network
 
-One flat LAN, **192.168.4.0/22**, gateway **192.168.4.1** (eero mesh). DNS is **Pi-hole at 192.168.4.48**. DHCP is done by the eero; guest IPs are reserved in the eero app.
+One flat LAN, **192.168.4.0/22**, gateway **192.168.4.1** (eero mesh). DNS is **Pi-hole at 192.168.4.48**, with a backup Pi-hole at **192.168.4.49**. DHCP is done by the eero; guest IPs are reserved in the eero app.
 
 ## Devices
 
@@ -12,6 +12,7 @@ Proxmox guest IPs are in [Server (live)](live/server.md). Other devices, checked
 | 192.168.4.31, .57 | eero mesh satellites | eero MACs, mDNS `_eero` |
 | 192.168.4.25 | Philips Hue Bridge | Philips Lighting MAC |
 | 192.168.4.48 | Pi-hole on a Raspberry Pi Zero W Rev 1.1 | Pi-hole API host info; its network adapter is a Plugable USB adapter (MAC) |
+| 192.168.4.49 | Backup Pi-hole, LXC 111 on the P50 (static IP set in the container) | Created 2026-11-29 |
 | 192.168.4.50 | P50 Proxmox host | Confirmed |
 | 192.168.4.53 | Windows PC RD-G16 (Wi-Fi) | Confirmed |
 | 192.168.4.58 | MacBook Pro RDMBP14 | Confirmed |
@@ -29,7 +30,20 @@ Proxmox guest IPs are in [Server (live)](live/server.md). Other devices, checked
 
 ## Pi-hole
 
-Pi-hole v6 at `http://192.168.4.48/admin/`. Upstream Google DNS (8.8.8.8, 8.8.4.4), DHCP off, no local DNS records (checked 2026-11-29). Friendly names use mDNS instead (below).
+Two Pi-holes, both v6 (core 6.6, FTL 6.9 on 2026-11-29):
+
+| | Primary | Backup |
+| --- | --- | --- |
+| Runs on | Raspberry Pi Zero W | LXC 111 "pihole-backup" on the P50 (Debian 13, 1 core, 512 MB) |
+| IP | 192.168.4.48 | 192.168.4.49 |
+| Admin | `http://pihole.local/admin/` | `http://pihole-backup.local/admin/` |
+| Password (key in `secrets.env`) | `PIHOLE_APP_PASSWORD` | `PIHOLE_BACKUP_PASSWORD` |
+
+Make changes on the primary only. Every hour at about :20, LXC 110 copies its lists, domains, groups, clients and DNS settings to the backup with nebula-sync (`pihole-sync.timer`). Details, and the steps for updating the Pi without losing DNS, are in [Updating the Pi-hole safely](pihole-update.md).
+
+Settings on both: upstream Google DNS (8.8.8.8, 8.8.4.4), DHCP off, listening mode "local network", no local DNS records (checked 2026-11-29). Friendly names use mDNS instead (below). The backup container itself resolves through 1.1.1.1, so it doesn't depend on either Pi-hole.
+
+How devices get DNS: the eero's DHCP hands out the DNS servers set in the eero app (Settings > Network settings > DNS). On 2026-11-29 a Windows PC got only `192.168.4.48` for IPv4, plus the eero's own IPv6 address (`fdf4:2efc:a856:1::1`). Adding `192.168.4.49` as the secondary is a one-time change in the eero app, see the runbook.
 Blocklists: StevenBlack hosts, HaGeZi Pro, HaGeZi TIF. The TIF URL had a stray `]` and never loaded; fixed 2026-11-28 (blocked domains went from about 323k to 1.13M).
 Live query and list numbers are on [Apps (live)](live/apps.md).
 
@@ -48,6 +62,7 @@ Type these in a browser on the home network (they don't work away from home); no
 | `albumscout.local`, `slskd.local` | Album Scout .21:8484 and slskd .21:5030 (musicworker) | RHaus |
 | `shelves.local` | Shelf Lights (192.168.4.51:8787) | RHaus |
 | `proxmox.local` | Redirects to `https://192.168.4.50:8006` | RHaus (redirect only: Proxmox sets its login cookie Secure, so login can't work over plain HTTP) |
+| `pihole-backup.local` | Backup Pi-hole admin (192.168.4.49) | RHaus |
 | `pihole.local/admin` | Pi-hole | Pi-hole (192.168.4.48) advertises it itself, so RHaus can't publish it; the bare name gives a 404 |
 
 How "RHaus" names work: LXC 110 runs avahi-daemon (host name `rhaus`, eth0 only) plus one `avahi-alias@<name>.service` per name, each running `avahi-publish -a -R <name>.local 192.168.4.42`. Caddy (`/opt/rhaus/Caddyfile`) then sends each name to its app by host name. Unit file copy: `systemd/avahi-alias@.service` in this repo.

@@ -4,6 +4,10 @@ Changes made to the setup, newest first.
 
 | Date | Change |
 | --- | --- |
+| 2026-11-29 | Backup Pi-hole: LXC 111 "pihole-backup" at 192.168.4.49 (Debian 13, Pi-hole v6.6, static IP, starts first). Password in `PIHOLE_BACKUP_PASSWORD`. Covered by the nightly guest backup (the job backs up all guests) |
+| 2026-11-29 | Backup Pi-hole: hourly one-way sync from the Pi with nebula-sync v0.11.3 on LXC 110 (`pihole-sync.timer`, :20); first sync verified with `pihole-compare.py` |
+| 2026-11-29 | Backup Pi-hole: `pihole-backup.local` name, dashboard tile with Pi-hole widget, and a row on the live Apps page |
+| 2026-11-29 | New runbook page: [Updating the Pi-hole safely](pihole-update.md). Network, Server and Backups pages updated for LXC 111 |
 | 2026-11-29 | KB check (Storage pool): SABnzbd `usenet/incomplete` is empty; the 240 GB and 430 GB figures were wrong. Warning box, data table and Phase 0 cleanup item corrected |
 | 2026-11-29 | KB check (Storage pool): WD figures now 985 GB used (TV 740, movies 116, backups 130 GB), SMART 102 h clean; thin pool 30.4%; mergerfs installed, snapraid not yet; reboot test still pending (last boot 2026-11-27) |
 | 2026-11-29 | KB check (Storage pool): third archive copy size 850 GB → 1.14 TB |

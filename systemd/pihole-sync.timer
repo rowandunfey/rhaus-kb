@@ -1,0 +1,10 @@
+[Unit]
+Description=Pi-hole primary to backup sync, hourly at :20
+
+[Timer]
+OnCalendar=*:20
+Persistent=true
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

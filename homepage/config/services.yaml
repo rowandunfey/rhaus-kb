@@ -88,6 +88,18 @@
           url: http://192.168.4.48
           version: 6
           key: "{{HOMEPAGE_VAR_PIHOLE_APP_PASSWORD}}"
+    - Pi-hole (backup):
+        icon: pi-hole.png
+        href: http://pihole-backup.local/admin/
+        description: Fallback DNS, LXC 111, 192.168.4.49. Synced hourly from the Pi
+        proxmoxNode: p50
+        proxmoxVMID: 111
+        proxmoxType: lxc
+        widget:
+          type: pihole
+          url: http://192.168.4.49
+          version: 6
+          key: "{{HOMEPAGE_VAR_PIHOLE_BACKUP_PASSWORD}}"
     - Recyclarr:
         icon: recyclarr.png
         description: TRaSH profile sync (LXC 109, no web UI)

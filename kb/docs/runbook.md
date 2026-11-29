@@ -11,6 +11,7 @@ LXC **110 "rhaus"** on the P50, **192.168.4.42**, Debian 13, 1 core, 1 GB RAM, 8
 | `kb/` | This KB (MkDocs Material). `kb/docs/live/` is generated |
 | `scripts/refresh.py` | Regenerates the live pages from the APIs |
 | `scripts/nightly.sh` | Pull, refresh, build the site, commit and push |
+| `scripts/pihole-sync.sh` | Copies Pi-hole settings from the Pi (.48) to the backup (.49) with nebula-sync, hourly (`pihole-sync.timer`). `scripts/pihole-compare.py` checks the two match |
 | `scripts/status.py` | Builds `status/summary.json` for the Status tiles every 15 minutes (`rhaus-status.timer`). Thresholds for Needs attention are at its top |
 | `status/` | `host.json` (pushed by the P50) and `summary.json`. Served at `/status/`. Not in git |
 | `host/` | Copies of the scripts and timers installed on the P50 host |

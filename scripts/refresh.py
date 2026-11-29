@@ -33,6 +33,7 @@ APPS = {
     "jellyfin": "http://192.168.4.40:8096",
     "ha": "http://192.168.4.15",
     "pihole": "http://192.168.4.48",
+    "pihole_backup": "http://192.168.4.49",
 }
 # Web endpoints checked for up/down only.
 PROBES = [
@@ -45,6 +46,7 @@ PROBES = [
     ("Home Assistant", "http://192.168.4.15/"),
     ("Jellyfin", "http://192.168.4.40:8096/"),
     ("Pi-hole", "http://192.168.4.48/admin/"),
+    ("Pi-hole (backup)", "http://192.168.4.49/admin/"),
 ]
 
 
@@ -282,10 +284,10 @@ def apps_page():
         return cfg.get("version"), detail, [f"{e} is unavailable" for e in unavailable]
     add("Home Assistant", APPS["ha"], ha)
 
-    def pihole():
-        base = APPS["pihole"] + "/api"
+    def pihole(app="pihole", key="PIHOLE_APP_PASSWORD"):
+        base = APPS[app] + "/api"
         sid = get(base + "/auth", {"Content-Type": "application/json"}, "POST",
-                  json.dumps({"password": S["PIHOLE_APP_PASSWORD"]}).encode())["session"]["sid"]
+                  json.dumps({"password": S[key]}).encode())["session"]["sid"]
         h = {"X-FTL-SID": sid}
         try:
             v = get(base + "/info/version", h)["version"]
@@ -300,6 +302,7 @@ def apps_page():
                   f"{g.get('domains_being_blocked', 0):,} domains on {len(lists)} lists")
         return v.get("core", {}).get("local", {}).get("version"), detail, [f"list not loading: {b}" for b in bad]
     add("Pi-hole", APPS["pihole"], pihole)
+    add("Pi-hole (backup)", APPS["pihole_backup"], lambda: pihole("pihole_backup", "PIHOLE_BACKUP_PASSWORD"))
 
     with cf.ThreadPoolExecutor(8) as ex:
         up = list(ex.map(lambda p: (p[0], p[1], probe(p[1])), PROBES))

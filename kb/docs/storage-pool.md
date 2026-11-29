@@ -34,12 +34,12 @@
 | Micron 2450 NVMe | 512 GB | Proxmox boot + guest disks (unchanged) | internal M.2 | now |
 | 500 GB SATA SSD (ex-Windows, Sabrent) | 500 GB | `fast1`: SSD landing tier | internal 2.5-inch bay (USB as a stopgap) | Phase 1 |
 | Samsung 950 PRO NVMe | 512 GB | `fast2`: SSD landing tier | internal M.2 | Phase 2, after its Windows install is archived |
-| 500 GB SATA SSD "AKIRA" (Mac) | 500 GB | Spare, or `fast3` later | USB or enclosure | Phase 3, optional |
+| 500 GB SATA SSD "AKIRA" (Mac) | 500 GB | `fast3`: SSD landing tier | enclosure | Phase 2, once archived and the enclosure arrives |
 | WD My Passport | 4 TB | `disk1`: hard-drive tier, also holds vzdump backups (outside the pool) | USB 3.0 (can't be enclosed) | now |
 | LaCie Porsche Mobile | to confirm | `disk2`: hard-drive tier, after Roon's music moves off | USB, or its bare drive in the enclosure | Phase 3 |
 | New large drive | to confirm | `disk3`, or SnapRAID parity | enclosure | Phase 3 |
 
-The AKIRA SSD isn't needed for the pool. Two internal SSDs give about 1 TB of landing space, which is enough for the 2160p remux profiles. It's more useful as a spare, or as a USB drive for the Windows PC.
+Rowan's plan (2026-11-28): both 500 GB Samsungs go in the pool, in the enclosure eventually. Only one can be connected until the enclosure arrives, so Phase 1 uses one over USB (or in the internal bay), and the second joins with the enclosure.
 
 ## Layout
 
@@ -124,9 +124,9 @@ Needs Rowan's OK to wipe the SSD (it's already marked ready to clear) and to cha
 5. Install the mover timer, then watch the first few nights.
 6. Add the pool to the Homepage dashboard and the KB live server page (free space per branch).
 
-### Phase 2: second SSD (Samsung 950 PRO, internal)
+### Phase 2: second Samsung SATA SSD and the 950 PRO
 
-Once the 950's old Windows install is archived and Rowan OKs the wipe: ext4 `fast2`, add it as the second SSD branch. No guest changes needed.
+When the enclosure arrives and AKIRA is archived (with Rowan's OK to wipe): ext4 `fast3`, added as another SSD branch. Once the 950's old Windows install is archived and Rowan OKs the wipe: ext4 `fast2`, add it as the second SSD branch. No guest changes needed.
 
 ### Phase 3: enclosure and more hard drives
 
@@ -134,11 +134,9 @@ Once the 950's old Windows install is archived and Rowan OKs the wipe: ext4 `fas
 - Into it: the new large drive, and the LaCie's bare drive if it's a standard SATA drive inside. The WD stays on USB.
 - Once Roon's music has moved off the LaCie (separate thread) and Rowan OKs it: wipe the LaCie and add it to `/mnt/slow` as `disk2`.
 - With three hard drives: pick the parity drive (see SnapRAID) and set up sync and scrub.
-- The AKIRA SSD can go in the enclosure as `fast3` if more landing space is ever needed.
 
 ## Decisions for Rowan
 
 1. Use the internal 2.5-inch bay for the SATA SSD (recommended), instead of USB.
 2. A third archive copy on the P50, which would also make it the single source for the B2 off-site backup (recommended).
 3. What size the new large drive is, and whether to buy two so SnapRAID parity doesn't use up the biggest drive.
-4. Keep the AKIRA SSD as a spare rather than a pool drive (recommended).

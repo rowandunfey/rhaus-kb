@@ -16,7 +16,7 @@
 | Item | Finding |
 | --- | --- |
 | WD My Passport 4 TB (`sdb`, WD40NMZW) | ext4 `server-data` at `/mnt/storage`. 458 GB used: media 154 GB (movies 116, TV 38), `usenet/incomplete` **240 GB**, backups 65 GB. SMART clean, 86 power-on hours. It is an SMR drive with the USB port built onto its circuit board, so it can't be moved into an enclosure: it stays on USB for life. |
-| LaCie "Porsche Mobile" | Passed through whole to the Roon VM (101), so its size and contents aren't visible from the host. Size still to confirm. |
+| LaCie "Porsche Mobile" | Passed through whole to the Roon VM (101), so the host can't see it. 2 TB (Rowan). |
 | USB | One USB 3.0 controller (5 Gbps) shared by every USB port. The WD and LaCie are both on it now. |
 | SATA | Intel AHCI controller with two ports (`ata1`, `ata2`), both empty. One of them feeds the 2.5-inch bay. |
 | Thunderbolt 3 | The P50 has one TB3/USB-C port on its own controller. A good port for the future enclosure, because it doesn't share the 5 Gbps USB bus. |
@@ -32,14 +32,15 @@
 | Drive | Size | Final role | Connection | When |
 | --- | --- | --- | --- | --- |
 | Micron 2450 NVMe | 512 GB | Proxmox boot + guest disks (unchanged) | internal M.2 | now |
-| 500 GB SATA SSD (ex-Windows, Sabrent) | 500 GB | `fast1`: SSD landing tier | internal 2.5-inch bay (USB as a stopgap) | Phase 1 |
+| 500 GB SATA SSD (ex-Windows, Sabrent) | 500 GB | `fast1`: SSD landing tier | internal 2.5-inch bay | Phase 1 |
 | Samsung 950 PRO NVMe | 512 GB | `fast2`: SSD landing tier | internal M.2 | Phase 2, after its Windows install is archived |
-| 500 GB SATA SSD "AKIRA" (Mac) | 500 GB | `fast3`: SSD landing tier | enclosure | Phase 2, once archived and the enclosure arrives |
+| 500 GB SATA SSD "AKIRA" (Mac) | 500 GB | `fast3`: SSD landing tier | USB (Sabrent), later the enclosure | Phase 2, once archived |
 | WD My Passport | 4 TB | `disk1`: hard-drive tier, also holds vzdump backups (outside the pool) | USB 3.0 (can't be enclosed) | now |
-| LaCie Porsche Mobile | to confirm | `disk2`: hard-drive tier, after Roon's music moves off | USB, or its bare drive in the enclosure | Phase 3 |
-| New large drive | to confirm | `disk3`, or SnapRAID parity | enclosure | Phase 3 |
+| LaCie Porsche Mobile | 2 TB | `disk2`: hard-drive tier, after Roon's music moves off | USB, or its bare drive in the enclosure | Phase 3 |
+| 20 TB (inbound) | 20 TB | `disk3` (data) | enclosure | Phase 3 |
+| Second 20 TB (if bought) | 20 TB | SnapRAID parity | enclosure | Phase 3 |
 
-Rowan's plan (2026-11-28): both 500 GB Samsungs go in the pool, in the enclosure eventually. Only one can be connected until the enclosure arrives, so Phase 1 uses one over USB (or in the internal bay), and the second joins with the enclosure.
+Rowan's plan (2026-11-28): both 500 GB Samsungs go in the pool, one in the internal 2.5-inch bay and one over USB (moving to the enclosure later). The internal one is `fast1`, the USB one is `fast3`.
 
 ## Layout
 
@@ -86,7 +87,7 @@ Because `/mnt/pool` shows the union of all branches, a file's path never changes
 
 SnapRAID adds one-drive-failure recovery and bit-rot checks for the hard drives. Its parity drive must be **at least as big as the biggest data drive**, and it's only worth it with two or more data drives. The plan:
 
-- The parity drive is the biggest hard drive. If the new drive is, say, 12 TB and the others are 4 TB and smaller, then either the new drive is parity (usable space = WD + LaCie), or a second big drive is bought later so one can be data and one parity. Buying the new drives as a matched pair is the cleanest option.
+- The parity drive must be at least as big as the biggest data drive. With the inbound 20 TB as a data drive, that means a second 20 TB as parity: about 26 TB usable (20 + 4 + 2), and any single drive can fail. With only one 20 TB, the choices are no parity (26 TB, unprotected) or the 20 TB as parity (6 TB usable). Recommended: buy the second 20 TB. Without it, start as plain JBOD and add parity later with no rebuild.
 - Only the hard drives are covered. SSD-tier files are new and still on their way, and the mover makes them protected the next night.
 - `exclude /backup/`. Backups change every night, which makes SnapRAID's job harder, and they get their own off-site copy.
 - Content files go on the SSDs and on each data drive.
@@ -110,14 +111,14 @@ What's protected: movies, TV and music (all replaceable, but slow to replace), p
 ### Phase 0: prep (no wipes)
 
 - [ ] Clean up `usenet/incomplete` (240 GB) in SABnzbd.
-- [ ] Confirm the LaCie's size, and whether the P50's 2.5-inch bay has its bracket and rails. If it's empty, a 7 mm SATA bracket is a cheap part.
+- [ ] Check whether the P50's 2.5-inch bay has its bracket and rails. If it's empty, a 7 mm SATA bracket is a cheap part.
 - [ ] Install `mergerfs` (and later `snapraid`) on the host.
 
 ### Phase 1: one SSD (the 500 GB ex-Windows SATA SSD)
 
 Needs Rowan's OK to wipe the SSD (it's already marked ready to clear) and to change the four bind mounts.
 
-1. Fit the SSD in the P50's 2.5-inch bay. If the bay can't be used yet, run it from the Sabrent USB enclosure. That works, but it shares the 5 Gbps bus with the WD and the LaCie.
+1. Fit the ex-Windows SSD in the P50's internal 2.5-inch bay (Rowan agreed, 2026-11-28).
 2. GPT, one ext4 partition, label `fast1`, mounted by UUID at `/mnt/disks/fast1` with `nofail`.
 3. Create `/mnt/slow` (WD only for now) and `/mnt/pool` (fast1 + slow).
 4. Stop 104, 106, 107 and 108. Change their `mp0` from `/mnt/storage/data` to `/mnt/pool` (108 stays read-only on `/mnt/pool/media`). Start them again. Existing files stay where they are: the pool simply shows them.
@@ -126,17 +127,17 @@ Needs Rowan's OK to wipe the SSD (it's already marked ready to clear) and to cha
 
 ### Phase 2: second Samsung SATA SSD and the 950 PRO
 
-When the enclosure arrives and AKIRA is archived (with Rowan's OK to wipe): ext4 `fast3`, added as another SSD branch. Once the 950's old Windows install is archived and Rowan OKs the wipe: ext4 `fast2`, add it as the second SSD branch. No guest changes needed.
+Once AKIRA is archived and Rowan OKs the wipe: ext4 `fast3` over USB (moving to the enclosure later), added as another SSD branch. Once the 950's old Windows install is archived and Rowan OKs the wipe: ext4 `fast2`, add it as the second SSD branch. No guest changes needed.
 
 ### Phase 3: enclosure and more hard drives
 
 - A multi-bay enclosure on the **Thunderbolt 3 / USB-C** port, so it doesn't share the USB 3.0 bus with the WD.
-- Into it: the new large drive, and the LaCie's bare drive if it's a standard SATA drive inside. The WD stays on USB.
+- Into it: the 20 TB drive (or two), and the LaCie's bare drive if it's a standard SATA drive inside. The WD stays on USB.
 - Once Roon's music has moved off the LaCie (separate thread) and Rowan OKs it: wipe the LaCie and add it to `/mnt/slow` as `disk2`.
-- With three hard drives: pick the parity drive (see SnapRAID) and set up sync and scrub.
+- With the second 20 TB as parity: set up SnapRAID sync and scrub (see above).
 
 ## Decisions for Rowan
 
-1. Use the internal 2.5-inch bay for the SATA SSD (recommended), instead of USB.
+1. Settled: one SSD in the internal bay, one over USB.
 2. A third archive copy on the P50, which would also make it the single source for the B2 off-site backup (recommended).
-3. What size the new large drive is, and whether to buy two so SnapRAID parity doesn't use up the biggest drive.
+3. A second 20 TB as SnapRAID parity (recommended, while it's on sale).

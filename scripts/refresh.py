@@ -184,83 +184,47 @@ def server_page():
     summary, host = safe("status summary", status.write, ({}, {}))
     items = summary.get("attention", [])
     attention = ("Nothing right now." if not summary.get("attention_count") else
-                 "
-".join(f"- **{i['title']}**" + (f": {i['detail']}" if i.get("detail") else "") for i in items))
-    attention += ("
-
-The same list is on the dashboard's Needs attention tile, updated every 15 minutes. "
+                 "\n".join(f"- **{i['title']}**" + (f": {i['detail']}" if i.get("detail") else "") for i in items))
+    attention += ("\n\nThe same list is on the dashboard's Needs attention tile, updated every 15 minutes. "
                   "Thresholds are at the top of `scripts/status.py`.")
     sp = host.get("space", {})
     prow = []
-    for label, d in [("Pool (all branches)", sp.get("pool", {})), ("Hard-drive tier", sp.get("slow", {}))] +             [(f"SSD tier `{s.get('name')}`", s) for s in sp.get("ssd", [])]:
+    for label, d in [("Pool (all branches)", sp.get("pool", {})), ("Hard-drive tier", sp.get("slow", {}))] + \
+            [(f"SSD tier `{s.get('name')}`", s) for s in sp.get("ssd", [])]:
         prow.append([label, d.get("path", ""), gb(d.get("used", 0)) if d.get("mounted") else "not mounted",
                      gb(d.get("free", 0)) if d.get("mounted") else "", f"{d.get('pct', '')}%" if d.get("mounted") else ""])
     mover = host.get("mover", {})
     mover_line = ("The mover has not run on its timer yet." if not mover.get("ran") else
                   f"Mover last run: **{when(mover.get('ended'))}**, {'OK' if mover.get('ok') else 'FAILED'}. "
                   + "; ".join(l for l in mover.get("log", []) if l.startswith(("moved", "rsync", "   now", "over"))))
-    pool = ("## Storage pool
-
-" + table(["Branch", "Path", "Used", "Free", "Use"], prow) + "
-
-" + mover_line +
-            f"
-
-SABnzbd `usenet/incomplete`: **{summary.get('incomplete', '?')}**.") if host else "## Storage pool
-
-No host status available."
+    pool = ("## Storage pool\n\n" + table(["Branch", "Path", "Used", "Free", "Use"], prow) + "\n\n" + mover_line +
+            f"\n\nSABnzbd `usenet/incomplete`: **{summary.get('incomplete', '?')}**.") if host else "## Storage pool\n\nNo host status available."
     backups = ("**Backups: no Proxmox backup job is configured, so no guest is backed up.**" if not jobs else
                table(["Job", "Schedule", "Storage", "Guests", "Enabled"],
                      [[j.get("id"), j.get("schedule"), j.get("storage"), j.get("vmid", "all"), "yes" if j.get("enabled", 1) else "no"] for j in jobs]))
     job = host.get("backup_job") or {}
     if job:
-        backups += (f"
-
-Last backup run: **{when(job.get('end'))}**, {job.get('status')}"
+        backups += (f"\n\nLast backup run: **{when(job.get('end'))}**, {job.get('status')}"
                     + (f" (guest {job.get('guest')} only)" if job.get("guest") != "all" else "") + ".")
     bk = host.get("backups", {})
     brow = [[g["vmid"], g["name"], when(bk.get(str(g["vmid"]), {}).get("ctime")), gb(bk.get(str(g["vmid"]), {}).get("size", 0))]
             for g in sorted(host.get("guests", []), key=lambda g: g["vmid"])]
     if brow:
-        backups += "
-
-### Newest backup per guest
-
-" + table(["ID", "Name", "Newest backup", "Size"], brow)
+        backups += "\n\n### Newest backup per guest\n\n" + table(["ID", "Name", "Newest backup", "Size"], brow)
     hb = host.get("host_backup", {})
     if host:
-        backups += (f"
-
-### Other backups
-
-- Host config: {when(hb.get('config'))}
-- Pi-hole export (Sundays): {when(hb.get('pihole'))}"
-                    f"
-- Home Assistant (its own daily backup): {summary.get('last_ha_backup', '?')}"
-                    f"
-- Backup disk: {gb(sp.get('backup', {}).get('used', 0))} used, {gb(sp.get('backup', {}).get('free', 0))} free")
-    return "
-
-".join([
+        backups += (f"\n\n### Other backups\n\n- Host config: {when(hb.get('config'))}\n- Pi-hole export (Sundays): {when(hb.get('pihole'))}"
+                    f"\n- Home Assistant (its own daily backup): {summary.get('last_ha_backup', '?')}"
+                    f"\n- Backup disk: {gb(sp.get('backup', {}).get('used', 0))} used, {gb(sp.get('backup', {}).get('free', 0))} free")
+    return "\n\n".join([
         header("Server (live)", lead),
-        "## Needs attention
-
-" + attention,
-        "## Guests
-
-" + table(["ID", "Name", "Type", "Status", "IP", "Cores", "RAM", "Disk", "Uptime", "On boot", "Startup"], rows),
-        "## Storage
-
-" + table(["Storage", "Type", "Used", "Total", "Use"], srows),
+        "## Needs attention\n\n" + attention,
+        "## Guests\n\n" + table(["ID", "Name", "Type", "Status", "IP", "Cores", "RAM", "Disk", "Uptime", "On boot", "Startup"], rows),
+        "## Storage\n\n" + table(["Storage", "Type", "Used", "Total", "Use"], srows),
         pool,
-        "## Disks
-
-" + table(["Device", "Model", "Size", "Type", "SMART", "Wear"], drows),
-        "## Backups
-
-" + backups,
-    ]) + "
-"
+        "## Disks\n\n" + table(["Device", "Model", "Size", "Type", "SMART", "Wear"], drows),
+        "## Backups\n\n" + backups,
+    ]) + "\n"
 
 
 # ---------------------------------------------------------------- apps

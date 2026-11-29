@@ -10,7 +10,7 @@
 - Admin:
     - Proxmox:
         - abbr: PX
-          href: https://192.168.4.50:8006
+          href: https://proxmox.local/
     - Pi-hole admin:
         - abbr: PH
           href: http://192.168.4.48/admin/

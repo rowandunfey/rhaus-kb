@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install the RHaus home certificate</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f6f7f9; --card:#fff; --text:#1d232b; --muted:#5b6672; --line:#dde2e8; --accent:#2f6fd6; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14181d; --card:#1d232b; --text:#e6e9ed; --muted:#9aa5b1; --line:#2e3742; --accent:#5d95ef; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { font-size: 1.6rem; margin: 0 0 6px; }
+  h2 { font-size: 1.05rem; margin: 0 0 8px; }
+  p.lead { color: var(--muted); margin: 0 0 24px; }
+  .download { display:block; text-align:center; background:var(--accent); color:#fff; text-decoration:none; font-weight:600; font-size:1.15rem; padding:18px; border-radius:12px; margin-bottom:12px; }
+  .download small { display:block; font-weight:400; font-size:.85rem; opacity:.9; }
+  .fp { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:28px; font-size:.85rem; color:var(--muted); }
+  .fp code { display:block; color:var(--text); font:13px/1.5 ui-monospace, Consolas, monospace; word-break: break-all; margin:2px 0 8px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:14px; }
+  ol { margin:0; padding-left: 1.3em; }
+  li { margin: 3px 0; }
+  .note { color: var(--muted); font-size: .9rem; margin-top: 8px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Install the RHaus home certificate</h1>
+  <p class="lead">Install this once on each device so the home <code>.local</code> pages (rhaus.local, jellyfin.local and the rest) open over HTTPS with a padlock and no warnings. Plain <code>http://</code> keeps working on devices without it.</p>
+
+  <a class="download" href="rhaus-home-ca.crt">Download certificate<small>rhaus-home-ca.crt &middot; RHaus Home Root CA &middot; valid until 7 Oct 2036</small></a>
+
+  <div class="fp">
+    Check the fingerprint matches before you trust it.
+    SHA-256 fingerprint
+    <code>ED:51:7F:E9:9B:BB:23:9F:56:71:35:0F:4D:C5:F9:A0:22:05:C2:56:62:A9:E4:EC:93:E6:52:1E:47:48:4A:9F</code>
+    SHA-1 thumbprint (what Windows shows)
+    <code>33:EC:5E:82:2F:D1:63:FD:26:9C:0C:28:AF:6C:C1:F8:7A:E8:CC:34</code>
+  </div>
+
+  <section>
+    <h2>Windows</h2>
+    <ol>
+      <li>Double-click the downloaded file, then click <b>Install Certificate</b>.</li>
+      <li>Choose <b>Current User</b> (or <b>Local Machine</b> for everyone on the PC).</li>
+      <li>Pick <b>Place all certificates in the following store</b> &gt; <b>Browse</b> &gt; <b>Trusted Root Certification Authorities</b>.</li>
+      <li>Click <b>Finish</b>, then <b>Yes</b> on the security warning.</li>
+      <li>Restart Chrome or Edge.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Mac</h2>
+    <ol>
+      <li>Double-click the downloaded file. Keychain Access opens; add it to the <b>login</b> (or <b>System</b>) keychain.</li>
+      <li>Find <b>RHaus Home Root CA</b> in the list and double-click it.</li>
+      <li>Open <b>Trust</b> and set <b>When using this certificate</b> to <b>Always Trust</b>.</li>
+      <li>Close the window and enter your password.</li>
+      <li>Restart the browser.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>iPhone and iPad</h2>
+    <ol>
+      <li>Open <b>http://rhaus.local/cert/</b> in <b>Safari</b> and tap <b>Download certificate</b>, then <b>Allow</b>.</li>
+      <li>Open <b>Settings</b>. Tap <b>Profile Downloaded</b> at the top (or <b>General</b> &gt; <b>VPN &amp; Device Management</b>) and tap <b>Install</b>.</li>
+      <li>Then go to <b>Settings</b> &gt; <b>General</b> &gt; <b>About</b> &gt; <b>Certificate Trust Settings</b> and turn on full trust for <b>RHaus Home Root CA</b>.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Firefox (any computer)</h2>
+    <ol>
+      <li>Open <b>Settings</b> &gt; <b>Privacy &amp; Security</b> &gt; <b>Certificates</b> &gt; <b>View Certificates</b> &gt; <b>Authorities</b>.</li>
+      <li>Click <b>Import</b>, pick the downloaded file and tick <b>Trust this CA to identify websites</b>.</li>
+    </ol>
+    <p class="note">Or, if the certificate is already installed in Windows or macOS, set <code>security.enterprise_roots.enabled</code> to <code>true</code> in <code>about:config</code>.</p>
+  </section>
+
+  <section>
+    <h2>Check it worked</h2>
+    <p style="margin:0">Open <a href="https://rhaus.local/">https://rhaus.local</a>. You should see a padlock and no warning.</p>
+  </section>
+</main>
+</body>
+</html>

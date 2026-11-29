@@ -9,7 +9,7 @@ target: _blank
 layout:
   Knowledge base:
     style: row
-    columns: 3
+    columns: 4
   Status:
     style: row
     columns: 3

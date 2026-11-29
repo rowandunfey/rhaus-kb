@@ -6,7 +6,10 @@ LXC **110 "rhaus"** on the P50, **192.168.4.42**, Debian 13, 1 core, 1 GB RAM, 8
 
 | Path | What |
 | --- | --- |
-| `compose.yaml` | Homepage + Caddy (port 80). Caddy serves `/kb/` and proxies the rest to Homepage |
+| `compose.yaml` | Homepage + Caddy (ports 80 and 443). Caddy serves `/kb/`, `/status/` and `/cert/` and proxies the rest to Homepage |
+| `Caddyfile` | The `.local` names, each on `http://` and `https://`, and Caddy's own certificate authority. See [HTTPS and the home certificate](https.md) |
+| `cert/` | The certificate install page (`http://rhaus.local/cert/`) and the public root certificate |
+| `caddy/` | Caddy's data, including the HTTPS CA private key. Root-only, **not in git** |
 | `homepage/config/*.yaml` | Dashboard tiles, widgets, bookmarks |
 | `kb/` | This KB (MkDocs Material). `kb/docs/live/` is generated |
 | `scripts/refresh.py` | Regenerates the live pages from the APIs |

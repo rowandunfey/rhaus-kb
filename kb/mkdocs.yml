@@ -1,5 +1,5 @@
 site_name: RHaus KB
-site_url: http://192.168.4.42/kb/
+site_url: https://rhaus.local/kb/
 site_description: Rowan's home network, server, media and smart home
 theme:
   name: material
@@ -35,6 +35,7 @@ nav:
       - Storage and archive: storage.md
       - Storage pool design: storage-pool.md
       - Access: access.md
+      - HTTPS and the home certificate: https.md
   - Upkeep:
       - Open questions: open-questions.md
       - Runbook: runbook.md

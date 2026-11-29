@@ -1,4 +1,23 @@
-:80 {
+# RHaus Caddy on LXC 110 (192.168.4.42).
+# HTTPS for the .local names uses Caddy's own certificate authority ("RHaus Home CA").
+# The CA key lives in /data/caddy/pki (bind mount /opt/rhaus/caddy/data, NOT in git).
+# Devices trust it by installing the root cert from http://rhaus.local/cert/.
+{
+	# Never try to add the root to this container's own trust store.
+	skip_install_trust
+	# Every https:// site below gets a cert from the internal CA.
+	local_certs
+	pki {
+		ca local {
+			name "RHaus Home CA"
+			root_cn "RHaus Home Root CA"
+			intermediate_cn "RHaus Home Intermediate CA"
+		}
+	}
+}
+
+# Dashboard, KB, status JSON and the certificate page. Used by rhaus.local and plain IP access.
+(rhaus_site) {
 	redir /kb /kb/ 308
 	handle_path /kb/* {
 		root * /srv/kb
@@ -6,6 +25,14 @@
 	}
 	handle_path /status/* {
 		root * /srv/status
+		header Cache-Control no-store
+		file_server
+	}
+	redir /cert /cert/ 308
+	handle_path /cert/* {
+		root * /srv/cert
+		@crt path *.crt
+		header @crt Content-Type application/x-x509-ca-cert
 		header Cache-Control no-store
 		file_server
 	}
@@ -14,61 +41,64 @@
 	}
 }
 
+# Plain IP access (http://192.168.4.42) and Homepage's own fetches (http://caddy/status/...).
+:80 {
+	import rhaus_site
+}
+
 # Friendly .local names. Each name is published over mDNS by
 # avahi-alias@<name>.service on this container (all point at 192.168.4.42).
-# http:// prefix keeps them plain HTTP (no automatic HTTPS).
-http://rhaus.local {
-	redir /kb /kb/ 308
-	handle_path /kb/* {
-		root * /srv/kb
-		file_server
-	}
-	handle_path /status/* {
-		root * /srv/status
-		header Cache-Control no-store
-		file_server
-	}
-	handle {
-		reverse_proxy homepage:3000
-	}
+# Each site answers on BOTH http:// and https:// with no redirect, so devices
+# without the home certificate keep working over plain HTTP.
+# To add a name: "http://<name>.local, https://<name>.local { reverse_proxy <ip>:<port> }".
+http://rhaus.local, https://rhaus.local {
+	import rhaus_site
 }
-# Proxmox only works over HTTPS (its login cookie is Secure), so redirect.
+http://kb.local, https://kb.local {
+	redir {scheme}://rhaus.local/kb{uri} 302
+}
+# Proxmox: proxied over HTTPS so it gets the home cert. Plain HTTP can't work
+# (its login cookie is Secure), so http:// redirects to https://.
 http://proxmox.local {
-	redir https://192.168.4.50:8006{uri} 302
+	redir https://proxmox.local{uri} 302
 }
-http://jellyfin.local {
+https://proxmox.local {
+	reverse_proxy https://192.168.4.50:8006 {
+		transport http {
+			tls_insecure_skip_verify
+		}
+	}
+}
+http://jellyfin.local, https://jellyfin.local {
 	reverse_proxy 192.168.4.40:8096
 }
-http://sonarr.local {
+http://sonarr.local, https://sonarr.local {
 	reverse_proxy 192.168.4.38:8989
 }
-http://radarr.local {
+http://radarr.local, https://radarr.local {
 	reverse_proxy 192.168.4.29:7878
 }
-http://prowlarr.local {
+http://prowlarr.local, https://prowlarr.local {
 	reverse_proxy 192.168.4.27:9696
 }
 # SABnzbd also needs sabnzbd.local in host_whitelist (sabnzbd.ini, CT 104).
-http://sabnzbd.local {
+http://sabnzbd.local, https://sabnzbd.local {
 	reverse_proxy 192.168.4.39:7777
 }
-http://albumscout.local {
+http://albumscout.local, https://albumscout.local {
 	reverse_proxy 192.168.4.21:8484
 }
-http://slskd.local {
+http://slskd.local, https://slskd.local {
 	reverse_proxy 192.168.4.21:5030
 }
-http://shelves.local {
+http://shelves.local, https://shelves.local {
 	reverse_proxy 192.168.4.51:8787
 }
-http://musicassistant.local {
+http://musicassistant.local, https://musicassistant.local {
 	reverse_proxy 192.168.4.15:8095
 }
 # Backup Pi-hole (LXC 111). The Pi at .48 publishes pihole.local itself; this name is ours.
-http://pihole-backup.local {
+http://pihole-backup.local, https://pihole-backup.local {
 	redir / /admin/ 302
 	reverse_proxy 192.168.4.49:80
-}
-http://kb.local {
-	redir http://rhaus.local/kb{uri} 302
 }

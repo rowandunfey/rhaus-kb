@@ -4,6 +4,12 @@ Changes made to the setup, newest first.
 
 | Date | Change |
 | --- | --- |
+| 2026-11-29 | HTTPS for the `.local` names: Caddy runs its own CA "RHaus Home CA" (root valid to 2036-10-07, SHA-256 starts `ED:51:7F:E9`). Every RHaus name answers on both `http://` and `https://`, no redirect. Port 443 (tcp+udp) published. See [HTTPS and the home certificate](https.md) |
+| 2026-11-29 | Caddy data (incl. the CA key) moved to a bind mount `/opt/rhaus/caddy/data` (root-only, gitignored); before, it lived only inside the container |
+| 2026-11-29 | `proxmox.local` now proxies to Proxmox over HTTPS (with the home cert) instead of redirecting to `https://192.168.4.50:8006`; `http://proxmox.local` redirects to `https://proxmox.local`. Login and console websocket tested |
+| 2026-11-29 | Certificate install page at `http://rhaus.local/cert/` (`/opt/rhaus/cert/`), plus an "Install certificate" tile in the dashboard's Knowledge base group (now 4 columns) |
+| 2026-11-29 | Dashboard tile links and the Proxmox bookmark switched to `https://<name>.local` (Home Assistant and Pi-hole stay `http://`); KB `site_url` now `https://rhaus.local/kb/` |
+| 2026-11-29 | New nightly CA backup on the P50: `rhaus-caddy-ca-backup.timer` 02:20, keeps 7 in `/mnt/storage/backup/caddy-ca/`. Backups page has the CA restore step |
 | 2026-11-29 | Sonarr, Radarr, Prowlarr: Authentication Required = Disabled for Local Addresses, plus Allowed Hosts and Trusted Networks `192.168.4.0/22`; services restarted. See [Access](access.md#app-logins-on-the-home-network) |
 | 2026-11-29 | SABnzbd: web username and password cleared (`inet_exposure = 0`, API key unchanged) |
 | 2026-11-29 | slskd: web login turned off (`web.authentication.disabled: true`), Album Scout API key kept |

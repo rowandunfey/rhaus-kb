@@ -49,24 +49,26 @@ Live query and list numbers are on [Apps (live)](live/apps.md).
 
 ## Friendly names (.local)
 
-Type these in a browser on the home network (they don't work away from home); no IP or port needed. In Chrome, type the trailing slash (`jellyfin.local/`), otherwise Chrome may treat it as a search. They work on Windows, Mac, iPhone/iPad and recent Android, which all look up `.local` names with mDNS (Pi-hole isn't involved).
+Type these in a browser on the home network (they don't work away from home); no IP or port needed. In Chrome, type the trailing slash (`jellyfin.local/`), otherwise Chrome may treat it as a search.
+
+The RHaus names work over both `https://` and `http://` (no redirect). Use `https://` on devices that have the home certificate installed, see [HTTPS and the home certificate](https.md); install it from `http://rhaus.local/cert/`. They work on Windows, Mac, iPhone/iPad and recent Android, which all look up `.local` names with mDNS (Pi-hole isn't involved).
 
 | Name | Opens | How |
 | --- | --- | --- |
-| `rhaus.local` | This dashboard (KB at `rhaus.local/kb/`) | RHaus |
-| `kb.local` | Redirects to `rhaus.local/kb/` | RHaus |
-| `homeassistant.local` | Home Assistant (192.168.4.15:80) | Home Assistant advertises it itself; RHaus must never publish it |
-| `musicassistant.local` | Music Assistant (192.168.4.15:8095) | RHaus |
-| `jellyfin.local` | Jellyfin (192.168.4.40:8096) | RHaus |
-| `sonarr.local`, `radarr.local`, `prowlarr.local`, `sabnzbd.local` | Sonarr .38:8989, Radarr .29:7878, Prowlarr .27:9696, SABnzbd .39:7777 | RHaus |
-| `albumscout.local`, `slskd.local` | Album Scout .21:8484 and slskd .21:5030 (musicworker) | RHaus |
-| `shelves.local` | Shelf Lights (192.168.4.51:8787) | RHaus |
-| `proxmox.local` | Redirects to `https://192.168.4.50:8006` | RHaus (redirect only: Proxmox sets its login cookie Secure, so login can't work over plain HTTP) |
-| `pihole-backup.local` | Backup Pi-hole admin (192.168.4.49) | RHaus |
-| `pihole.local/admin` | Pi-hole | Pi-hole (192.168.4.48) advertises it itself, so RHaus can't publish it; the bare name gives a 404 |
+| `https://rhaus.local` | This dashboard (KB at `/kb/`, certificate page at `http://rhaus.local/cert/`) | RHaus |
+| `https://kb.local` | Redirects to `rhaus.local/kb/` (keeps http or https, whichever you came in on) | RHaus |
+| `http://homeassistant.local` | Home Assistant (192.168.4.15:80) | Home Assistant advertises it itself; RHaus must never publish it. Plain HTTP only |
+| `https://musicassistant.local` | Music Assistant (192.168.4.15:8095) | RHaus |
+| `https://jellyfin.local` | Jellyfin (192.168.4.40:8096) | RHaus |
+| `https://sonarr.local`, `radarr.local`, `prowlarr.local`, `sabnzbd.local` | Sonarr .38:8989, Radarr .29:7878, Prowlarr .27:9696, SABnzbd .39:7777 | RHaus |
+| `https://albumscout.local`, `slskd.local` | Album Scout .21:8484 and slskd .21:5030 (musicworker) | RHaus |
+| `https://shelves.local` | Shelf Lights (192.168.4.51:8787) | RHaus |
+| `https://proxmox.local` | Proxmox (Caddy proxies to `https://192.168.4.50:8006`) | RHaus. `http://proxmox.local` redirects to `https://`, because Proxmox sets its login cookie Secure. The console works through the proxy |
+| `https://pihole-backup.local` | Backup Pi-hole admin (192.168.4.49) | RHaus |
+| `http://pihole.local/admin` | Pi-hole | Pi-hole (192.168.4.48) advertises it itself, so RHaus can't publish it; the bare name gives a 404. Plain HTTP only |
 
 How "RHaus" names work: LXC 110 runs avahi-daemon (host name `rhaus`, eth0 only) plus one `avahi-alias@<name>.service` per name, each running `avahi-publish -a -R <name>.local 192.168.4.42`. Caddy (`/opt/rhaus/Caddyfile`) then sends each name to its app by host name. Unit file copy: `systemd/avahi-alias@.service` in this repo.
 
-To add a name: pick one nobody else uses (`avahi-resolve -4 -n <name>.local` should find nothing), add an `http://<name>.local { reverse_proxy <ip>:<port> }` block to the Caddyfile, run `docker exec caddy caddy reload --config /etc/caddy/Caddyfile`, then `systemctl enable --now avahi-alias@<name>`. Apps with a host check need the name allowed too: SABnzbd has `sabnzbd.local` in `host_whitelist` (`/root/.sabnzbd/sabnzbd.ini` in CT 104), and Homepage has `rhaus.local` in `HOMEPAGE_ALLOWED_HOSTS` (`compose.yaml`).
+To add a name: pick one nobody else uses (`avahi-resolve -4 -n <name>.local` should find nothing), add an `http://<name>.local, https://<name>.local { reverse_proxy <ip>:<port> }` block to the Caddyfile, run `docker exec caddy caddy reload --config /etc/caddy/Caddyfile` (Caddy issues the HTTPS certificate by itself), then `systemctl enable --now avahi-alias@<name>`. Apps with a host check need the name allowed too: SABnzbd has `sabnzbd.local` in `host_whitelist` (`/root/.sabnzbd/sabnzbd.ini` in CT 104), and Homepage has `rhaus.local` in `HOMEPAGE_ALLOWED_HOSTS` (`compose.yaml`).
 
 If the names stop working, RHaus is down or avahi isn't running there: `systemctl status avahi-daemon 'avahi-alias@*'` on LXC 110. The IP addresses always still work.

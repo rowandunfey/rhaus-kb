@@ -1,0 +1,7 @@
+[Unit]
+Description=Back up the RHaus Home CA (Caddy pki on LXC 110) to the WD disk
+After=pve-guests.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/rhaus-caddy-ca-backup.sh

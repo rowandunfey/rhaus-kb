@@ -9,6 +9,7 @@ Set up 2026-11-28. No secrets belong on this page or anywhere in this repo. Wher
 | Home Assistant | HA automatic backup, encrypted (key `HA_BACKUP_KEY`), keeps 3 | Inside VM 100, so also in its vzdump | Daily 02:00 |
 | P50 host config | `/usr/local/sbin/rhaus-host-backup.sh` (timer `rhaus-host-backup.timer`), keeps 90 days | `/mnt/storage/backup/host/` | Nightly 02:15 |
 | Pi-hole (.48) | Teleporter export, same script | `/mnt/storage/backup/host/` | Sundays 02:15 |
+| Home HTTPS CA key (Caddy `pki` on LXC 110) | `/usr/local/sbin/rhaus-caddy-ca-backup.sh` (timer `rhaus-caddy-ca-backup.timer`), keeps 7. Also inside LXC 110's vzdump | `/mnt/storage/backup/caddy-ca/` (folder 700, files 600) | Nightly 02:20 |
 | All 12 guests (VMs 100-102, LXCs 103-111) | Proxmox job `nightly-guests`: vzdump, snapshot mode, zstd | Proxmox storage `backup` = `/mnt/storage/backup/dump/` | Nightly 02:30 |
 | This KB and dashboard | Git, `rowandunfey/rhaus-kb` | GitHub | Nightly 05:30 push |
 | Secrets (`C:\Users\rowan\.rhaus`) | *To do: encrypted archive* | | |
@@ -41,7 +42,7 @@ Sizes measured 2026-11-29.
 | 107 sonarr | `/var/lib/sonarr` | 70 MB |
 | 108 jellyfin | `/var/lib/jellyfin`, `/etc/jellyfin` | 302 MB |
 | 109 recyclarr | `/root/.config/recyclarr` | 78 MB |
-| 110 rhaus | `/opt/rhaus` (git) and `/opt/rhaus/secrets.env` | small |
+| 110 rhaus | `/opt/rhaus` (git), `/opt/rhaus/secrets.env`, and the HTTPS CA in `/opt/rhaus/caddy/data` (not in git) | small |
 | 111 pihole-backup | `/etc/pihole` (a copy of the Pi's settings, refreshed hourly) | small |
 
 ## Rebuild the P50 from scratch
@@ -62,14 +63,19 @@ Sizes measured 2026-11-29.
 8. **Reinstall Tailscale** on the host (`tailscale up`) and approve it in the Tailscale admin console.
 9. **Check IP reservations** in the eero app. Restored guests keep their MAC addresses, so they get the same IPs back.
 10. **Start order.** Start 101 Roon before 102 musicworker, because slskd mounts Roon's SMB share.
-11. **Recreate the jobs.** Recreate the backup job with `pvesh create /cluster/backup --id nightly-guests --schedule 02:30 --storage backup --all 1 --mode snapshot --compress zstd --notes-template '{{guestname}}'`. Reinstall the host backup script and timer from `host/` in this repo, then `systemctl enable --now rhaus-host-backup.timer`. Do the same for `rhaus-status.py` and its timer (they feed the dashboard's Status tiles), and the pool mover described in [Storage pool design](storage-pool.md). The script also needs `/root/.config/rhaus-backup/pihole.env` (`PIHOLE_APP_PASSWORD`).
-12. **Verify.** Open the dashboard at `http://192.168.4.42`, then run the refresh so the live pages update.
+11. **Recreate the jobs.** Recreate the backup job with `pvesh create /cluster/backup --id nightly-guests --schedule 02:30 --storage backup --all 1 --mode snapshot --compress zstd --notes-template '{{guestname}}'`. Reinstall the host backup script and timer from `host/` in this repo, then `systemctl enable --now rhaus-host-backup.timer`. Do the same for `rhaus-status.py` and its timer (they feed the dashboard's Status tiles), `rhaus-caddy-ca-backup.sh` and its timer, and the pool mover described in [Storage pool design](storage-pool.md). The script also needs `/root/.config/rhaus-backup/pihole.env` (`PIHOLE_APP_PASSWORD`).
+12. **Keep the home HTTPS CA.** Restoring LXC 110 from its vzdump brings the CA back with it. If LXC 110 is rebuilt by hand instead, put the `pki` folder back from `/mnt/storage/backup/caddy-ca/` **before Caddy first starts**, or every device must reinstall the certificate. Steps: [HTTPS and the home certificate](https.md#restore-the-ca).
+13. **Verify.** Open the dashboard at `https://rhaus.local` (or `http://192.168.4.42`) and check the padlock, then run the refresh so the live pages update.
 
 ## Restore one guest
 
 Open the guest in Proxmox, go to Backup, and pick Restore. That replaces the guest's disk. To test without touching the original, restore to a spare ID and keep it powered off, or start it with networking disabled.
 
 To move Home Assistant to new hardware, use an HA backup instead. Install HA, choose "Restore from backup", and enter `HA_BACKUP_KEY`.
+
+## Restore the home HTTPS CA
+
+See [HTTPS and the home certificate](https.md#restore-the-ca). The key point: restore the `pki` folder before Caddy starts.
 
 ## Restore Pi-hole
 

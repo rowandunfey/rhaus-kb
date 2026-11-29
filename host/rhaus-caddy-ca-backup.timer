@@ -1,0 +1,9 @@
+[Unit]
+Description=Nightly RHaus Home CA backup (02:20)
+
+[Timer]
+OnCalendar=*-*-* 02:20
+Persistent=true
+
+[Install]
+WantedBy=timers.target

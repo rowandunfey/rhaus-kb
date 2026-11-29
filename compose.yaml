@@ -15,9 +15,13 @@ services:
     image: caddy:2-alpine
     container_name: caddy
     restart: unless-stopped
-    ports: ["80:80"]
+    ports: ["80:80", "443:443", "443:443/udp"]
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./kb/site:/srv/kb:ro
       - ./status:/srv/status:ro
+      - ./cert:/srv/cert:ro
+      # Caddy state incl. the RHaus Home CA private key. Not in git; backed up by vzdump + nightly tar on the P50.
+      - ./caddy/data:/data
+      - ./caddy/config:/config
     depends_on: [homepage]

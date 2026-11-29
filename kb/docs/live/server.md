@@ -1,9 +1,9 @@
 # Server (live)
 
 !!! info "Generated"
-    This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-11-28 21:31 EST**. Edits here are overwritten; put notes in the other pages.
+    This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-11-28 22:15 EST**. Edits here are overwritten; put notes in the other pages.
 
-**P50** runs Proxmox VE 9.3.1 (kernel 7.0.14-30-pve), up 1d 0h. RAM 23.3 GB of 62.6 GB used, CPU 9%, load 3.83 4.57 4.96. 11 guests, 11 running.
+**P50** runs Proxmox VE 9.3.1 (kernel 7.0.14-30-pve), up 1d 0h. RAM 23.3 GB of 62.6 GB used, CPU 7%, load 4.38 5.79 3.82. 11 guests, 11 running.
 
 
 ## Needs attention
@@ -20,11 +20,11 @@ The same list is on the dashboard's Needs attention tile, updated every 15 minut
 | 101 | roon | VM | running | 192.168.4.20 | 4 | 8.0 GB | 96.0 GB | 1d 0h | yes | order=1,up=60 |
 | 102 | musicworker | VM | running | 192.168.4.21 | 2 | 4.0 GB | 64.0 GB | 2h | yes | order=2 |
 | 103 | shelflights | LXC | running | 192.168.4.51 (static) | 1 | 0.2 GB | 1.9 GB | 1d 0h | yes |  |
-| 104 | sabnzbd | LXC | running | 192.168.4.39 | 2 | 2.0 GB | 4.8 GB | 0h | yes |  |
-| 105 | prowlarr | LXC | running | 192.168.4.27 | 2 | 1.0 GB | 3.9 GB | 22h | yes |  |
-| 106 | radarr | LXC | running | 192.168.4.29 | 2 | 1.0 GB | 3.9 GB | 0h | yes |  |
-| 107 | sonarr | LXC | running | 192.168.4.38 | 2 | 1.0 GB | 3.9 GB | 0h | yes |  |
-| 108 | jellyfin | LXC | running | 192.168.4.40 | 2 | 2.0 GB | 15.6 GB | 0h | yes |  |
+| 104 | sabnzbd | LXC | running | 192.168.4.39 | 2 | 2.0 GB | 4.8 GB | 1h | yes |  |
+| 105 | prowlarr | LXC | running | 192.168.4.27 | 2 | 1.0 GB | 3.9 GB | 23h | yes |  |
+| 106 | radarr | LXC | running | 192.168.4.29 | 2 | 1.0 GB | 3.9 GB | 1h | yes |  |
+| 107 | sonarr | LXC | running | 192.168.4.38 | 2 | 1.0 GB | 3.9 GB | 1h | yes |  |
+| 108 | jellyfin | LXC | running | 192.168.4.40 | 2 | 2.0 GB | 15.6 GB | 1h | yes |  |
 | 109 | recyclarr | LXC | running | 192.168.4.41 | 1 | 0.5 GB | 1.9 GB | 9h | yes |  |
 | 110 | rhaus | LXC | running | 192.168.4.42 | 1 | 1.0 GB | 7.8 GB | 7h | yes | order=9,up=10 |
 
@@ -32,21 +32,21 @@ The same list is on the dashboard's Needs attention tile, updated every 15 minut
 
 | Storage | Type | Used | Total | Use |
 | --- | --- | --- | --- | --- |
-| backup | dir | 685.5 GB | 3666.4 GB | 19% |
-| local-lvm | lvmthin | 105.0 GB | 347.9 GB | 30% |
 | local | dir | 25.6 GB | 93.9 GB | 27% |
+| local-lvm | lvmthin | 105.0 GB | 347.9 GB | 30% |
+| backup | dir | 662.1 GB | 3666.4 GB | 18% |
 
 ## Storage pool
 
 | Branch | Path | Used | Free | Use |
 | --- | --- | --- | --- | --- |
-| Pool (all branches) | /mnt/pool | 785.8 GB | 3337.9 GB | 20% |
-| Hard-drive tier | /mnt/slow | 685.5 GB | 2980.9 GB | 19% |
-| SSD tier `fast3` | /mnt/disks/fast3 | 100.4 GB | 357.0 GB | 22% |
+| Pool (all branches) | /mnt/pool | 803.6 GB | 3320.2 GB | 20% |
+| Hard-drive tier | /mnt/slow | 662.1 GB | 3004.3 GB | 19% |
+| SSD tier `fast3` | /mnt/disks/fast3 | 141.5 GB | 315.8 GB | 31% |
 
 The mover has not run on its timer yet.
 
-SABnzbd `usenet/incomplete`: **35 GB**.
+SABnzbd `usenet/incomplete`: **33 GB**.
 
 ## Disks
 
@@ -86,4 +86,4 @@ Last backup run: **2026-11-28 15:22**, OK.
 - Host config: 2026-11-28 19:19
 - Pi-hole export (Sundays): 2026-11-28 19:19
 - Home Assistant (its own daily backup): none yet
-- Backup disk: 685.5 GB used, 2980.9 GB free
+- Backup disk: 662.1 GB used, 3004.3 GB free

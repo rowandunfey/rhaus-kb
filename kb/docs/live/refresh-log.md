@@ -1,7 +1,7 @@
 # Refresh log
 
-Last run: **2026-11-28 21:31 EST**.
+Last run: **2026-11-28 22:16 EST**.
 
 ## Problems in the last run
 
-None.
+- Radarr: KeyError

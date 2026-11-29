@@ -6,7 +6,7 @@ Prowlarr (indexer DrunkenSlug) feeds Radarr and Sonarr, which send to SABnzbd an
 | App | Address | Notes |
 | --- | --- | --- |
 | Prowlarr | http://192.168.4.27:9696 | One indexer, DrunkenSlug (Usenet) |
-| SABnzbd | http://192.168.4.39:7777 | Only download client (no torrents). Newshosting, SSL, 20 connections. Downloads to `/data/usenet`; categories movies and tv |
+| SABnzbd | http://192.168.4.39:7777 | Only download client (no torrents). Newshosting, SSL, 80 connections (checked 2026-11-29). Downloads to `/data/usenet`; categories movies and tv |
 | Radarr | http://192.168.4.29:7878 | Root `/data/media/movies`. Connect "Jellyfin" tells Jellyfin to refresh after each import, upgrade, rename or delete |
 | Sonarr | http://192.168.4.38:8989 | Root `/data/media/tv`. Connect "Jellyfin" tells Jellyfin to refresh after each import, upgrade, rename or delete |
 | Recyclarr | LXC 109 | Pushes TRaSH custom formats and the quality lists below, daily at midnight (`/etc/cron.d/recyclarr`). Configs in `/root/.config/recyclarr/configs/`. **Change profiles there, not in the Sonarr/Radarr UI**, or the next sync undoes it |

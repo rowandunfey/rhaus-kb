@@ -29,16 +29,18 @@ The host archives include `/root/.ssh` and Tailscale state, so `/mnt/storage/bac
 
 ## Where each app keeps its config
 
+Sizes measured 2026-11-29.
+
 | Guest | Config | Size |
 | --- | --- | --- |
-| 100 homeassistant | HA backups (Settings > System > Backups) | |
-| 102 musicworker | `~/services/slskd`, `~/album-scout` | ~6 GB |
-| 104 sabnzbd | `/root/.sabnzbd` | <1 MB |
-| 105 prowlarr | `/var/lib/prowlarr` | 6 MB |
-| 106 radarr | `/var/lib/radarr` | 14 MB |
-| 107 sonarr | `/var/lib/sonarr` | 6 MB |
-| 108 jellyfin | `/var/lib/jellyfin`, `/etc/jellyfin` | 19 MB |
-| 109 recyclarr | `/root/.config/recyclarr` | 77 MB |
+| 100 homeassistant | HA backups (Settings > System > Backups) | 15 MB per backup |
+| 102 musicworker | `~/services/slskd`, `~/album-scout` | 6.5 GB + 12 MB |
+| 104 sabnzbd | `/root/.sabnzbd` | 4.3 MB |
+| 105 prowlarr | `/var/lib/prowlarr` | 6.7 MB |
+| 106 radarr | `/var/lib/radarr` | 20 MB |
+| 107 sonarr | `/var/lib/sonarr` | 70 MB |
+| 108 jellyfin | `/var/lib/jellyfin`, `/etc/jellyfin` | 302 MB |
+| 109 recyclarr | `/root/.config/recyclarr` | 78 MB |
 | 110 rhaus | `/opt/rhaus` (git) and `/opt/rhaus/secrets.env` | small |
 
 ## Rebuild the P50 from scratch

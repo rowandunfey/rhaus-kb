@@ -4,26 +4,32 @@ One flat LAN, **192.168.4.0/22**, gateway **192.168.4.1** (eero mesh). DNS is **
 
 ## Devices
 
-Proxmox guest IPs are in [Server (live)](live/server.md). Other devices:
+Proxmox guest IPs are in [Server (live)](live/server.md). Other devices, checked 2026-11-29 against Pi-hole's device list (MAC maker) and mDNS:
 
 | IP | What | Evidence |
 | --- | --- | --- |
-| 192.168.4.1 | eero router / main mesh node | Gateway; DNS + port 3001 |
-| 192.168.4.31, .57 | eero mesh satellites | DNS + 3001 (guess) |
-| 192.168.4.25 | Philips Hue Bridge | Confirmed |
-| 192.168.4.48 | Pi-hole (separate box, probably a Raspberry Pi (guess)) | Confirmed |
+| 192.168.4.1 | eero router / main mesh node | Gateway; eero MAC, mDNS `_eerogw` |
+| 192.168.4.31, .57 | eero mesh satellites | eero MACs, mDNS `_eero` |
+| 192.168.4.25 | Philips Hue Bridge | Philips Lighting MAC |
+| 192.168.4.48 | Pi-hole on a Raspberry Pi Zero W Rev 1.1 | Pi-hole API host info; its network adapter is a Plugable USB adapter (MAC) |
 | 192.168.4.50 | P50 Proxmox host | Confirmed |
 | 192.168.4.53 | Windows PC RD-G16 (Wi-Fi) | Confirmed |
 | 192.168.4.58 | MacBook Pro RDMBP14 | Confirmed |
-| 192.168.4.23, .35 | Two of the same device, web on 80, server "SHIP 2.0" | Unknown |
-| 192.168.4.28 | Something on :8000 | Unknown |
-| 192.168.4.36 | AirPlay device, Apple TV or HomePod (guess) | |
-| 192.168.4.43 | HTTPS device (lighttpd) | Unknown |
-| .22 .24 .26 .30 .32 .33 .34 .46 .52 | Quiet devices, no open TCP ports | Phones, TVs, plugs or Govee strips (guess) |
+| 192.168.4.23, .35 | Two TP-Link Matter devices, web on 80 (server "SHIP 2.0") | TP-Link MACs, mDNS `_matter`. Model unknown |
+| 192.168.4.28 | Eversolo DMP-A8 Gen 2 streamer (Listening Room) | mDNS `_eversolo`, Spotify, Tidal and Qobuz Connect |
+| 192.168.4.36 | Apple TV 4K "Listening Room" (model AppleTV6,2) | AirPlay mDNS |
+| 192.168.4.43 | WiiM Mini "The Yorkies" (lighttpd is its HTTPS API) | AirPlay and LinkPlay mDNS |
+| 192.168.4.30, .32 | Govee shelf strips, left and right | Govee (Shenzhen Intellirocks) MACs; IPs in the Shelf Lights config |
+| 192.168.4.26, .37/.45 | Two more Govee devices. The Govee Floor Lamp (H6004) is not yet matched to an IP | Govee MACs. Open question |
+| 192.168.4.52 | Sony PlayStation | Sony Interactive MAC, Spotify Connect |
+| 192.168.4.46 | Nintendo console | Nintendo MAC |
+| .22/.47, .33, .34 | Apple devices (phones, iPads or Macs) | Apple MACs |
+| 192.168.4.24 | Device with an AMPAK Wi-Fi chip, no open ports | Unknown |
+| .44 .54 .55 .56 | Devices using private (random) MAC addresses, usually phones and tablets | Random MACs |
 
 ## Pi-hole
 
-Pi-hole v6 at `http://192.168.4.48/admin/`. Upstream Google DNS (8.8.8.8, 8.8.4.4), DHCP off, no local DNS records. Friendly names use mDNS instead (below).
+Pi-hole v6 at `http://192.168.4.48/admin/`. Upstream Google DNS (8.8.8.8, 8.8.4.4), DHCP off, no local DNS records (checked 2026-11-29). Friendly names use mDNS instead (below).
 Blocklists: StevenBlack hosts, HaGeZi Pro, HaGeZi TIF. The TIF URL had a stray `]` and never loaded; fixed 2026-11-28 (blocked domains went from about 323k to 1.13M).
 Live query and list numbers are on [Apps (live)](live/apps.md).
 

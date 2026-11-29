@@ -5,14 +5,19 @@
 - [x] Pi-hole Teleporter export works (app_sudo turned on 2026-11-28).
 - [ ] Encrypted backup of the secrets folder (waiting on a password manager).
 - [x] Roon music is on the LaCie USB drive in VM 101. Replaceable, so not backed up (Rowan, 2026-11-28).
-- [ ] Is musicworker's slskd meant to start on boot (and should its compose wait for the Roon mount)?
-- [ ] What are .23/.35 ("SHIP 2.0"), .28 (:8000) and .43 (lighttpd)?
+- [x] slskd starts on boot: Docker is enabled on musicworker and the container has `restart: unless-stopped` (checked 2026-11-29).
+- [ ] Should slskd also wait for Roon's share before it starts? Today only the boot order (Roon first, then a 60 s delay) protects it.
+- [x] Identified 2026-11-29 from Pi-hole's device list and mDNS: .28 is the Eversolo DMP-A8 Gen 2, .43 is the WiiM Mini "The Yorkies", .23 and .35 are TP-Link Matter devices. See [Network](network.md#devices).
+- [ ] Which TP-Link products are .23 and .35 (smart plugs, switches, something else)?
+- [ ] What is .24? Its Wi-Fi chip is made by AMPAK, and it has no open ports.
+- [ ] Govee .26 and .37/.45: which one is the Floor Lamp, and what is the other? (.30 and .32 are the shelf strips.)
 - [ ] Does anything besides media go on the WD `server-data` disk?
-- [ ] Add a Pi-hole local DNS name like `rhaus.lan` for the dashboard?
+- [ ] Add a Pi-hole local DNS name like `rhaus.lan` for the dashboard? Pi-hole still has no local DNS records (2026-11-29); the `.local` names cover the home network.
 - [ ] Off-site copy of the photo archive.
 - [x] Settled 2026-11-28: the KB lives here (Markdown in git, served by the dashboard), not in the Claude Doc.
 - [x] Settled: eero router, guest IPs reserved in the eero app.
 - [x] Settled: slskd runs in Docker on musicworker, port 5030.
-- [ ] Home Assistant shows no automatic backup on record and no next scheduled backup (2026-11-28). Check after its first 02:00 run; the Needs attention tile shows it until one succeeds.
+- [x] Home Assistant's first automatic backup ran 2026-11-29 at 02:00 and succeeded (15 MB). The next one is scheduled for 2026-11-30 at 02:00.
 - [ ] Storage pool decisions (see [Storage pool design](storage-pool.md#decisions-for-rowan)): a third archive copy on the P50, and a second 20 TB for parity.
-- [ ] SABnzbd `usenet/incomplete` held 240 GB of probably stuck jobs on 2026-11-28. On the evening of 2026-11-28 it was down to about 87 GB while the media folder grew to 510 GB, so most jobs seem to have finished. The Needs attention tile flags it again above 300 GB.
+- [ ] Does the P50's empty 2.5-inch bay have its bracket and rails? The SATA ports are still empty (2026-11-29).
+- [x] SABnzbd `usenet/incomplete` was empty on 2026-11-29 (under 1 MB on both pool branches, queue idle). It was about 24 GB on 2026-11-28; the earlier 240 GB and 430 GB figures were wrong. The Needs attention tile flags it above 300 GB.

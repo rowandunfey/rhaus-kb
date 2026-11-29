@@ -7,7 +7,7 @@ A Lenovo P50 at **192.168.4.50**: i7-6820HQ, 64 GB RAM, Proxmox VE. Guests, reso
 | ID | Name | Role |
 | --- | --- | --- |
 | 100 | homeassistant | Home Assistant OS, also Music Assistant on :8095 |
-| 101 | roon | Roon Server (Ubuntu). USB device 059f:1070 passed through (LaCie drive, guess) |
+| 101 | roon | Roon Server (Ubuntu). USB device 059f:1070 passed through: the LaCie Porsche Mobile 2 TB, exFAT "EversoloHDD", mounted at `/mnt/music` (checked 2026-11-29) |
 | 102 | musicworker | Album Scout (:8484) and slskd (Docker, :5030) |
 | 103 | shelflights | Govee shelf light engine (:8787). The only guest with a static IP (.51) |
 | 104 | sabnzbd | Usenet downloader (:7777) |
@@ -30,4 +30,4 @@ Roon (VM 101) boots before musicworker so its SMB share is up when slskd mounts 
 ## Known gaps
 
 - Backups: nightly guest backups and host config to the WD disk. See [Backups and rebuild](backup-rebuild.md).
-- No QEMU guest agent on VM 102.
+- No QEMU guest agent on VM 102 (its config has no `agent` line, checked 2026-11-29). VMs 100 and 101 have it.

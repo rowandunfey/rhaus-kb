@@ -4,6 +4,17 @@ Changes made to the setup, newest first.
 
 | Date | Change |
 | --- | --- |
+| 2026-11-29 | KB check (Storage pool): SABnzbd `usenet/incomplete` is empty; the 240 GB and 430 GB figures were wrong. Warning box, data table and Phase 0 cleanup item corrected |
+| 2026-11-29 | KB check (Storage pool): WD figures now 985 GB used (TV 740, movies 116, backups 130 GB), SMART 102 h clean; thin pool 30.4%; mergerfs installed, snapraid not yet; reboot test still pending (last boot 2026-11-27) |
+| 2026-11-29 | KB check (Storage pool): third archive copy size 850 GB → 1.14 TB |
+| 2026-11-29 | KB check (Storage): LaCie confirmed as Roon's music drive (Porsche Mobile 2 TB, 294 GB used); T7 Shield free space ~25 → 24.6 GB |
+| 2026-11-29 | KB check (Server, Music): VM 101's USB passthrough confirmed as the LaCie, mounted `/mnt/music`, share path `/mnt/music/artists`; VM 102 still has no guest agent |
+| 2026-11-29 | KB check (Music, Open questions): slskd starts on boot (Docker enabled, `restart: unless-stopped`) |
+| 2026-11-29 | KB check (Network): Pi-hole is a Raspberry Pi Zero W Rev 1.1; eero satellites confirmed; .28 Eversolo DMP-A8 Gen 2, .36 Apple TV 4K, .43 WiiM Mini, .23/.35 TP-Link Matter devices; quiet devices listed by maker |
+| 2026-11-29 | KB check (Smart home): shelf strips are .30 (left) and .32 (right); Floor Lamp available again; The Yorkies' 3 HA entries are one per integration, not duplicates |
+| 2026-11-29 | KB check (Media): SABnzbd uses 80 Newshosting connections, not 20 |
+| 2026-11-29 | KB check (Backups): app config sizes re-measured |
+| 2026-11-29 | KB check (Open questions): Home Assistant's first automatic backup succeeded 02:00; SABnzbd and device questions closed; new questions added for the remaining unknown devices and the 2.5-inch bay |
 | 2026-11-29 | Archive: Silicon Power 2 TB backup drive imported (216,044 new files, 230 GB) into both archive copies; archive now 330,613 files, 1.14 TB. T7 Shield nearly full |
 | 2026-11-29 | Added friendly .local names for all main services (avahi aliases + Caddy on LXC 110). |
 | 2026-11-28 | RHaus nightly refresh: the systemd unit had no HOME, so git could not find its identity and the commit step failed (the 05:30 run would have failed too). Added Environment=HOME=/root |

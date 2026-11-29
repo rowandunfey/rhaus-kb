@@ -8,24 +8,24 @@
 - **One pool path, `/mnt/pool`, built with mergerfs.** Guests keep seeing it as `/data`, so Radarr, Sonarr, SABnzbd and Jellyfin need no path changes.
 - **SSDs are a landing tier inside the pool.** New files (downloads, unpacks, fresh imports) are written to an SSD first. A nightly mover shifts anything older than a few days onto the hard drives.
 - **SnapRAID comes later.** It only pays off once there are three hard drives, because its parity drive must be at least as big as the biggest data drive. Until then the pool is plain JBOD: lose a drive and you lose only what was on it.
-- **The SSDs go inside the P50, not on USB.** The P50 has an empty 2.5-inch SATA bay (its SATA controller shows two empty ports), and the Samsung 950 PRO is already an internal NVMe. That removes the "one SSD at a time over USB" limit for the SSD tier.
+- **The SSDs go inside the P50, not on USB.** The P50 has an empty 2.5-inch SATA bay (its SATA controller shows two empty ports, checked again 2026-11-29), and the Samsung 950 PRO is already an internal NVMe. That removes the "one SSD at a time over USB" limit for the SSD tier.
 - **Backups stay off the pool.** vzdump keeps writing straight to the WD at `/mnt/storage/backup`, outside mergerfs, the mover and SnapRAID. The real fix for backups is the planned Backblaze B2 copy.
 
-## What I checked (2026-11-28)
+## What I checked (2026-11-28, figures updated 2026-11-29)
 
 | Item | Finding |
 | --- | --- |
-| WD My Passport 4 TB (`sdb`, WD40NMZW) | ext4 `server-data` at `/mnt/storage`. 458 GB used: media 154 GB (movies 116, TV 38), `usenet/incomplete` **240 GB**, backups 65 GB. SMART clean, 86 power-on hours. It is an SMR drive with the USB port built onto its circuit board, so it can't be moved into an enclosure: it stays on USB for life. |
-| LaCie "Porsche Mobile" | Passed through whole to the Roon VM (101), so the host can't see it. 2 TB (Rowan). |
+| WD My Passport 4 TB (`sdb`, WD40NMZW) | ext4 `server-data` at `/mnt/storage`. 985 GB used on 2026-11-29: movies 116 GB, TV 740 GB, backups 130 GB, `usenet` under 1 MB. (The SSD tier holds another 55 GB of TV.) SMART passed, 0 reallocated or pending sectors, 102 power-on hours (2026-11-29). It is an SMR drive with the USB port built onto its circuit board, so it can't be moved into an enclosure: it stays on USB for life. |
+| LaCie "Porsche Mobile" | Passed through whole to the Roon VM (101); the host sees only its USB ID (059f:1070). 2 TB, exFAT "EversoloHDD", 294 GB used (2026-11-29). |
 | USB | One USB 3.0 controller (5 Gbps) shared by every USB port. The WD and LaCie are both on it now. |
 | SATA | Intel AHCI controller with two ports (`ata1`, `ata2`), both empty. One of them feeds the 2.5-inch bay. |
 | Thunderbolt 3 | The P50 has one TB3/USB-C port on its own controller. A good port for the future enclosure, because it doesn't share the 5 Gbps USB bus. |
-| Micron 2450 NVMe (boot, `local-lvm`) | 348 GB thin pool, about 30% used. Guest disks have plenty of room, so no SSD needs to go to guest disks yet. |
+| Micron 2450 NVMe (boot, `local-lvm`) | 348 GB thin pool, 30.4% used (2026-11-29). Guest disks have plenty of room, so no SSD needs to go to guest disks yet. |
 | Samsung 950 PRO 512 GB NVMe | Internal, still holds the old Windows install. Not wiped until it's archived. |
 | Packages | Debian has `mergerfs` 2.40.2 and `snapraid` 12.4, so nothing needs building from source. |
 
-!!! warning "240 GB stuck in `usenet/incomplete`"
-    More than half of the WD's used space is SABnzbd's incomplete folder, and only 2 GB is in `complete`. That's probably failed or abandoned jobs. It's worth a cleanup before sizing an SSD for downloads (separate task, not done here).
+!!! note "`usenet/incomplete` is empty"
+    SABnzbd's incomplete folder was under 1 MB on both pool branches on 2026-11-29, with the queue idle. It was about 24 GB on 2026-11-28. The earlier 240 GB and 430 GB figures were wrong, so no cleanup is needed.
 
 ## Drive roles
 
@@ -101,18 +101,18 @@ What's protected: movies, TV and music (all replaceable, but slow to replace), p
 | Data | Plan |
 | --- | --- |
 | Movies, TV (`/data/media`) | In the pool. Lands on SSD, moves to the hard drives. No backup, as decided (re-downloadable). |
-| SABnzbd (`/data/usenet`) | `incomplete` always on SSD, `complete` on SSD until imported. Clean up the 240 GB of stuck incompletes first. |
+| SABnzbd (`/data/usenet`) | `incomplete` always on SSD, `complete` on SSD until imported. |
 | vzdump + host config backups | Stay at `/mnt/storage/backup` on the WD, outside the pool. Off-site copy via Backblaze B2 (planned). |
 | Roon music (now on the LaCie) | Moves into `/mnt/pool/music`. Roon (VM 101) then reads it from an SMB share served by the host or a small Samba LXC, instead of a USB passthrough. slskd and Album Scout write into the same folder. The LaCie is then wiped and joins as `disk2`. This is the separate Roon music thread. |
-| Photo archive | Its two copies stay as they are: `D:\Archive` (PC) and the T7 Shield. **Option:** a read-only third copy at `/mnt/slow/archive` (about 850 GB, on the hard drives, covered by SnapRAID). It would be on a separate machine, and it would let the P50 push one encrypted off-site copy of everything to B2. Rowan to decide. |
+| Photo archive | Its two copies stay as they are: `D:\Archive` (PC) and the T7 Shield. **Option:** a read-only third copy at `/mnt/slow/archive` (1.14 TB as of 2026-11-29, on the hard drives, covered by SnapRAID). It would be on a separate machine, and it would let the P50 push one encrypted off-site copy of everything to B2. Rowan to decide. |
 
 ## Phased plan
 
 ### Phase 0: prep (no wipes)
 
-- [ ] Clean up `usenet/incomplete` (240 GB) in SABnzbd.
-- [ ] Check whether the P50's 2.5-inch bay has its bracket and rails. If it's empty, a 7 mm SATA bracket is a cheap part.
-- [ ] Install `mergerfs` (and later `snapraid`) on the host.
+- [x] `usenet/incomplete` needs no cleanup: empty on 2026-11-29.
+- [ ] Check whether the P50's 2.5-inch bay has its bracket and rails (Rowan, physical check). If it's empty, a 7 mm SATA bracket is a cheap part.
+- [x] `mergerfs` 2.40.2 installed on the host. `snapraid` is not installed yet (checked 2026-11-29); it comes with Phase 3.
 
 ### Phase 1: one SSD (the 500 GB ex-Windows SATA SSD)
 
@@ -156,7 +156,7 @@ UUID=e6033773-a290-48be-908a-12a46a70ed57 /mnt/disks/fast3 ext4 defaults,noatime
 - `/mnt/disks/fast3/pool` is owned by 100000:100000, mode 775, matching `/mnt/storage/data` (container root in the unprivileged LXCs).
 - Bind mounts: 104, 106 and 107 use `mp0: /mnt/pool,mp=/data`; 108 uses `/mnt/pool/media` read-only. The old configs are saved as `/root/lxc-<id>.conf.bak-pool` on the host.
 - Checked after the switch: SABnzbd resumed its active download (64 MB/s), Radarr and Sonarr health are clean, Jellyfin answers, and a test write from inside 104 worked. Downloads already in progress keep writing to the WD, because they already exist there. New ones land on the SSD.
-- Not yet tested: a full reboot. After the next one, check that `/mnt/pool` mounts before the guests start.
+- Not yet tested: a full reboot. The P50 last booted 2026-11-27 21:23, before the pool was built (checked 2026-11-29). After the next reboot, check that `/mnt/pool` mounts before the guests start.
 
 **Rollback:** stop 104, 106, 107 and 108, copy each `/root/lxc-<id>.conf.bak-pool` back to `/etc/pve/lxc/<id>.conf`, start them again, then remove the three pool lines from `/etc/fstab`. The files are untouched on the WD, except anything new that landed on the SSD, which needs copying back first.
 

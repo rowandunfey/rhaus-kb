@@ -4,9 +4,9 @@ Playback and the library run on **Roon Server** (VM 101, 192.168.4.20). Album fi
 
 | App | Address | Notes |
 | --- | --- | --- |
-| Roon Server | 192.168.4.20 | Library likely on the passed-through USB drive (guess). Shares it over SMB as `//192.168.4.20/Music` |
+| Roon Server | 192.168.4.20 | Library on the passed-through LaCie USB drive, mounted at `/mnt/music` in the VM (294 GB used, 2026-11-29). Shares `/mnt/music/artists` over SMB as `//192.168.4.20/Music` (user rowan only) |
 | Album Scout | http://192.168.4.21:8484 | Rowan's app; searches MusicBrainz and Soulseek. Code in `~/album-scout`, runs as `album-scout.service` |
-| slskd | http://192.168.4.21:5030 | Docker compose in `~/services/slskd`; reads Roon's share at `/mnt/roon-music` (CIFS automount, nofail) |
+| slskd | http://192.168.4.21:5030 | Docker compose in `~/services/slskd`; reads Roon's share at `/mnt/roon-music` (CIFS automount, nofail). Starts on boot: Docker is enabled and the container has `restart: unless-stopped` (checked 2026-11-29) |
 | Music Assistant | http://192.168.4.15:8095 | Runs inside Home Assistant |
 
 ## slskd outage, 2026-11-27

@@ -12,3 +12,6 @@
 - [x] Settled 2026-11-28: the KB lives here (Markdown in git, served by the dashboard), not in the Claude Doc.
 - [x] Settled: eero router, guest IPs reserved in the eero app.
 - [x] Settled: slskd runs in Docker on musicworker, port 5030.
+- [ ] Storage pool decisions (see [Storage pool design](storage-pool.md#decisions-for-rowan)): internal 2.5-inch bay for the SATA SSD, a third archive copy on the P50, size of the new large drive, AKIRA SSD as a spare.
+- [ ] SABnzbd `usenet/incomplete` holds 240 GB of probably stuck jobs (2026-11-28).
+- [ ] LaCie drive size (it's passed through to the Roon VM, so the host can't see it).

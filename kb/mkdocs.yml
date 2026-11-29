@@ -33,6 +33,7 @@ nav:
       - Music: music.md
       - Smart home: smart-home.md
       - Storage and archive: storage.md
+      - Storage pool design: storage-pool.md
       - Access: access.md
   - Upkeep:
       - Open questions: open-questions.md

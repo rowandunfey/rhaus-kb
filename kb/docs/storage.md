@@ -21,3 +21,5 @@ Authoritative plan: `OneDrive\Documents\HDD_Archive\Archive-Plan.md` on the Wind
 One deduplicated archive holding every unique file from every old drive, boot drives included, so it can be backed up whole. Each drive is inventoried, its keepers copied into both archive copies and verified, and only then cleared. Freed drives join a pool on the P50 with an SSD tier. Done: WD 4 TB, T7 Shield originals, 500 GB SATA SSD. Still to bring in: the Samsung 950 PRO's old Windows install and the LaCie (once Roon's music moves off it, it gets reformatted ext4).
 
 Disk health and free space on the P50: [Server (live)](live/server.md).
+
+Planned P50 storage pool (mergerfs with an SSD landing tier, SnapRAID later): [Storage pool design](storage-pool.md).

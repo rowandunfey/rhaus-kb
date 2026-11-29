@@ -7,14 +7,14 @@ Authoritative plan: `OneDrive\Documents\HDD_Archive\Archive-Plan.md` on the Wind
 | --- | --- | --- |
 | Micron 2450 NVMe 512 GB | P50 | Proxmox boot + `local-lvm` (guest disks) |
 | Samsung 950 PRO NVMe 512 GB | P50 | NTFS, not used by Proxmox |
-| WD My Passport 4 TB | P50 `/dev/sdb` | ext4 label `server-data`, mounted at `/mnt/storage`; `/mnt/storage/data` bind-mounted into the media guests |
+| WD My Passport 4 TB | P50 `/dev/sdb` | ext4 label `server-data`, mounted at `/mnt/storage`. Its data folder is the hard-drive half of the storage pool (`/mnt/slow`). Backups sit at `/mnt/storage/backup`, outside the pool |
 | SK hynix 2 TB NVMe, `D:\Archive` | Windows PC | Master archive: 114,569 files, 910.8 GB, verified (two SATA SSDs added 2026-11-28) |
 | Samsung T7 Shield 2 TB | USB | Second archive copy `G:\Archive`, verified, in step with D: as of 2026-11-28. USB resets under heavy parallel reads |
 | Samsung T7 2 TB | USB | 2026 Fuji / Capture One work, not in the archive yet |
 | LaCie USB drive (guess) | P50, passed to Roon VM | Probably the music library |
 | Old WD My Passport | | Failed. Destroy before disposal |
 | SATA SSD 500 GB (Sabrent USB enclosure) | Windows PC, `E:` | Old Windows 10 system drive, 2015 to July 2017. 460 GB used, ~355 GB of it games. Its unique files (860, 12 GB) are in both archive copies since 2026-11-28. Ready to clear for the pool |
-| AKIRA, Mac SATA SSD 500 GB (same adapter) | Windows PC, `E:` when connected | Old Mac system drive, ~2014–2017. Its unique files (77,040, 59.6 GB) are in both archive copies since 2026-11-28. Ready to clear for the pool |
+| AKIRA, Mac SATA SSD 500 GB (Samsung 850 EVO) | P50, USB (Sabrent adapter) | Old Mac system drive, ~2014–2017. Its unique files (77,040, 59.6 GB) are in both archive copies since 2026-11-28. Then wiped and formatted ext4 `fast3`: the pool's SSD tier since 2026-11-28 |
 | Samsung 990 PRO 4 TB | Windows PC, `C:` | Windows system drive, not part of the archive |
 
 ## Where this is heading

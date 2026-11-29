@@ -21,6 +21,8 @@ A Lenovo P50 at **192.168.4.50**: i7-6820HQ, 64 GB RAM, Proxmox VE. Guests, reso
 LXCs 103 to 109 came from the community-scripts (tteck) installers. Guest disks live on `local-lvm`, a thin pool on the Micron NVMe.
 Tailscale's apt repo is set up on the host.
 
+The media guests (104, 106, 107, 108) mount the storage pool `/mnt/pool` as `/data`. Host timers run each night: host config backup 02:15, guest backups 02:30, pool mover 05:00. See [Storage pool design](storage-pool.md) and [Backups and rebuild](backup-rebuild.md).
+
 ## Boot order
 
 Roon (VM 101) boots before musicworker so its SMB share is up when slskd mounts it (see [Music](music.md)). The dashboard (110) starts last.

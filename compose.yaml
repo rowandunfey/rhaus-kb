@@ -6,7 +6,7 @@ services:
     restart: unless-stopped
     env_file: /opt/rhaus/secrets.env
     environment:
-      HOMEPAGE_ALLOWED_HOSTS: "192.168.4.42,rhaus,rhaus.lan,localhost"
+      HOMEPAGE_ALLOWED_HOSTS: "192.168.4.42,rhaus,rhaus.lan,rhaus.local,localhost"
       TZ: America/New_York
     volumes:
       - ./homepage/config:/app/config

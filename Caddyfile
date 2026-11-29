@@ -13,3 +13,54 @@
 		reverse_proxy homepage:3000
 	}
 }
+
+# Friendly .local names. Each name is published over mDNS by
+# avahi-alias@<name>.service on this container (all point at 192.168.4.42).
+# http:// prefix keeps them plain HTTP (no automatic HTTPS).
+http://rhaus.local {
+	redir /kb /kb/ 308
+	handle_path /kb/* {
+		root * /srv/kb
+		file_server
+	}
+	handle_path /status/* {
+		root * /srv/status
+		header Cache-Control no-store
+		file_server
+	}
+	handle {
+		reverse_proxy homepage:3000
+	}
+}
+# Proxmox only works over HTTPS (its login cookie is Secure), so redirect.
+http://proxmox.local {
+	redir https://192.168.4.50:8006{uri} 302
+}
+http://jellyfin.local {
+	reverse_proxy 192.168.4.40:8096
+}
+http://sonarr.local {
+	reverse_proxy 192.168.4.38:8989
+}
+http://radarr.local {
+	reverse_proxy 192.168.4.29:7878
+}
+http://prowlarr.local {
+	reverse_proxy 192.168.4.27:9696
+}
+# SABnzbd also needs sabnzbd.local in host_whitelist (sabnzbd.ini, CT 104).
+http://sabnzbd.local {
+	reverse_proxy 192.168.4.39:7777
+}
+http://albumscout.local {
+	reverse_proxy 192.168.4.21:8484
+}
+http://slskd.local {
+	reverse_proxy 192.168.4.21:5030
+}
+http://shelves.local {
+	reverse_proxy 192.168.4.51:8787
+}
+http://musicassistant.local {
+	reverse_proxy 192.168.4.15:8095
+}

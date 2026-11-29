@@ -71,7 +71,7 @@
 - Server:
     - P50 (Proxmox):
         icon: proxmox.png
-        href: https://192.168.4.50:8006
+        href: http://proxmox.local
         description: Proxmox VE host, 192.168.4.50
         widget:
           type: proxmox
@@ -81,7 +81,7 @@
           node: p50
     - Pi-hole:
         icon: pi-hole.png
-        href: http://192.168.4.48/admin/
+        href: http://pihole.local/admin/
         description: DNS and ad blocking, 192.168.4.48
         widget:
           type: pihole
@@ -99,7 +99,7 @@
 - Media:
     - Jellyfin:
         icon: jellyfin.png
-        href: http://192.168.4.40:8096
+        href: http://jellyfin.local
         description: Movies and TV (LXC 108)
         proxmoxNode: p50
         proxmoxVMID: 108
@@ -113,7 +113,7 @@
           enableNowPlaying: true
     - Radarr:
         icon: radarr.png
-        href: http://192.168.4.29:7878
+        href: http://radarr.local
         description: Movies (LXC 106)
         proxmoxNode: p50
         proxmoxVMID: 106
@@ -124,7 +124,7 @@
           key: "{{HOMEPAGE_VAR_RADARR_API_KEY}}"
     - Sonarr:
         icon: sonarr.png
-        href: http://192.168.4.38:8989
+        href: http://sonarr.local
         description: TV (LXC 107)
         proxmoxNode: p50
         proxmoxVMID: 107
@@ -135,7 +135,7 @@
           key: "{{HOMEPAGE_VAR_SONARR_API_KEY}}"
     - SABnzbd:
         icon: sabnzbd.png
-        href: http://192.168.4.39:7777
+        href: http://sabnzbd.local
         description: Usenet downloads (LXC 104)
         proxmoxNode: p50
         proxmoxVMID: 104
@@ -146,7 +146,7 @@
           key: "{{HOMEPAGE_VAR_SABNZBD_API_KEY}}"
     - Prowlarr:
         icon: prowlarr.png
-        href: http://192.168.4.27:9696
+        href: http://prowlarr.local
         description: Indexers (LXC 105)
         proxmoxNode: p50
         proxmoxVMID: 105
@@ -165,26 +165,26 @@
         proxmoxVMID: 101
     - Album Scout:
         icon: mdi-album
-        href: http://192.168.4.21:8484
+        href: http://albumscout.local
         description: Album finder (musicworker, VM 102)
         siteMonitor: http://192.168.4.21:8484
         proxmoxNode: p50
         proxmoxVMID: 102
     - slskd:
         icon: slskd.png
-        href: http://192.168.4.21:5030
+        href: http://slskd.local
         description: Soulseek client (Docker on musicworker)
         siteMonitor: http://192.168.4.21:5030
     - Music Assistant:
         icon: music-assistant.png
-        href: http://192.168.4.15:8095
+        href: http://musicassistant.local
         description: Runs inside Home Assistant
         siteMonitor: http://192.168.4.15:8095
 
 - Smart home:
     - Home Assistant:
         icon: home-assistant.png
-        href: http://192.168.4.15
+        href: http://homeassistant.local
         description: VM 100
         proxmoxNode: p50
         proxmoxVMID: 100
@@ -194,7 +194,7 @@
           key: "{{HOMEPAGE_VAR_HA_TOKEN}}"
     - Shelf Lights:
         icon: mdi-lightbulb-group
-        href: http://192.168.4.51:8787
+        href: http://shelves.local
         description: Govee shelf engine (LXC 103)
         siteMonitor: http://192.168.4.51:8787
         proxmoxNode: p50

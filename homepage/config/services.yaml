@@ -183,6 +183,17 @@
           type: sonarr
           url: http://192.168.4.38:8989
           key: "{{HOMEPAGE_VAR_SONARR_API_KEY}}"
+    - Lidarr:
+        icon: lidarr.png
+        href: https://lidarr.local/
+        description: Music (LXC 112)
+        proxmoxNode: p50
+        proxmoxVMID: 112
+        proxmoxType: lxc
+        widget:
+          type: lidarr
+          url: http://192.168.4.59:8686
+          key: "{{HOMEPAGE_VAR_LIDARR_API_KEY}}"
     - SABnzbd:
         icon: sabnzbd.png
         href: https://sabnzbd.local/

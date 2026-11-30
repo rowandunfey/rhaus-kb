@@ -75,6 +75,9 @@ http://jellyfin.local, https://jellyfin.local {
 http://sonarr.local, https://sonarr.local {
 	reverse_proxy 192.168.4.38:8989
 }
+http://lidarr.local, https://lidarr.local {
+	reverse_proxy 192.168.4.59:8686
+}
 http://radarr.local, https://radarr.local {
 	reverse_proxy 192.168.4.29:7878
 }

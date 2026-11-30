@@ -1,14 +1,14 @@
 # Server (live)
 
 !!! info "Generated"
-    This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-11-29 11:55 EST**. Edits here are overwritten; put notes in the other pages.
+    This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-11-30 05:33 EST**. Edits here are overwritten; put notes in the other pages.
 
-**P50** runs Proxmox VE 9.3.1 (kernel 7.0.14-30-pve), up 1d 14h. RAM 21.8 GB of 62.6 GB used, CPU 0%, load 0.32 0.47 0.51. 12 guests, 12 running.
+**P50** runs Proxmox VE 9.3.1 (kernel 7.0.14-30-pve), up 2d 8h. RAM 21.9 GB of 62.6 GB used, CPU 0%, load 2.55 2.38 1.98. 13 guests, 13 running.
 
 
 ## Needs attention
 
-- **1 guest(s) not backed up in 36 h**: pihole-backup
+- **Guest(s) missing from the Server notes**: 112 lidarr
 
 The same list is on the dashboard's Needs attention tile, updated every 15 minutes. Thresholds are at the top of `scripts/status.py`.
 
@@ -16,36 +16,37 @@ The same list is on the dashboard's Needs attention tile, updated every 15 minut
 
 | ID | Name | Type | Status | IP | Cores | RAM | Disk | Uptime | On boot | Startup |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 100 | homeassistant | VM | running | 192.168.4.15 | 4 | 8.0 GB | 32.0 GB | 1d 14h | yes |  |
-| 101 | roon | VM | running | 192.168.4.20 | 4 | 8.0 GB | 96.0 GB | 1d 14h | yes | order=1,up=60 |
-| 102 | musicworker | VM | running | 192.168.4.21 | 2 | 4.0 GB | 64.0 GB | 16h | yes | order=2 |
-| 103 | shelflights | LXC | running | 192.168.4.51 (static) | 1 | 0.2 GB | 1.9 GB | 1d 14h | yes |  |
-| 104 | sabnzbd | LXC | running | 192.168.4.39 | 2 | 2.0 GB | 4.8 GB | 15h | yes |  |
-| 105 | prowlarr | LXC | running | 192.168.4.27 | 2 | 1.0 GB | 3.9 GB | 1d 13h | yes |  |
-| 106 | radarr | LXC | running | 192.168.4.29 | 2 | 1.0 GB | 3.9 GB | 15h | yes |  |
-| 107 | sonarr | LXC | running | 192.168.4.38 | 2 | 1.0 GB | 3.9 GB | 15h | yes |  |
-| 108 | jellyfin | LXC | running | 192.168.4.40 | 2 | 2.0 GB | 15.6 GB | 15h | yes |  |
-| 109 | recyclarr | LXC | running | 192.168.4.41 | 1 | 0.5 GB | 1.9 GB | 23h | yes |  |
-| 110 | rhaus | LXC | running | 192.168.4.42 | 1 | 1.0 GB | 7.8 GB | 21h | yes | order=9,up=10 |
-| 111 | pihole-backup | LXC | running | 192.168.4.49 (static) | 1 | 0.5 GB | 3.9 GB | 0h | yes | order=1 |
+| 100 | homeassistant | VM | running | 192.168.4.15 | 4 | 8.0 GB | 32.0 GB | 2d 8h | yes |  |
+| 101 | roon | VM | running | 192.168.4.20 | 4 | 8.0 GB | 96.0 GB | 2d 8h | yes | order=1,up=60 |
+| 102 | musicworker | VM | running | 192.168.4.21 | 2 | 4.0 GB | 64.0 GB | 1d 10h | yes | order=2 |
+| 103 | shelflights | LXC | running | 192.168.4.51 (static) | 1 | 0.2 GB | 1.9 GB | 2d 8h | yes |  |
+| 104 | sabnzbd | LXC | running | 192.168.4.39 | 2 | 2.0 GB | 4.8 GB | 1d 9h | yes |  |
+| 105 | prowlarr | LXC | running | 192.168.4.27 | 2 | 1.0 GB | 3.9 GB | 2d 7h | yes |  |
+| 106 | radarr | LXC | running | 192.168.4.29 | 2 | 1.0 GB | 3.9 GB | 1d 9h | yes |  |
+| 107 | sonarr | LXC | running | 192.168.4.38 | 2 | 1.0 GB | 3.9 GB | 1d 9h | yes |  |
+| 108 | jellyfin | LXC | running | 192.168.4.40 | 2 | 2.0 GB | 15.6 GB | 1d 9h | yes |  |
+| 109 | recyclarr | LXC | running | 192.168.4.41 | 1 | 0.5 GB | 1.9 GB | 1d 17h | yes |  |
+| 110 | rhaus | LXC | running | 192.168.4.42 | 1 | 1.0 GB | 7.8 GB | 1d 15h | yes | order=9,up=10 |
+| 111 | pihole-backup | LXC | running | 192.168.4.49 (static) | 1 | 0.5 GB | 3.9 GB | 17h | yes | order=1 |
+| 112 | lidarr | LXC | running | 192.168.4.59 (static) | 2 | 1.0 GB | 5.8 GB | 9h | yes |  |
 
 ## Storage
 
 | Storage | Type | Used | Total | Use |
 | --- | --- | --- | --- | --- |
-| backup | dir | 984.5 GB | 3666.4 GB | 27% |
-| local | dir | 25.6 GB | 93.9 GB | 27% |
-| local-lvm | lvmthin | 107.4 GB | 347.9 GB | 31% |
+| local | dir | 25.7 GB | 93.9 GB | 27% |
+| local-lvm | lvmthin | 77.5 GB | 347.9 GB | 22% |
+| backup | dir | 2458.5 GB | 3666.4 GB | 67% |
 
 ## Storage pool
 
 | Branch | Path | Used | Free | Use |
 | --- | --- | --- | --- | --- |
-| Pool (all branches) | /mnt/pool | 1039.7 GB | 3084.1 GB | 26% |
-| Hard-drive tier | /mnt/slow | 984.5 GB | 2681.9 GB | 27% |
+| Pool (all branches) | /mnt/pool | 2513.7 GB | 1610.1 GB | 61% |
+| Hard-drive tier | /mnt/slow | 2458.5 GB | 1207.9 GB | 68% |
 | SSD tier `fast3` | /mnt/disks/fast3 | 55.1 GB | 402.2 GB | 13% |
 
-Mover last run: **2026-11-29 05:57**, OK. moved 53 files from /mnt/disks/fast3/pool;    now 13% used
+Mover last run: **2026-11-30 05:00**, OK.    now 13% used
 
 SABnzbd `usenet/incomplete`: **0 GB**.
 
@@ -64,28 +65,29 @@ SABnzbd `usenet/incomplete`: **0 GB**.
 | --- | --- | --- | --- | --- |
 | nightly-guests | 02:30 | backup | all | yes |
 
-Last backup run: **2026-11-29 02:44**, OK.
+Last backup run: **2026-11-30 02:45**, OK.
 
 ### Newest backup per guest
 
 | ID | Name | Newest backup | Size |
 | --- | --- | --- | --- |
-| 100 | homeassistant | 2026-11-29 02:30 | 6.2 GB |
-| 101 | roon | 2026-11-29 02:31 | 6.5 GB |
-| 102 | musicworker | 2026-11-29 02:33 | 48.9 GB |
-| 103 | shelflights | 2026-11-29 02:42 | 0.2 GB |
-| 104 | sabnzbd | 2026-11-29 02:42 | 0.3 GB |
-| 105 | prowlarr | 2026-11-29 02:42 | 0.3 GB |
-| 106 | radarr | 2026-11-29 02:43 | 0.4 GB |
-| 107 | sonarr | 2026-11-29 02:43 | 0.3 GB |
-| 108 | jellyfin | 2026-11-29 02:43 | 0.7 GB |
-| 109 | recyclarr | 2026-11-29 02:43 | 0.4 GB |
-| 110 | rhaus | 2026-11-29 02:43 | 0.8 GB |
-| 111 | pihole-backup | never | 0 GB |
+| 100 | homeassistant | 2026-11-30 02:30 | 6.4 GB |
+| 101 | roon | 2026-11-30 02:31 | 6.5 GB |
+| 102 | musicworker | 2026-11-30 02:34 | 17.1 GB |
+| 103 | shelflights | 2026-11-30 02:42 | 0.2 GB |
+| 104 | sabnzbd | 2026-11-30 02:42 | 0.3 GB |
+| 105 | prowlarr | 2026-11-30 02:42 | 0.3 GB |
+| 106 | radarr | 2026-11-30 02:42 | 0.4 GB |
+| 107 | sonarr | 2026-11-30 02:43 | 0.3 GB |
+| 108 | jellyfin | 2026-11-30 02:43 | 0.7 GB |
+| 109 | recyclarr | 2026-11-30 02:43 | 0.4 GB |
+| 110 | rhaus | 2026-11-30 02:43 | 0.8 GB |
+| 111 | pihole-backup | 2026-11-30 02:44 | 0.4 GB |
+| 112 | lidarr | 2026-11-30 02:44 | 1.9 GB |
 
 ### Other backups
 
-- Host config: 2026-11-29 02:15
+- Host config: 2026-11-30 02:15
 - Pi-hole export (Sundays): 2026-11-29 02:15
-- Home Assistant (its own daily backup): 10 h ago
-- Backup disk: 984.5 GB used, 2681.9 GB free
+- Home Assistant (its own daily backup): 4 h ago
+- Backup disk: 2458.5 GB used, 1207.9 GB free

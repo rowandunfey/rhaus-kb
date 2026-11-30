@@ -28,6 +28,7 @@ INSECURE = ssl._create_unverified_context()  # Proxmox uses its self-signed cert
 APPS = {
     "radarr": "http://192.168.4.29:7878",
     "sonarr": "http://192.168.4.38:8989",
+    "lidarr": "http://192.168.4.59:8686",
     "prowlarr": "http://192.168.4.27:9696",
     "sabnzbd": "http://192.168.4.39:7777",
     "jellyfin": "http://192.168.4.40:8096",
@@ -233,7 +234,7 @@ def server_page():
 
 def arr(name, base, key, extra):
     h = {"X-Api-Key": key}
-    api = "/api/v1" if name == "prowlarr" else "/api/v3"
+    api = "/api/v1" if name in ("prowlarr", "lidarr") else "/api/v3"
     status = get(base + api + "/system/status", h)
     health = get(base + api + "/health", h)
     return status.get("version"), extra(h, api), [x.get("message") for x in health]
@@ -256,6 +257,8 @@ def apps_page():
         + ", ".join(tb(r['freeSpace']) for r in get(APPS['radarr'] + a + '/rootfolder', h)))))
     add("Sonarr", APPS["sonarr"], lambda: arr("sonarr", APPS["sonarr"], S["SONARR_API_KEY"], lambda h, a: (
         f"{len(get(APPS['sonarr'] + a + '/series', h, timeout=30))} series")))
+    add("Lidarr", APPS["lidarr"], lambda: arr("lidarr", APPS["lidarr"], S["LIDARR_API_KEY"], lambda h, a: (
+        f"{len(get(APPS['lidarr'] + a + '/artist', h, timeout=30))} artists")))
     add("Prowlarr", APPS["prowlarr"], lambda: arr("prowlarr", APPS["prowlarr"], S["PROWLARR_API_KEY"], lambda h, a: (
         "indexers: " + ", ".join(i["name"] for i in get(APPS['prowlarr'] + a + '/indexer', h)))))
 

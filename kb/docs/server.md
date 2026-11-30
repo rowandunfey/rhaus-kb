@@ -31,5 +31,7 @@ Roon (VM 101) boots before musicworker. Since 2026-11-30 both get the music from
 
 ## Known gaps
 
+- One bad RAM cell (found 2026-11-30). The boot option `memtest=17` tests memory on every boot and reserves it; boots take about 1.5 minutes longer. See [Storage pool design](storage-pool.md#bit-flips-seen-2026-11-30).
+
 - Backups: nightly guest backups and host config to the WD disk. See [Backups and rebuild](backup-rebuild.md).
 - No QEMU guest agent on VM 102 (its config has no `agent` line, checked 2026-11-29). VMs 100 and 101 have it.

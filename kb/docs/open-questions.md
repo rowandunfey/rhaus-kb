@@ -6,7 +6,8 @@
 - [ ] Encrypted backup of the secrets folder (waiting on a password manager).
 - [x] Roon music is replaceable, so not backed up (Rowan, 2026-11-28). Since 2026-11-30 it is in the pool; the LaCie still holds the old copy.
 - [ ] Wipe the LaCie and add it to the pool as `disk2` (needs Rowan's OK).
-- [ ] P50 memory: 4 single-bit flips in pool copies (2026-11-30). No memory test yet. See [Storage pool design](storage-pool.md#bit-flips-seen-2026-11-30).
+- [x] P50 memory: 4 single-bit flips in pool copies traced to one bad RAM cell by a `memtest=17` boot (2026-11-30). The kernel now reserves it at every boot. See [Storage pool design](storage-pool.md#bit-flips-seen-2026-11-30).
+- [ ] Optional: find and replace the bad memory stick (one of four identical 16 GB SO-DIMMs; needs sticks pulled one at a time at the P50).
 - [ ] Reserve 192.168.4.59 (Lidarr) in the eero app.
 - [x] slskd starts on boot: Docker is enabled on musicworker and the container has `restart: unless-stopped` (checked 2026-11-29).
 - [x] slskd no longer depends on Roon's share: it mounts the pool over NFS from the P50 (2026-11-30).

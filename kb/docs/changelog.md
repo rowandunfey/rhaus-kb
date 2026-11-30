@@ -4,6 +4,7 @@ Changes made to the setup, newest first.
 
 | Date | Change |
 | --- | --- |
+| 2026-11-30 | P50 rebooted with `memtest=17` (Rowan's OK): one bad RAM address found and reserved (`0x38c9fc7d0`, in-page offset 2000 to 2007, the cause of the bit flips). `memtest=17` kept in GRUB so it's reserved at every boot. First full reboot since the pool was built: pool, NFS and all guests came back cleanly |
 | 2026-11-30 | Lidarr: new LXC 112 "lidarr" at 192.168.4.59 (Debian 13, static IP, onboot, pool bind mount), version 3.1.6. SABnzbd download client with a new `music` category, Prowlarr app (indexers synced), "Best Available" profile (all qualities, lossless first), root folder `/data/media/music/artists`. Library indexed in place (176 artists), no renames or tag writes; only the 578 albums with files monitored, no bulk search, recycle bin 30 days. See [Music](music.md#lidarr) |
 | 2026-11-30 | `lidarr.local` (http and https), Lidarr dashboard tile in Media, Lidarr row on the live Apps page. Login like Sonarr (none at home) |
 | 2026-11-30 | Music moved into the pool: LaCie copied to `media/music` (13,616 files, 313.7 GB) and checksum-verified. Roon (`/mnt/music`), Album Scout and slskd (`/mnt/roon-music`) now read it over NFS from the P50 (`/srv/pool-nfs`). Roon library unchanged (8,127 tracks). LaCie unmounted, **not wiped** |

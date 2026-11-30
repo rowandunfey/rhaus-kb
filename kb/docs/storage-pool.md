@@ -156,7 +156,7 @@ UUID=e6033773-a290-48be-908a-12a46a70ed57 /mnt/disks/fast3 ext4 defaults,noatime
 - `/mnt/disks/fast3/pool` is owned by 100000:100000, mode 775, matching `/mnt/storage/data` (container root in the unprivileged LXCs).
 - Bind mounts: 104, 106 and 107 use `mp0: /mnt/pool,mp=/data`; 108 uses `/mnt/pool/media` read-only. The old configs are saved as `/root/lxc-<id>.conf.bak-pool` on the host.
 - Checked after the switch: SABnzbd resumed its active download (64 MB/s), Radarr and Sonarr health are clean, Jellyfin answers, and a test write from inside 104 worked. Downloads already in progress keep writing to the WD, because they already exist there. New ones land on the SSD.
-- Not yet tested: a full reboot. The P50 last booted 2026-11-27 21:23, before the pool was built (checked 2026-11-29). After the next reboot, check that `/mnt/pool` mounts before the guests start.
+- Reboot tested 2026-11-30 (memory-test boot): `/mnt/slow`, `/mnt/pool` and `/srv/pool-nfs` mounted and the NFS export was up before the guests started. All 13 guests came back, and Roon, Album Scout and slskd re-mounted the music over NFS by themselves.
 
 **Rollback:** stop 104, 106, 107 and 108, copy each `/root/lxc-<id>.conf.bak-pool` back to `/etc/pve/lxc/<id>.conf`, start them again, then remove the three pool lines from `/etc/fstab`. The files are untouched on the WD, except anything new that landed on the SSD, which needs copying back first.
 
@@ -206,5 +206,7 @@ Four files written to the WD over two separate copies came out with exactly one 
 
 - SMART on 2026-11-30: WD short test passed, 0 reallocated, pending, uncorrectable or CRC errors (114 h). AKIRA short test passed (7,990 h), but it shows 8 CRC (link) errors. The music never touched AKIRA.
 - RAM is 4 x 16 GB DDR4-2133 **without ECC**. The same position inside a page every time points to one bad memory cell that sometimes holds file data in the page cache, more than to the disk or USB.
-- A memory test has not been run yet: Rowan skipped it first, then OK'd a kernel `memtest=17` boot, which still needs to be done.
+- **Memory test, 2026-11-30 (Rowan's OK):** the P50 was rebooted with the kernel option `memtest=17` (17 test patterns over all free RAM at boot, about 95 s). It found exactly one bad spot: `bad mem addr 0x000000038c9fc7d0 - 0x000000038c9fc7d8 reserved` (about 14.2 GB in), failing only the `0x9999999999999999` pattern. That 8-byte range covers in-page offsets 2000 to 2007, so it includes 2003: this is the cell behind all four flips.
+- **What protects the data now:** `memtest=17` stays in `GRUB_CMDLINE_LINUX_DEFAULT` (`/etc/default/grub`, backup `/etc/default/grub.bak-memtest-20261130`). On every boot the kernel tests again and reserves any bad address, so this cell is never used. It adds about 1.5 minutes to each boot. Check after a boot with `dmesg | grep -i "bad mem"`.
+- **Which stick:** not known. The four sticks are identical Crucial Ballistix 16 GB DDR4 SO-DIMMs (BLS16G4S240FSD, slots ChannelA-DIMM0/1, ChannelB-DIMM0/1, running at 2133). The board interleaves addresses across channels and reports no address map, so the address can't be tied to a slot. Finding it means testing with sticks removed one at a time (needs someone at the P50). Leaving the reservation in place is a fine long-term fix too.
 - **Rule from now on:** checksum-verify every large copy onto the pool (`rsync -rcn`, or `md5sum` on both sides), and re-copy anything that differs.

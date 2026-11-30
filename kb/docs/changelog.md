@@ -4,6 +4,7 @@ Changes made to the setup, newest first.
 
 | Date | Change |
 | --- | --- |
+| 2026-11-29 | Copies off the G16: archive plans in the KB ([Archive plan](archive/Archive-Plan.md), [Drive consolidation plan](archive/Drive-Consolidation-Plan.md)), archive scripts in `archive-scripts/`, Claude memory notes in `notes/claude-memory-g16/`, HDD_Archive `data\` records on the P50 at `/mnt/storage/backup/hdd-archive-records/`. Secrets go to Bitwarden (folder "RHaus", Rowan imports) |
 | 2026-11-29 | eero DNS set to Custom DNS, Primary 192.168.4.48, Secondary 192.168.4.49 (Rowan, in the eero app); a Windows PC got both after renewing |
 | 2026-11-29 | Home root certificate installed on RD-G16 (Current User store), checked by thumbprint |
 | 2026-11-29 | HTTPS for the `.local` names: Caddy runs its own CA "RHaus Home CA" (root valid to 2036-10-07, SHA-256 starts `ED:51:7F:E9`). Every RHaus name answers on both `http://` and `https://`, no redirect. Port 443 (tcp+udp) published. See [HTTPS and the home certificate](https.md) |

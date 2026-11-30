@@ -1,0 +1,6 @@
+- [Home network inventory](home-network-inventory.md) — LAN, P50 guests, service IPs, access status, KB doc link
+- [RHaus dashboard](rhaus-dashboard.md) — LXC 110 .42, Homepage + MkDocs KB, nightly refresh, rhaus-kb repo
+- [Backups](backups.md) — vzdump job, host config timer, HA backups, decisions (no media, B2 later), open items
+- [Storage and archive](storage-archive.md) — drives, photo archive copies, WD server-data disk
+- [Update KB before wrapping up](feedback-update-kb.md) — changelog + related page, every thread where it helps
+- [Plain wording](feedback-plain-wording.md) — avoid stacked conditionals; normal rule first, then exception

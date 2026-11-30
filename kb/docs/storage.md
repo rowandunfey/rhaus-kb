@@ -1,7 +1,7 @@
 # Storage and archive
 
 The WD 4 TB is the P50's media disk. The photo archive has two verified copies on local drives and **no off-site copy**.
-Authoritative plan: `OneDrive\Documents\HDD_Archive\Archive-Plan.md` on the Windows PC.
+Authoritative plan: `C:\Users\rowan\Documents\HDD_Archive\Archive-Plan.md` on the Windows PC (RD-G16). Copies: [Archive plan](archive/Archive-Plan.md), [Drive consolidation plan](archive/Drive-Consolidation-Plan.md); scripts in `archive-scripts/` in this repo; the `data\` records (manifests, hashes, logs) on the P50 at `/mnt/storage/backup/hdd-archive-records/`.
 
 | Drive | Where | State |
 | --- | --- | --- |

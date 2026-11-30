@@ -22,7 +22,7 @@ The host archives include `/root/.ssh` and Tailscale state, so `/mnt/storage/bac
 **Not backed up, on purpose:**
 
 - Movies and TV on the WD disk (`/data/media`). Radarr and Sonarr can download them again, and their databases (in the guest backups) record what you have. LXC bind mounts are never included in vzdump.
-- Roon music on the LaCie USB drive (replaceable).
+- Roon music, in the pool at `/mnt/pool/media/music` since 2026-11-30 (replaceable). The LaCie still holds an older copy until it's wiped.
 - The photo archive lives on the Windows PC (`D:\Archive` plus the T7), see [Storage and archive](storage.md).
 
 !!! warning "Everything is on one machine for now"
@@ -40,6 +40,7 @@ Sizes measured 2026-11-29.
 | 105 prowlarr | `/var/lib/prowlarr` | 6.7 MB |
 | 106 radarr | `/var/lib/radarr` | 20 MB |
 | 107 sonarr | `/var/lib/sonarr` | 70 MB |
+| 112 lidarr | `/var/lib/lidarr` | small |
 | 108 jellyfin | `/var/lib/jellyfin`, `/etc/jellyfin` | 302 MB |
 | 109 recyclarr | `/root/.config/recyclarr` | 78 MB |
 | 110 rhaus | `/opt/rhaus` (git), `/opt/rhaus/secrets.env`, and the HTTPS CA in `/opt/rhaus/caddy/data` (not in git) | small |
@@ -59,10 +60,10 @@ Sizes measured 2026-11-29.
 4. **Read the last host inventory** (`/mnt/storage/backup/host/p50-inventory-<date>.txt`). It lists every guest's config and the disk layout.
 5. **Restore host config** from `p50-config-<date>.tar.gz`. Extract to a temp folder and compare rather than overwrite: `/etc/network/interfaces`, apt sources (no-subscription and Tailscale repos), `/etc/fstab`, `/usr/local/sbin`, `/etc/systemd/system`. Don't copy `/etc/pve` back wholesale. Restoring the guests recreates their configs.
 6. **Restore the guests** from Datacenter > `backup`, or with `qmrestore` and `pct restore`. Do 100 Home Assistant, 101 Roon and 102 musicworker first, then 103 to 111. Start 111 first if the Pi is also down, so the network has DNS.
-7. **Re-attach passthrough.** VM 101 Roon needs the LaCie USB drive (`059f:1070`). Plug it in before starting the VM.
+7. **Music share.** Roon and musicworker get the music from the P50 over NFS. Reinstall `nfs-kernel-server`, the `/srv/pool-nfs` fstab line and `/etc/exports` (see [Storage pool design](storage-pool.md#music-and-the-nfs-view-2026-11-30)). VM 101 still has the LaCie USB drive (`059f:1070`) passed through until it's wiped.
 8. **Reinstall Tailscale** on the host (`tailscale up`) and approve it in the Tailscale admin console.
 9. **Check IP reservations** in the eero app. Restored guests keep their MAC addresses, so they get the same IPs back.
-10. **Start order.** Start 101 Roon before 102 musicworker, because slskd mounts Roon's SMB share.
+10. **Start order.** 111 first. Roon and musicworker mount the music from the P50 over NFS, so they only need the host's pool and NFS server.
 11. **Recreate the jobs.** Recreate the backup job with `pvesh create /cluster/backup --id nightly-guests --schedule 02:30 --storage backup --all 1 --mode snapshot --compress zstd --notes-template '{{guestname}}'`. Reinstall the host backup script and timer from `host/` in this repo, then `systemctl enable --now rhaus-host-backup.timer`. Do the same for `rhaus-status.py` and its timer (they feed the dashboard's Status tiles), `rhaus-caddy-ca-backup.sh` and its timer, `pool-transfers.py` and its service (to `/usr/local/bin/`, then `systemctl enable --now pool-transfers`), and the pool mover described in [Storage pool design](storage-pool.md). The script also needs `/root/.config/rhaus-backup/pihole.env` (`PIHOLE_APP_PASSWORD`).
 12. **Keep the home HTTPS CA.** Restoring LXC 110 from its vzdump brings the CA back with it. If LXC 110 is rebuilt by hand instead, put the `pki` folder back from `/mnt/storage/backup/caddy-ca/` **before Caddy first starts**, or every device must reinstall the certificate. Steps: [HTTPS and the home certificate](https.md#restore-the-ca).
 13. **Verify.** Open the dashboard at `https://rhaus.local` (or `http://192.168.4.42`) and check the padlock, then run the refresh so the live pages update.

@@ -4,9 +4,12 @@
 - [ ] Offsite copy: Backblaze B2 (Rowan to set up the account).
 - [x] Pi-hole Teleporter export works (app_sudo turned on 2026-11-28).
 - [ ] Encrypted backup of the secrets folder (waiting on a password manager).
-- [x] Roon music is on the LaCie USB drive in VM 101. Replaceable, so not backed up (Rowan, 2026-11-28).
+- [x] Roon music is replaceable, so not backed up (Rowan, 2026-11-28). Since 2026-11-30 it is in the pool; the LaCie still holds the old copy.
+- [ ] Wipe the LaCie and add it to the pool as `disk2` (needs Rowan's OK).
+- [ ] P50 memory: 4 single-bit flips in pool copies (2026-11-30). No memory test yet. See [Storage pool design](storage-pool.md#bit-flips-seen-2026-11-30).
+- [ ] Reserve 192.168.4.59 (Lidarr) in the eero app.
 - [x] slskd starts on boot: Docker is enabled on musicworker and the container has `restart: unless-stopped` (checked 2026-11-29).
-- [ ] Should slskd also wait for Roon's share before it starts? Today only the boot order (Roon first, then a 60 s delay) protects it.
+- [x] slskd no longer depends on Roon's share: it mounts the pool over NFS from the P50 (2026-11-30).
 - [x] Identified 2026-11-29 from Pi-hole's device list and mDNS: .28 is the Eversolo DMP-A8 Gen 2, .43 is the WiiM Mini "The Yorkies", .23 and .35 are TP-Link Matter devices. See [Network](network.md#devices).
 - [ ] Which TP-Link products are .23 and .35 (smart plugs, switches, something else)?
 - [ ] What is .24? Its Wi-Fi chip is made by AMPAK, and it has no open ports.

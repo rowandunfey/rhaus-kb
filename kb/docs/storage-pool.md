@@ -16,7 +16,7 @@
 | Item | Finding |
 | --- | --- |
 | WD My Passport 4 TB (`sdb`, WD40NMZW) | ext4 `server-data` at `/mnt/storage`. 985 GB used on 2026-11-29: movies 116 GB, TV 740 GB, backups 130 GB, `usenet` under 1 MB. (The SSD tier holds another 55 GB of TV.) SMART passed, 0 reallocated or pending sectors, 102 power-on hours (2026-11-29). It is an SMR drive with the USB port built onto its circuit board, so it can't be moved into an enclosure: it stays on USB for life. |
-| LaCie "Porsche Mobile" | Passed through whole to the Roon VM (101); the host sees only its USB ID (059f:1070). 2 TB, exFAT "EversoloHDD", 294 GB used (2026-11-29). |
+| LaCie "Porsche Mobile" | Passed through whole to the Roon VM (101); the host sees only its USB ID (059f:1070). 2 TB, exFAT "EversoloHDD", 294 GB used (2026-11-29). Since 2026-11-30 its music is copied into the pool and Roon reads the pool; the LaCie is unmounted, **not yet wiped**. |
 | USB | One USB 3.0 controller (5 Gbps) shared by every USB port. The WD and LaCie are both on it now. |
 | SATA | Intel AHCI controller with two ports (`ata1`, `ata2`), both empty. One of them feeds the 2.5-inch bay. |
 | Thunderbolt 3 | The P50 has one TB3/USB-C port on its own controller. A good port for the future enclosure, because it doesn't share the 5 Gbps USB bus. |
@@ -103,7 +103,7 @@ What's protected: movies, TV and music (all replaceable, but slow to replace), p
 | Movies, TV (`/data/media`) | In the pool. Lands on SSD, moves to the hard drives. No backup, as decided (re-downloadable). |
 | SABnzbd (`/data/usenet`) | `incomplete` always on SSD, `complete` on SSD until imported. |
 | vzdump + host config backups | Stay at `/mnt/storage/backup` on the WD, outside the pool. Off-site copy via Backblaze B2 (planned). |
-| Roon music (now on the LaCie) | Moves into `/mnt/pool/music`. Roon (VM 101) then reads it from an SMB share served by the host or a small Samba LXC, instead of a USB passthrough. slskd and Album Scout write into the same folder. The LaCie is then wiped and joins as `disk2`. This is the separate Roon music thread. |
+| Roon music | **Done 2026-11-30:** in `/mnt/pool/media/music`. Roon, slskd and Album Scout read it over NFS from the host, Lidarr through the bind mount. The LaCie still has the old copy; once Rowan OKs it, it's wiped and joins as `disk2`. See [Music and the NFS view](#music-and-the-nfs-view-2026-11-30). |
 | Photo archive | Its two copies stay as they are: `D:\Archive` (PC) and the T7 Shield. **Option:** a read-only third copy at `/mnt/slow/archive` (1.14 TB as of 2026-11-29, on the hard drives, covered by SnapRAID). It would be on a separate machine, and it would let the P50 push one encrypted off-site copy of everything to B2. Rowan to decide. |
 
 ## Phased plan
@@ -191,3 +191,20 @@ Looking after it:
 - Restart: `systemctl restart pool-transfers`. Turn off: `systemctl disable --now pool-transfers` (the two tiles then show an error).
 - Remove completely: `systemctl disable --now pool-transfers`, delete `/etc/systemd/system/pool-transfers.service` and `/usr/local/bin/pool-transfers.py`, run `systemctl daemon-reload`, then restore `homepage/config/services.yaml.bak-transfers-20261130` on LXC 110 (or delete the two tiles). The KB pages edited for this have `.bak-transfers-20261130` copies too.
 - Tested 2026-11-29: the LaCie music copy showed as `rsync · rhaus-music-copy` at about 77 MB/s write, 81% overall. A 2 GB test file on the pool showed as `dd` at about 340 MB/s write, then reading with file progress; the test file was deleted.
+
+### Music and the NFS view (2026-11-30)
+
+- The music folder is `media/music` in the pool (same level as `movies` and `tv`), owned 100000:100000. The 314 GB from the LaCie was written straight to the WD branch (`/mnt/storage/data/media/music`), not the SSD: the SSD tier had about 300 GB usable above `minfreespace`, and the mover would have shifted it all the next night anyway. New music (Lidarr, Album Scout) lands on the SSD first and the mover handles it like the rest.
+- Copy: `rsync -rt --modify-window=1` over SSH from VM 101 (exFAT, so no owners or permissions), run as `rhaus-music-copy` with `systemd-run`. 13,616 files, 5,065 folders, 313,733,182,854 bytes in 70 minutes (75 MB/s). Log: `/root/music-copy-20261130.log` on the host.
+- Check: file count, folder count and total bytes matched. A full checksum pass (`rsync -rcn --modify-window=1`, log `/root/music-verify-20261130.log`) found 2 files with one flipped bit each (see below). Both were copied again and then matched the LaCie byte for byte, read straight from the disk, and passed `flac -t`.
+- **NFS needs its own mergerfs view.** mergerfs only works over NFS with `noforget,inodecalc=path-hash`, and changing `/mnt/pool` would have meant remounting it under every guest. So there is a second mount of the same branches, `/srv/pool-nfs` (fstab line marked "Second view of the pool"), with those options and the same create policy. Only `/srv/pool-nfs/media/music` is exported, to 192.168.4.20 (Roon) and 192.168.4.21 (musicworker): `rw,sync,no_subtree_check,all_squash,anonuid=100000,anongid=100000,fsid=<uuid>`. Backups: `/etc/fstab.bak-lidarr-20261130`, `/etc/exports.bak-lidarr-20261130`. The mount point folder is immutable, like the others.
+- `.recycle` (Lidarr's recycle bin) and `usenet/complete/music` were also created on the WD branch, because the mover deletes empty folders on the SSD branch after an hour.
+
+### Bit flips seen 2026-11-30
+
+Four files written to the WD over two separate copies came out with exactly one bit wrong: two music files (this copy) and two photo-archive files (the archive copy). In all four, the bad byte sits at **offset 2003 (0x7D3) within a 4 KiB page**, and bit 0 went from 1 to 0 (music: 0x59 → 0x58 and 0x3d → 0x3c). The source files were fine, and the flips were stable across re-reads.
+
+- SMART on 2026-11-30: WD short test passed, 0 reallocated, pending, uncorrectable or CRC errors (114 h). AKIRA short test passed (7,990 h), but it shows 8 CRC (link) errors. The music never touched AKIRA.
+- RAM is 4 x 16 GB DDR4-2133 **without ECC**. The same position inside a page every time points to one bad memory cell that sometimes holds file data in the page cache, more than to the disk or USB.
+- A memory test has not been run yet: Rowan skipped it first, then OK'd a kernel `memtest=17` boot, which still needs to be done.
+- **Rule from now on:** checksum-verify every large copy onto the pool (`rsync -rcn`, or `md5sum` on both sides), and re-copy anything that differs.

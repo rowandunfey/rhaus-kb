@@ -1,14 +1,15 @@
 # Media stack
 
 Prowlarr (indexer DrunkenSlug) feeds Radarr and Sonarr, which send to SABnzbd and hardlink finished files into `/data/media` for Jellyfin.
-`/data` is the mergerfs storage pool (`/mnt/pool` on the host, SSD first then the WD disk; see [Storage pool](storage-pool.md)), bind-mounted into LXCs 104, 106 and 107; Jellyfin (108) gets `/data/media` read-only.
+`/data` is the mergerfs storage pool (`/mnt/pool` on the host, SSD first then the WD disk; see [Storage pool](storage-pool.md)), bind-mounted into LXCs 104, 106, 107 and 112; Jellyfin (108) gets `/data/media` read-only.
 
 | App | Address | Notes |
 | --- | --- | --- |
-| Prowlarr | http://192.168.4.27:9696 | One indexer, DrunkenSlug (Usenet) |
-| SABnzbd | http://192.168.4.39:7777 | Only download client (no torrents). Newshosting, SSL, 80 connections (checked 2026-11-29). Downloads to `/data/usenet`; categories movies and tv |
+| Prowlarr | http://192.168.4.27:9696 | Indexers DrunkenSlug and altHUB (Usenet). Apps: Radarr, Sonarr, Lidarr |
+| SABnzbd | http://192.168.4.39:7777 | Only download client (no torrents). Newshosting, SSL, 80 connections (checked 2026-11-29). Downloads to `/data/usenet`; categories movies, tv and music (music added 2026-11-30 for Lidarr) |
 | Radarr | http://192.168.4.29:7878 | Root `/data/media/movies`. Connect "Jellyfin" tells Jellyfin to refresh after each import, upgrade, rename or delete |
 | Sonarr | http://192.168.4.38:8989 | Root `/data/media/tv`. Connect "Jellyfin" tells Jellyfin to refresh after each import, upgrade, rename or delete |
+| Lidarr | http://192.168.4.59:8686 | Music, LXC 112. Root `/data/media/music/artists`. See [Music](music.md#lidarr). Recyclarr doesn't manage it |
 | Recyclarr | LXC 109 | Pushes TRaSH custom formats and the quality lists below, daily at midnight (`/etc/cron.d/recyclarr`). Configs in `/root/.config/recyclarr/configs/`. **Change profiles there, not in the Sonarr/Radarr UI**, or the next sync undoes it |
 | Jellyfin | http://192.168.4.40:8096 | Two libraries: "Movies" (`/data/media/movies`) and "Shows" (`/data/media/tv`), realtime monitoring on, full scan every 12 h, user rowan (admin), hardware transcoding off |
 

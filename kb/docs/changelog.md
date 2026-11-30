@@ -4,6 +4,11 @@ Changes made to the setup, newest first.
 
 | Date | Change |
 | --- | --- |
+| 2026-11-30 | Lidarr: new LXC 112 "lidarr" at 192.168.4.59 (Debian 13, static IP, onboot, pool bind mount), version 3.1.6. SABnzbd download client with a new `music` category, Prowlarr app (indexers synced), "Best Available" profile (all qualities, lossless first), root folder `/data/media/music/artists`. Library indexed in place (176 artists), no renames or tag writes; only the 578 albums with files monitored, no bulk search, recycle bin 30 days. See [Music](music.md#lidarr) |
+| 2026-11-30 | `lidarr.local` (http and https), Lidarr dashboard tile in Media, Lidarr row on the live Apps page. Login like Sonarr (none at home) |
+| 2026-11-30 | Music moved into the pool: LaCie copied to `media/music` (13,616 files, 313.7 GB) and checksum-verified. Roon (`/mnt/music`), Album Scout and slskd (`/mnt/roon-music`) now read it over NFS from the P50 (`/srv/pool-nfs`). Roon library unchanged (8,127 tracks). LaCie unmounted, **not wiped** |
+| 2026-11-30 | Two single-bit flips found in the music copy, same spot as two in the photo-archive copy (offset 2003 in a 4 KiB page, bit 0 cleared). Bad files re-copied and verified. SMART clean on the WD; likely a RAM fault (non-ECC). See [Storage pool design](storage-pool.md#bit-flips-seen-2026-11-30) |
+| 2026-11-30 | Root SSH access to musicworker (Rowan) |
 | 2026-11-30 | Pool transfer monitoring: `pool-transfers.service` on the P50 serves live pool disk speeds and active copy/move jobs at `http://192.168.4.50:9205/status`; new **Pool transfers** and **Pool jobs** tiles in the dashboard's Status row (5 s refresh). See [Transfer monitoring](storage-pool.md#transfer-monitoring) |
 | 2026-11-29 | Copies off the G16: archive plans in the KB ([Archive plan](archive/Archive-Plan.md), [Drive consolidation plan](archive/Drive-Consolidation-Plan.md)), archive scripts in `archive-scripts/`, Claude memory notes in `notes/claude-memory-g16/`, HDD_Archive `data\` records on the P50 at `/mnt/storage/backup/hdd-archive-records/`. Secrets go to Bitwarden (folder "RHaus", Rowan imports) |
 | 2026-11-29 | eero DNS set to Custom DNS, Primary 192.168.4.48, Secondary 192.168.4.49 (Rowan, in the eero app); a Windows PC got both after renewing |

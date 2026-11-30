@@ -11,7 +11,7 @@ Authoritative plan: `C:\Users\rowan\Documents\HDD_Archive\Archive-Plan.md` on th
 | SK hynix 2 TB NVMe, `D:\Archive` | Windows PC | Master archive: 330,613 files, 1,140.8 GB, verified (Silicon Power 2 TB backup drive added 2026-11-29). 763 GB free |
 | Samsung T7 Shield 2 TB | USB | Second archive copy `G:\Archive`, verified, in step with D: as of 2026-11-29. **Only 24.6 GB free** (2026-11-29): too small for the next drive's additions. USB resets under heavy parallel reads |
 | Samsung T7 2 TB | USB | 2026 Fuji / Capture One work, not in the archive yet |
-| LaCie Porsche Mobile 2 TB (USB 059f:1070) | P50, passed to Roon VM 101 | Roon's music library: exFAT "EversoloHDD" at `/mnt/music` in the VM, 294 GB used, 1.6 TB free (2026-11-29) |
+| LaCie Porsche Mobile 2 TB (USB 059f:1070) | P50, passed to Roon VM 101, not mounted | Was Roon's music library (exFAT "EversoloHDD"). Copied to the pool's `media/music` and checksum-verified 2026-11-30; Roon now reads the pool. **Copied, not yet wiped.** Wipe only with Rowan's OK; then it joins the pool as `disk2` |
 | Old WD My Passport | | Failed. Destroy before disposal |
 | SATA SSD 500 GB (Sabrent USB enclosure) | Windows PC, `E:` | Old Windows 10 system drive, 2015 to July 2017. 460 GB used, ~355 GB of it games. Its unique files (860, 12 GB) are in both archive copies since 2026-11-28. Ready to clear for the pool |
 | AKIRA, Mac SATA SSD 500 GB (Samsung 850 EVO) | P50, USB (Sabrent adapter) | Old Mac system drive, ~2014–2017. Its unique files (77,040, 59.6 GB) are in both archive copies since 2026-11-28. Then wiped and formatted ext4 `fast3`: the pool's SSD tier since 2026-11-28 |

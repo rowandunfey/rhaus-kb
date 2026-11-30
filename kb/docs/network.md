@@ -14,6 +14,7 @@ Proxmox guest IPs are in [Server (live)](live/server.md). Other devices, checked
 | 192.168.4.48 | Pi-hole on a Raspberry Pi Zero W Rev 1.1 | Pi-hole API host info; its network adapter is a Plugable USB adapter (MAC) |
 | 192.168.4.49 | Backup Pi-hole, LXC 111 on the P50 (static IP set in the container) | Created 2026-11-29 |
 | 192.168.4.50 | P50 Proxmox host | Confirmed |
+| 192.168.4.59 | Lidarr, LXC 112 on the P50 (static IP set in the container) | Created 2026-11-30. Should be reserved in the eero app |
 | 192.168.4.53 | Windows PC RD-G16 (Wi-Fi) | Confirmed |
 | 192.168.4.58 | MacBook Pro RDMBP14 | Confirmed |
 | 192.168.4.23, .35 | Two TP-Link Matter devices, web on 80 (server "SHIP 2.0") | TP-Link MACs, mDNS `_matter`. Model unknown |
@@ -61,6 +62,7 @@ The RHaus names work over both `https://` and `http://` (no redirect). Use `http
 | `https://musicassistant.local` | Music Assistant (192.168.4.15:8095) | RHaus |
 | `https://jellyfin.local` | Jellyfin (192.168.4.40:8096) | RHaus |
 | `https://sonarr.local`, `radarr.local`, `prowlarr.local`, `sabnzbd.local` | Sonarr .38:8989, Radarr .29:7878, Prowlarr .27:9696, SABnzbd .39:7777 | RHaus |
+| `https://lidarr.local` | Lidarr (192.168.4.59:8686) | RHaus |
 | `https://albumscout.local`, `slskd.local` | Album Scout .21:8484 and slskd .21:5030 (musicworker) | RHaus |
 | `https://shelves.local` | Shelf Lights (192.168.4.51:8787) | RHaus |
 | `https://proxmox.local` | Proxmox (Caddy proxies to `https://192.168.4.50:8006`) | RHaus. `http://proxmox.local` redirects to `https://`, because Proxmox sets its login cookie Secure. The console works through the proxy |

@@ -4,8 +4,8 @@
 - [ ] Offsite copy: Backblaze B2 (Rowan to set up the account).
 - [x] Pi-hole Teleporter export works (app_sudo turned on 2026-11-28).
 - [ ] Encrypted backup of the secrets folder (waiting on a password manager).
-- [x] Roon music is replaceable, so not backed up (Rowan, 2026-11-28). Since 2026-11-30 it is in the pool; the LaCie still holds the old copy.
-- [ ] Wipe the LaCie and add it to the pool as `disk2` (needs Rowan's OK).
+- [x] Roon music is replaceable, so not backed up (Rowan, 2026-11-28). Since 2026-11-30 it is in the pool only; the LaCie copy is gone (wiped and added to the pool).
+- [x] LaCie wiped and added to the pool as `slow2` (Rowan's OK, 2026-11-30).
 - [x] P50 memory: 4 single-bit flips in pool copies traced to one bad RAM cell by a `memtest=17` boot (2026-11-30). The kernel now reserves it at every boot. See [Storage pool design](storage-pool.md#bit-flips-seen-2026-11-30).
 - [ ] Optional: find and replace the bad memory stick (one of four identical 16 GB SO-DIMMs; needs sticks pulled one at a time at the P50).
 - [x] slskd starts on boot: Docker is enabled on musicworker and the container has `restart: unless-stopped` (checked 2026-11-29).

@@ -7,7 +7,7 @@ A Lenovo P50 at **192.168.4.50**: i7-6820HQ, 64 GB RAM, Proxmox VE. Guests, reso
 | ID | Name | Role |
 | --- | --- | --- |
 | 100 | homeassistant | Home Assistant OS, also Music Assistant on :8095 |
-| 101 | roon | Roon Server (Ubuntu). Music at `/mnt/music`, NFS from the pool since 2026-11-30. The LaCie (USB 059f:1070) is still passed through but not mounted |
+| 101 | roon | Roon Server (Ubuntu). Music at `/mnt/music`, NFS from the pool since 2026-11-30. No USB passthrough any more (the LaCie is now pool branch `slow2`) |
 | 102 | musicworker | Album Scout (:8484) and slskd (Docker, :5030) |
 | 103 | shelflights | Govee shelf light engine (:8787). Static IP (.51), like 111 (.49) |
 | 104 | sabnzbd | Usenet downloader (:7777) |

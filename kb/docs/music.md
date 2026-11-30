@@ -13,7 +13,7 @@ Since 2026-11-30 the music lives in the storage pool at `/mnt/pool/media/music` 
 
 Files written over NFS are owned by 100000:100000 (`all_squash`), the same owner as the rest of the pool, so Lidarr can manage them.
 
-The LaCie is no longer mounted. It is still passed through to VM 101 and still holds the old copy. Its fstab line in VM 101 is commented out (backup `/etc/fstab.bak-lidarr-20261130`). It is **not wiped**: that needs Rowan's OK.
+The LaCie was wiped on 2026-11-30 and is now part of the pool (`slow2`), so the pool holds the only copy of the music. Its old fstab line in VM 101 is still there, commented out.
 
 | App | Address | Notes |
 | --- | --- | --- |

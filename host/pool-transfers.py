@@ -25,7 +25,7 @@ LINGER = 10.0           # keep a job listed this long after it goes quiet
 MB = 1e6
 
 # Pool disks: label -> mount point of the branch filesystem
-BRANCHES = {"SSD (fast3)": "/mnt/disks/fast3", "WD 4 TB": "/mnt/storage"}
+BRANCHES = {"SSD (fast3)": "/mnt/disks/fast3", "WD 4 TB": "/mnt/storage", "LaCie 2 TB (slow2)": "/mnt/disks/slow2"}
 # FUSE mounts on top of the branches; files open through them count as pool files
 FUSE = ["/mnt/pool", "/mnt/slow", "/srv/pool-nfs"]
 

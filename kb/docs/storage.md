@@ -7,7 +7,7 @@ Authoritative plan: `C:\Users\rowan\Documents\HDD_Archive\Archive-Plan.md` on th
 | --- | --- | --- |
 | Micron 2450 NVMe 512 GB | P50 | Proxmox boot + `local-lvm` (guest disks) |
 | Samsung 950 PRO NVMe 512 GB | P50 | NTFS, not used by Proxmox |
-| WD My Passport 4 TB | P50 `/dev/sdb` | ext4 label `server-data`, mounted at `/mnt/storage`. Its data folder is the hard-drive half of the storage pool (`/mnt/slow`). Backups sit at `/mnt/storage/backup`, outside the pool |
+| WD My Passport 4 TB | P50, USB (mounted by UUID; the `sdX` letter changes between boots) | ext4 label `server-data`, mounted at `/mnt/storage`. Its data folder is the hard-drive half of the storage pool (`/mnt/slow`). Backups sit at `/mnt/storage/backup`, outside the pool |
 | SK hynix 2 TB NVMe, `D:\Archive` | Windows PC | Master archive: 330,613 files, 1,140.8 GB, verified (Silicon Power 2 TB backup drive added 2026-11-29). 763 GB free |
 | Samsung T7 Shield 2 TB | USB | Second archive copy `G:\Archive`, verified, in step with D: as of 2026-11-29. **Only 24.6 GB free** (2026-11-29): too small for the next drive's additions. USB resets under heavy parallel reads |
 | P50 WD 4 TB, `/mnt/slow/archive` (on disk: `/mnt/storage/data/archive`) | P50 | Third archive copy: 330,636 files, 1,226,794,067,258 bytes, copied from `D:\Archive` 2026-11-29/30. **Verified 2026-11-30 by SHA-256 of every file read from the disk (page cache dropped) against `_Catalog/files.csv`.** 2 files had been hit by the P50 RAM fault (single flipped bit, see changelog) and were re-copied and re-checked. On the hard-drive tier, outside the SSD landing tier. See [Refreshing the P50 archive copy](#refreshing-the-p50-archive-copy) |

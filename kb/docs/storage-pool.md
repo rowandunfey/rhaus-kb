@@ -1,7 +1,7 @@
 # Storage pool design (P50)
 
-!!! note "Status: pool live since 2026-11-28 with AKIRA (`fast3`) + WD, nightly mover on"
-    Built 2026-11-28 with Rowan's OK: AKIRA (Samsung 850 EVO, serial S21HNXAG549296V) wiped and formatted ext4 `fast3` (UUID e6033773-a290-48be-908a-12a46a70ed57), on USB. `mergerfs` installed; `/mnt/slow` = WD, `/mnt/pool` = fast3 + slow; containers 104, 106, 107 and 108 now bind-mount `/mnt/pool`. Mover installed (05:00). Still to do: the internal SSD (`fast1`), the 950 PRO, SnapRAID. Every further wipe or config change needs Rowan's OK, and a drive is only wiped once [Storage and archive](storage.md) marks it as archived.
+!!! note "Status: pool live since 2026-11-28 with AKIRA (`fast3`) + WD; LaCie (`slow2`) added 2026-11-30; nightly mover on"
+    Built 2026-11-28 with Rowan's OK: AKIRA (Samsung 850 EVO, serial S21HNXAG549296V) wiped and formatted ext4 `fast3` (UUID e6033773-a290-48be-908a-12a46a70ed57), on USB. `mergerfs` installed; `/mnt/slow` = WD, `/mnt/pool` = fast3 + slow; containers 104, 106, 107 and 108 now bind-mount `/mnt/pool`. Mover installed (05:00). LaCie wiped and added to `/mnt/slow` as `slow2` on 2026-11-30 with Rowan's OK. Still to do: the internal SSD (`fast1`), the 950 PRO, SnapRAID. Every further wipe or config change needs Rowan's OK, and a drive is only wiped once [Storage and archive](storage.md) marks it as archived.
 
 ## The short version
 
@@ -15,9 +15,9 @@
 
 | Item | Finding |
 | --- | --- |
-| WD My Passport 4 TB (`sdb`, WD40NMZW) | ext4 `server-data` at `/mnt/storage`. 985 GB used on 2026-11-29: movies 116 GB, TV 740 GB, backups 130 GB, `usenet` under 1 MB. (The SSD tier holds another 55 GB of TV.) SMART passed, 0 reallocated or pending sectors, 102 power-on hours (2026-11-29). It is an SMR drive with the USB port built onto its circuit board, so it can't be moved into an enclosure: it stays on USB for life. |
-| LaCie "Porsche Mobile" | Passed through whole to the Roon VM (101); the host sees only its USB ID (059f:1070). 2 TB, exFAT "EversoloHDD", 294 GB used (2026-11-29). Since 2026-11-30 its music is copied into the pool and Roon reads the pool; the LaCie is unmounted, **not yet wiped**. |
-| USB | One USB 3.0 controller (5 Gbps) shared by every USB port. The WD and LaCie are both on it now. |
+| WD My Passport 4 TB (WD40NMZW, serial WD-WX51D38KU61U) | ext4 `server-data` at `/mnt/storage`. 985 GB used on 2026-11-29: movies 116 GB, TV 740 GB, backups 130 GB, `usenet` under 1 MB. (The SSD tier holds another 55 GB of TV.) SMART passed, 0 reallocated or pending sectors, 102 power-on hours (2026-11-29). It is an SMR drive with the USB port built onto its circuit board, so it can't be moved into an enclosure: it stays on USB for life. |
+| LaCie "Porsche Mobile" | Inside: Seagate ST2000LM007 2 TB 2.5-inch SATA (serial WDZ4J7DZ). Since 2026-11-30 it is the pool branch `slow2` (see below). Before that it was passed through whole to the Roon VM (101), USB ID 059f:1070. 2 TB, exFAT "EversoloHDD", 294 GB used (2026-11-29). Since 2026-11-30 its music is copied into the pool and Roon reads the pool; the LaCie is unmounted, **not yet wiped**. |
+| USB | One USB 3.0 controller (5 Gbps) shared by every USB port. The WD, the LaCie and AKIRA are all on it. Device letters (`sda`, `sdb`, `sdc`) change between boots, so everything mounts by UUID. |
 | SATA | Intel AHCI controller with two ports (`ata1`, `ata2`), both empty. One of them feeds the 2.5-inch bay. |
 | Thunderbolt 3 | The P50 has one TB3/USB-C port on its own controller. A good port for the future enclosure, because it doesn't share the 5 Gbps USB bus. |
 | Micron 2450 NVMe (boot, `local-lvm`) | 348 GB thin pool, 30.4% used (2026-11-29). Guest disks have plenty of room, so no SSD needs to go to guest disks yet. |
@@ -36,7 +36,7 @@
 | Samsung 950 PRO NVMe | 512 GB | `fast2`: SSD landing tier | internal M.2 | Phase 2, after its Windows install is archived |
 | 500 GB SATA SSD "AKIRA" (Mac) | 500 GB | `fast3`: SSD landing tier | USB (Sabrent), later the enclosure | Phase 2, once archived |
 | WD My Passport | 4 TB | `disk1`: hard-drive tier, also holds vzdump backups (outside the pool) | USB 3.0 (can't be enclosed) | now |
-| LaCie Porsche Mobile | 2 TB | `disk2`: hard-drive tier, after Roon's music moves off | USB, or its bare drive in the enclosure | Phase 3 |
+| LaCie Porsche Mobile | 2 TB | `slow2`: hard-drive tier (**done 2026-11-30**) | USB, or its bare drive in the enclosure | Phase 3 |
 | 20 TB (inbound) | 20 TB | `disk3` (data) | enclosure | Phase 3 |
 | Second 20 TB (if bought) | 20 TB | SnapRAID parity | enclosure | Phase 3 |
 
@@ -49,7 +49,7 @@ Rowan's plan (2026-11-28): both 500 GB Samsungs go in the pool, one in the inter
 /mnt/disks/fast2/pool   950 PRO NVMe     ├─ /mnt/pool       (mergerfs "cache" pool: SSDs first, create=ff)
 /mnt/slow ──────────────────────────────┘
    └─ /mnt/storage/data  WD 4 TB       ┐
-      /mnt/disks/disk2/data  LaCie       ├─ /mnt/slow   (mergerfs "slow" pool: HDDs only, create=mfs)
+      /mnt/disks/slow2/data  LaCie       ├─ /mnt/slow   (mergerfs "slow" pool: HDDs only, create=mfs)
       /mnt/disks/disk3/data  new drive   ┘
 
 /mnt/storage/backup   vzdump + host config backups, directly on the WD, not in any pool
@@ -133,7 +133,7 @@ Once AKIRA is archived and Rowan OKs the wipe: ext4 `fast3` over USB (moving to 
 
 - A multi-bay enclosure on the **Thunderbolt 3 / USB-C** port, so it doesn't share the USB 3.0 bus with the WD.
 - Into it: the 20 TB drive (or two), and the LaCie's bare drive if it's a standard SATA drive inside. The WD stays on USB.
-- Once Roon's music has moved off the LaCie (separate thread) and Rowan OKs it: wipe the LaCie and add it to `/mnt/slow` as `disk2`.
+- [x] Done 2026-11-30: the LaCie was wiped and added to `/mnt/slow` as `slow2` (Rowan's OK).
 - With the second 20 TB as parity: set up SnapRAID sync and scrub (see above).
 
 ## Decisions for Rowan
@@ -210,3 +210,25 @@ Four files written to the WD over two separate copies came out with exactly one 
 - **What protects the data now:** `memtest=17` stays in `GRUB_CMDLINE_LINUX_DEFAULT` (`/etc/default/grub`, backup `/etc/default/grub.bak-memtest-20261130`). On every boot the kernel tests again and reserves any bad address, so this cell is never used. It adds about 1.5 minutes to each boot. Check after a boot with `dmesg | grep -i "bad mem"`.
 - **Which stick:** not known. The four sticks are identical Crucial Ballistix 16 GB DDR4 SO-DIMMs (BLS16G4S240FSD, slots ChannelA-DIMM0/1, ChannelB-DIMM0/1, running at 2133). The board interleaves addresses across channels and reports no address map, so the address can't be tied to a slot. Finding it means testing with sticks removed one at a time (needs someone at the P50). Leaving the reservation in place is a fine long-term fix too.
 - **Rule from now on:** checksum-verify every large copy onto the pool (`rsync -rcn`, or `md5sum` on both sides), and re-copy anything that differs.
+
+### LaCie added as `slow2` (2026-11-30)
+
+With Rowan's OK, after a last dry run showed nothing on the LaCie was missing from the pool (13,728 files, 5,168 folders; only Roon backup files differed, by date, with identical checksums):
+
+- Removed the USB passthrough from VM 101 (`qm set 101 --delete usb0`; old config `/root/qemu-101.conf.bak-lacie-20261130` on the host).
+- The drive: LaCie P9223 enclosure with a **Seagate ST2000LM007, serial WDZ4J7DZ**, 2.00 TB, SMART passed. Checked against the WD and AKIRA serials before wiping.
+- Wiped (`wipefs`, new GPT), one partition, ext4 label `slow2`, 0% reserved blocks, UUID `0a89b547-3216-497c-a8c4-9ad8f685a4a3`, mounted at `/mnt/disks/slow2` with `nofail` (mount point immutable). Branch folder `/mnt/disks/slow2/data`, owned 100000:100000.
+- Added to `/mnt/slow` live (mergerfs control file, no remount) and in `/etc/fstab` (backup `/etc/fstab.bak-lacie-20261130`):
+
+```
+UUID=0a89b547-3216-497c-a8c4-9ad8f685a4a3 /mnt/disks/slow2 ext4 defaults,noatime,nofail,x-systemd.device-timeout=10s 0 2
+/mnt/storage/data:/mnt/disks/slow2/data /mnt/slow fuse.mergerfs cache.files=off,category.create=mfs,moveonenospc=true,dropcacheonclose=true,fsname=slow,nofail,x-systemd.requires-mounts-for=/mnt/storage,x-systemd.after=mnt-disks-slow2.mount,x-systemd.before=pve-guests.service 0 0
+```
+
+- `/mnt/slow` only waits for the LaCie (`after`), it doesn't require it. If the LaCie is missing at boot, the pool still mounts without it (tested: mergerfs accepts a missing branch).
+- New hard-drive writes go to whichever drive has the most free space (`mfs`), so the LaCie fills first for now. Nothing was moved onto it.
+- Sizes after: `/mnt/slow` 5.4 TB (3.0 TB free), `/mnt/pool` 5.9 TB (3.4 TB free).
+- Checked: a 200 MB test file written through `/mnt/slow` landed on the LaCie and read back with the same MD5 (read straight from the disk). Lidarr (7,360 files, health clean), Sonarr, Radarr, Jellyfin, Roon (8,127 tracks), Album Scout and slskd all still see their files.
+- The pool transfer monitor (`/usr/local/bin/pool-transfers.py`, repo copy `host/pool-transfers.py`) now lists the LaCie as a third disk (backup `.bak-lacie-20261130`). The mover needed no change: it already writes to `/mnt/slow`.
+- **Music now has no second copy.** It lives on the pool only (the WD today), like movies and TV, until the B2 backup exists.
+

@@ -1,6 +1,6 @@
 # Storage and archive
 
-The WD 4 TB is the P50's media disk. The photo archive has two verified copies on local drives and **no off-site copy**.
+The WD 4 TB is the P50's media disk. The photo archive has three verified copies (D:, the T7 Shield, and the P50) and **no off-site copy** yet.
 Authoritative plan: `C:\Users\rowan\Documents\HDD_Archive\Archive-Plan.md` on the Windows PC (RD-G16). Copies: [Archive plan](archive/Archive-Plan.md), [Drive consolidation plan](archive/Drive-Consolidation-Plan.md); scripts in `archive-scripts/` in this repo; the `data\` records (manifests, hashes, logs) on the P50 at `/mnt/storage/backup/hdd-archive-records/`.
 
 | Drive | Where | State |
@@ -10,6 +10,7 @@ Authoritative plan: `C:\Users\rowan\Documents\HDD_Archive\Archive-Plan.md` on th
 | WD My Passport 4 TB | P50 `/dev/sdb` | ext4 label `server-data`, mounted at `/mnt/storage`. Its data folder is the hard-drive half of the storage pool (`/mnt/slow`). Backups sit at `/mnt/storage/backup`, outside the pool |
 | SK hynix 2 TB NVMe, `D:\Archive` | Windows PC | Master archive: 330,613 files, 1,140.8 GB, verified (Silicon Power 2 TB backup drive added 2026-11-29). 763 GB free |
 | Samsung T7 Shield 2 TB | USB | Second archive copy `G:\Archive`, verified, in step with D: as of 2026-11-29. **Only 24.6 GB free** (2026-11-29): too small for the next drive's additions. USB resets under heavy parallel reads |
+| P50 WD 4 TB, `/mnt/slow/archive` (on disk: `/mnt/storage/data/archive`) | P50 | Third archive copy: 330,636 files, 1,226,794,067,258 bytes, copied from `D:\Archive` 2026-11-29/30. **Verified 2026-11-30 by SHA-256 of every file read from the disk (page cache dropped) against `_Catalog/files.csv`.** 2 files had been hit by the P50 RAM fault (single flipped bit, see changelog) and were re-copied and re-checked. On the hard-drive tier, outside the SSD landing tier. See [Refreshing the P50 archive copy](#refreshing-the-p50-archive-copy) |
 | Samsung T7 2 TB | USB | 2026 Fuji / Capture One work, not in the archive yet |
 | LaCie Porsche Mobile 2 TB (USB 059f:1070) | P50, passed to Roon VM 101, not mounted | Was Roon's music library (exFAT "EversoloHDD"). Copied to the pool's `media/music` and checksum-verified 2026-11-30; Roon now reads the pool. **Copied, not yet wiped.** Wipe only with Rowan's OK; then it joins the pool as `disk2` |
 | Old WD My Passport | | Failed. Destroy before disposal |
@@ -17,6 +18,19 @@ Authoritative plan: `C:\Users\rowan\Documents\HDD_Archive\Archive-Plan.md` on th
 | AKIRA, Mac SATA SSD 500 GB (Samsung 850 EVO) | P50, USB (Sabrent adapter) | Old Mac system drive, ~2014–2017. Its unique files (77,040, 59.6 GB) are in both archive copies since 2026-11-28. Then wiped and formatted ext4 `fast3`: the pool's SSD tier since 2026-11-28 |
 | Silicon Power 2 TB USB HDD "2TB RD Backup Drive" (Mac HFS+) | Windows PC, `E:` | Old Mac backup drive, ~2014–2016, 982 GB used. Its unique files (216,044 files, 230 GB, including the music) are in both archive copies since 2026-11-29. Ready to clear for the pool |
 | Samsung 990 PRO 4 TB | Windows PC, `C:` | Windows system drive, not part of the archive |
+
+## Refreshing the P50 archive copy
+
+Run on RD-G16 after the archive changes (new drive imported, catalog updated). Both scripts are in
+`C:\Users\rowan\Documents\HDD_Archive` (copies in `archive-scripts/` in this repo) and run in WSL, keeping the PC awake.
+
+1. `archive-to-p50.ps1`: rsync `D:\Archive` to the P50 (resumable; sends only new or changed files). Log: `data\p50-copy\copy.log`.
+2. `archive-verify-p50.ps1`: drops the P50 page cache, SHA-256s every file on the P50 from disk (unit `rhaus-archive-hash`,
+   about 5 hours for 1.2 TB), and compares with `_Catalog/files.csv`. Result in `data\p50-copy\verify.log` and
+   `verify-mismatches.txt`. It never re-copies; fix any mismatch by hand and re-check that file.
+
+Mac file names with characters Windows forbids (`" : * ? < > |`) show as stand-in characters on D: and as the real character on
+the P50; the compare script maps them, so they are not mismatches.
 
 ## Where this is heading
 

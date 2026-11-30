@@ -8,7 +8,6 @@
 - [ ] Wipe the LaCie and add it to the pool as `disk2` (needs Rowan's OK).
 - [x] P50 memory: 4 single-bit flips in pool copies traced to one bad RAM cell by a `memtest=17` boot (2026-11-30). The kernel now reserves it at every boot. See [Storage pool design](storage-pool.md#bit-flips-seen-2026-11-30).
 - [ ] Optional: find and replace the bad memory stick (one of four identical 16 GB SO-DIMMs; needs sticks pulled one at a time at the P50).
-- [ ] Reserve 192.168.4.59 (Lidarr) in the eero app.
 - [x] slskd starts on boot: Docker is enabled on musicworker and the container has `restart: unless-stopped` (checked 2026-11-29).
 - [x] slskd no longer depends on Roon's share: it mounts the pool over NFS from the P50 (2026-11-30).
 - [x] Identified 2026-11-29 from Pi-hole's device list and mDNS: .28 is the Eversolo DMP-A8 Gen 2, .43 is the WiiM Mini "The Yorkies", .23 and .35 are TP-Link Matter devices. See [Network](network.md#devices).

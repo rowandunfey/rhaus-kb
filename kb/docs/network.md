@@ -14,7 +14,7 @@ Proxmox guest IPs are in [Server (live)](live/server.md). Other devices, checked
 | 192.168.4.48 | Pi-hole on a Raspberry Pi Zero W Rev 1.1 | Pi-hole API host info; its network adapter is a Plugable USB adapter (MAC) |
 | 192.168.4.49 | Backup Pi-hole, LXC 111 on the P50 (static IP set in the container) | Created 2026-11-29 |
 | 192.168.4.50 | P50 Proxmox host | Confirmed |
-| 192.168.4.59 | Lidarr, LXC 112 on the P50 (static IP set in the container) | Created 2026-11-30. Should be reserved in the eero app |
+| 192.168.4.59 | Lidarr, LXC 112 on the P50 (static IP set in the container) | Created 2026-11-30. Reserved in the eero app (Rowan, 2026-11-30) |
 | 192.168.4.53 | Windows PC RD-G16 (Wi-Fi) | Confirmed |
 | 192.168.4.58 | MacBook Pro RDMBP14 | Confirmed |
 | 192.168.4.23, .35 | Two TP-Link Matter devices, web on 80 (server "SHIP 2.0") | TP-Link MACs, mDNS `_matter`. Model unknown |

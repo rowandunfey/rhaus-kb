@@ -37,6 +37,7 @@ nav:
       - Storage archive:
           - Archive plan: archive/Archive-Plan.md
           - Drive consolidation plan: archive/Drive-Consolidation-Plan.md
+          - Old Windows NVMe (P50) report: archive/p50-oldwin-nvme-report.md
       - Access: access.md
       - HTTPS and the home certificate: https.md
   - Upkeep:

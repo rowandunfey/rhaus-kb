@@ -4,6 +4,7 @@ Changes made to the setup, newest first.
 
 | Date | Change |
 | --- | --- |
+| 2026-11-29 | Home root certificate installed on RD-G16 (Current User store), checked by thumbprint |
 | 2026-11-29 | HTTPS for the `.local` names: Caddy runs its own CA "RHaus Home CA" (root valid to 2036-10-07, SHA-256 starts `ED:51:7F:E9`). Every RHaus name answers on both `http://` and `https://`, no redirect. Port 443 (tcp+udp) published. See [HTTPS and the home certificate](https.md) |
 | 2026-11-29 | Caddy data (incl. the CA key) moved to a bind mount `/opt/rhaus/caddy/data` (root-only, gitignored); before, it lived only inside the container |
 | 2026-11-29 | `proxmox.local` now proxies to Proxmox over HTTPS (with the home cert) instead of redirecting to `https://192.168.4.50:8006`; `http://proxmox.local` redirects to `https://proxmox.local`. Login and console websocket tested |

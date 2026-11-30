@@ -36,7 +36,7 @@ The certificate page has the same steps. In short:
 
 | Device | Installed |
 | --- | --- |
-| RD-G16 (Windows PC) | Not yet (2026-11-29): needs Rowan's click on the Windows security prompt |
+| RD-G16 (Windows PC) | Yes, 2026-11-29 (Current User store) |
 | Mac | Not yet |
 | iPhone / iPad | Not yet |
 

@@ -43,7 +43,7 @@ Make changes on the primary only. Every hour at about :20, LXC 110 copies its li
 
 Settings on both: upstream Google DNS (8.8.8.8, 8.8.4.4), DHCP off, listening mode "local network", no local DNS records (checked 2026-11-29). Friendly names use mDNS instead (below). The backup container itself resolves through 1.1.1.1, so it doesn't depend on either Pi-hole.
 
-How devices get DNS: the eero's DHCP hands out the DNS servers set in the eero app (Settings > Network settings > DNS). On 2026-11-29 a Windows PC got only `192.168.4.48` for IPv4, plus the eero's own IPv6 address (`fdf4:2efc:a856:1::1`). Adding `192.168.4.49` as the secondary is a one-time change in the eero app, see the runbook.
+How devices get DNS: the eero's DHCP hands out the DNS servers set in the eero app (Settings > Network settings > DNS). The eero is set to Custom DNS, Primary `192.168.4.48`, Secondary `192.168.4.49` (set 2026-11-29; a Windows PC got both after renewing). Devices also get the eero's own IPv6 address (`fdf4:2efc:a856:1::1`) as DNS, which bypasses both Pi-holes.
 Blocklists: StevenBlack hosts, HaGeZi Pro, HaGeZi TIF. The TIF URL had a stray `]` and never loaded; fixed 2026-11-28 (blocked domains went from about 323k to 1.13M).
 Live query and list numbers are on [Apps (live)](live/apps.md).
 

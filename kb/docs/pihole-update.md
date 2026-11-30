@@ -15,7 +15,7 @@ Make every change (lists, allow/deny domains, groups, upstreams) on the **primar
 
 The eero hands out DNS with DHCP. Devices pick up a change when they renew their lease, which can take up to a day. Turning Wi-Fi off and on, or restarting a device, makes it renew straight away.
 
-Recommended eero setting, made once in the eero app: **Settings > Network settings > DNS > Custom DNS**, Primary `192.168.4.48`, Secondary `192.168.4.49`. With both set, devices fall back to the backup by themselves while the Pi is down, so a normal update needs no eero change.
+The eero app is set to **Settings > Network settings > DNS > Custom DNS**, Primary `192.168.4.48`, Secondary `192.168.4.49` (done 2026-11-29). With both set, devices fall back to the backup by themselves while the Pi is down, so a normal update needs no eero change.
 
 To check what a Windows PC was given: `ipconfig /all` and look at "DNS Servers".
 
@@ -35,7 +35,7 @@ To check what a Windows PC was given: `ipconfig /all` and look at "DNS Servers".
    ```
    ssh root@192.168.4.42 systemctl start pihole-sync
    ```
-3. Check the eero has `192.168.4.49` as secondary DNS (see above). If it doesn't, add it now and wait for devices to renew, or the Pi's downtime will cut off DNS.
+3. Check `ipconfig /all` on a PC lists both `192.168.4.48` and `192.168.4.49` under DNS Servers. If .49 is missing, the eero setting above has changed; fix it before updating, or the Pi's downtime will cut off DNS.
 
 ## Update the Pi
 

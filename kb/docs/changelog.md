@@ -4,6 +4,7 @@ Changes made to the setup, newest first.
 
 | Date | Change |
 | --- | --- |
+| 2026-11-30 | Pool transfer monitoring: `pool-transfers.service` on the P50 serves live pool disk speeds and active copy/move jobs at `http://192.168.4.50:9205/status`; new **Pool transfers** and **Pool jobs** tiles in the dashboard's Status row (5 s refresh). See [Transfer monitoring](storage-pool.md#transfer-monitoring) |
 | 2026-11-29 | Copies off the G16: archive plans in the KB ([Archive plan](archive/Archive-Plan.md), [Drive consolidation plan](archive/Drive-Consolidation-Plan.md)), archive scripts in `archive-scripts/`, Claude memory notes in `notes/claude-memory-g16/`, HDD_Archive `data\` records on the P50 at `/mnt/storage/backup/hdd-archive-records/`. Secrets go to Bitwarden (folder "RHaus", Rowan imports) |
 | 2026-11-29 | eero DNS set to Custom DNS, Primary 192.168.4.48, Secondary 192.168.4.49 (Rowan, in the eero app); a Windows PC got both after renewing |
 | 2026-11-29 | Home root certificate installed on RD-G16 (Current User store), checked by thumbprint |

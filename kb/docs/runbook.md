@@ -35,6 +35,7 @@ LXC **110 "rhaus"** on the P50, **192.168.4.42**, Debian 13, 1 core, 1 GB RAM, 8
 - Two minutes later `scripts/status.py` here adds Home Assistant's last backup, checks the thresholds and writes `summary.json`. The three Status tiles read it through Caddy.
 - The nightly refresh (05:30) uses the same data for the Needs attention, Storage pool and Backups sections of the live Server page.
 - If the tiles look stale: `systemctl status rhaus-status.timer` on both the P50 and this container.
+- The **Pool transfers** and **Pool jobs** tiles are different: they read `http://192.168.4.50:9205/status` directly every 5 seconds, served by `pool-transfers.service` on the P50 (source in `host/`). See [Transfer monitoring](storage-pool.md#transfer-monitoring).
 
 ## Keeping the KB current
 

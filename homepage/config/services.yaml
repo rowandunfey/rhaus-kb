@@ -72,6 +72,39 @@
               label: Mover
             - field: incomplete
               label: Incomplete
+    - Pool transfers:
+        icon: mdi-swap-vertical-bold
+        href: https://rhaus.local/kb/storage-pool/#transfer-monitoring
+        target: _self
+        description: Live disk traffic on the pool, every 5 s
+        widget:
+          type: customapi
+          url: http://192.168.4.50:9205/status
+          refreshInterval: 5000
+          mappings:
+            - field: read
+              label: Read
+            - field: write
+              label: Write
+            - field: job_count
+              label: Jobs
+            - field: top_job
+              label: Top job
+    - Pool jobs:
+        icon: mdi-progress-upload
+        href: https://rhaus.local/kb/storage-pool/#transfer-monitoring
+        target: _self
+        description: Copies and moves on the pool right now
+        widget:
+          type: customapi
+          url: http://192.168.4.50:9205/status
+          refreshInterval: 5000
+          display: dynamic-list
+          mappings:
+            items: jobs_list
+            name: title
+            label: detail
+            limit: 5
 
 - Server:
     - P50 (Proxmox):

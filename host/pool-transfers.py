@@ -1,0 +1,410 @@
+#!/usr/bin/env python3
+"""RHaus pool transfer monitor (P50).
+
+Serves live read/write rates for the storage pool disks and the processes
+moving data to or from the pool, as JSON on http://192.168.4.50:9205/status,
+for the "Pool transfers" tiles on the RHaus dashboard.
+
+Read only: it samples /proc and /sys every 2 s and never writes to the pool.
+Run by pool-transfers.service. Source: rhaus-kb repo, host/. KB: storage-pool.md.
+"""
+import json
+import os
+import re
+import stat
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+BIND = ("192.168.4.50", 9205)
+INTERVAL = 2.0          # seconds between samples
+WINDOW = 3              # samples averaged for rates (~6 s)
+MIN_RATE = 2.0          # MB/s a process must move to count as a job
+BIG_FILE = 512 << 20    # ...or it has a file this big open and is moving anything
+LINGER = 10.0           # keep a job listed this long after it goes quiet
+MB = 1e6
+
+# Pool disks: label -> mount point of the branch filesystem
+BRANCHES = {"SSD (fast3)": "/mnt/disks/fast3", "WD 4 TB": "/mnt/storage"}
+# FUSE mounts on top of the branches; files open through them count as pool files
+FUSE = ["/mnt/pool", "/mnt/slow", "/srv/pool-nfs"]
+
+CLK = os.sysconf("SC_CLK_TCK")
+state = {"lock": threading.Lock(), "json": b"{}"}
+
+
+def read(path, n=-1):
+    try:
+        with open(path, "rb") as f:
+            return f.read(n)
+    except OSError:
+        return b""
+
+
+def boot_time():
+    for line in read("/proc/stat").decode().splitlines():
+        if line.startswith("btime"):
+            return int(line.split()[1])
+    return 0
+
+
+BOOT = boot_time()
+
+
+def mount_devs():
+    """Map device numbers of the pool filesystems; also the block device per branch."""
+    devs, blk = {}, {}
+    mounts = read("/proc/self/mountinfo").decode().splitlines()
+    for label, mp in BRANCHES.items():
+        try:
+            devs[os.stat(mp).st_dev] = label
+        except OSError:
+            pass
+        for m in mounts:
+            f = m.split()
+            if f[4] == mp:
+                src = m.split(" - ")[1].split()[1]
+                name = os.path.basename(os.path.realpath(src))
+                # partition -> parent disk (sda1 -> sda) for diskstats
+                parent = os.path.basename(os.path.dirname(os.path.realpath("/sys/class/block/" + name)))
+                blk[label] = parent if os.path.exists("/sys/block/" + parent) else name
+    for mp in FUSE:
+        try:
+            devs[os.stat(mp).st_dev] = "pool"
+        except OSError:
+            pass
+    return devs, blk
+
+
+def diskstats():
+    out = {}
+    for line in read("/proc/diskstats").decode().splitlines():
+        f = line.split()
+        if len(f) > 9:
+            out[f[2]] = (int(f[5]) * 512, int(f[9]) * 512)  # sectors read, written
+    return out
+
+
+def proc_io(pid):
+    d = {}
+    for line in read(f"/proc/{pid}/io").decode().splitlines():
+        k, _, v = line.partition(":")
+        d[k] = int(v)
+    return d.get("rchar", 0), d.get("wchar", 0)
+
+
+def cmdline(pid):
+    return [a.decode(errors="replace") for a in read(f"/proc/{pid}/cmdline").split(b"\0") if a]
+
+
+def ppid_of(pid):
+    s = read(f"/proc/{pid}/stat").decode(errors="replace")
+    try:
+        return int(s[s.rindex(")") + 2:].split()[1])
+    except (ValueError, IndexError):
+        return 0
+
+
+def start_time(pid):
+    s = read(f"/proc/{pid}/stat").decode(errors="replace")
+    try:
+        return BOOT + int(s[s.rindex(")") + 2:].split()[19]) / CLK
+    except (ValueError, IndexError):
+        return time.time()
+
+
+_ct_names = {}
+
+
+def where(pid):
+    """Host, LXC name, or systemd unit the process belongs to."""
+    cg = read(f"/proc/{pid}/cgroup").decode(errors="replace").strip()
+    m = re.search(r"/lxc/(\d+)/", cg)
+    if m:
+        ct = m.group(1)
+        if ct not in _ct_names:
+            name = ct
+            for line in read(f"/etc/pve/lxc/{ct}.conf").decode(errors="replace").splitlines():
+                if line.startswith("hostname:"):
+                    name = line.split(":", 1)[1].strip()
+                    break
+            _ct_names[ct] = f"LXC {ct} {name}"
+        return _ct_names[ct]
+    m = re.search(r"/([^/]+)\.service$", cg)
+    return m.group(1) if m else "host"
+
+
+def ancestry(pid, depth=6):
+    out = []
+    for _ in range(depth):
+        pid = ppid_of(pid)
+        if pid <= 1:
+            break
+        out.append(" ".join(cmdline(pid)))
+    return out
+
+
+def pool_files(pid, devs):
+    """Regular files on the pool the process has open: (branch, path, pos, size, writing)."""
+    files = []
+    try:
+        fds = os.listdir(f"/proc/{pid}/fd")
+    except OSError:
+        return files
+    for fd in fds:
+        p = f"/proc/{pid}/fd/{fd}"
+        try:
+            st = os.stat(p)
+        except OSError:
+            continue
+        if not stat.S_ISREG(st.st_mode) or st.st_dev not in devs:
+            continue
+        pos, flags = 0, 0
+        for line in read(f"/proc/{pid}/fdinfo/{fd}").decode().splitlines():
+            if line.startswith("pos:"):
+                pos = int(line.split()[1])
+            elif line.startswith("flags:"):
+                flags = int(line.split()[1], 8)
+        try:
+            path = os.readlink(p)
+        except OSError:
+            path = "?"
+        files.append((devs[st.st_dev], path, pos, st.st_size, bool(flags & 3)))
+    return files
+
+
+def nice_name(path):
+    b = os.path.basename(path.replace(" (deleted)", ""))
+    m = re.match(r"^\.(.+)\.[A-Za-z0-9]{6}$", b)   # rsync temp file .name.XXXXXX
+    return m.group(1) if m else b
+
+
+def rsync_log(pid):
+    """Overall progress of an rsync run with --info=progress2 logging to a file."""
+    for p in (pid, ppid_of(pid)):
+        try:
+            log = os.readlink(f"/proc/{p}/fd/1")
+        except OSError:
+            continue
+        if not log.startswith("/") or not os.path.isfile(log):
+            continue
+        try:
+            with open(log, "rb") as f:
+                f.seek(max(0, os.path.getsize(log) - 4096))
+                tail = f.read().decode(errors="replace")
+        except OSError:
+            continue
+        lines = re.findall(r"([\d,]+)\s+(\d+)%\s+([\d.]+\w+/s)[^\r\n]*", tail)
+        if lines:
+            done, pct, _ = lines[-1]
+            chk = re.findall(r"to-chk=(\d+)/(\d+)", tail)
+            out = {"overall_pct": int(pct), "overall_done_gb": round(int(done.replace(",", "")) / 1e9, 1)}
+            if chk:
+                left, total = map(int, chk[-1])
+                out["files_left"], out["files_total"] = left, total
+            return out
+    return {}
+
+
+_mover_lists = {}
+
+
+def mover_progress(pid, args):
+    """Bytes done / total for a rhaus-mover rsync (--files-from list, --remove-source-files)."""
+    lst = next((a.split("=", 1)[1] for a in args if a.startswith("--files-from=")), None)
+    src = next((a for a in args if a.startswith("/mnt/disks/")), None)
+    if not lst or not src:
+        return {}
+    c = _mover_lists.get(pid)
+    if c is None:
+        try:
+            rels = [l for l in read(lst).decode(errors="replace").splitlines() if l]
+        except Exception:
+            return {}
+        sizes = {}
+        for r in rels:
+            try:
+                sizes[r] = os.stat(os.path.join(src, r)).st_size
+            except OSError:
+                pass
+        c = _mover_lists[pid] = {"sizes": sizes, "total": sum(sizes.values()), "checked": 0, "left": None}
+    if time.time() - c["checked"] > 30:
+        c["left"] = sum(s for r, s in c["sizes"].items() if os.path.exists(os.path.join(src, r)))
+        c["checked"] = time.time()
+    if not c["total"]:
+        return {}
+    done = c["total"] - c["left"]
+    return {"overall_pct": int(100 * done / c["total"]), "overall_done_gb": round(done / 1e9, 1),
+            "overall_total_gb": round(c["total"] / 1e9, 1)}
+
+
+def label_for(pid, args, anc):
+    exe = os.path.basename(args[0]) if args else "?"
+    anc_s = " ".join(anc)
+    if "rhaus-mover" in anc_s:
+        return "mover"
+    if exe == "mergerfs":
+        return "NFS client"
+    return exe
+
+
+def fmt_dur(s):
+    s = int(s)
+    return f"{s // 3600}h {s % 3600 // 60:02d}m" if s >= 3600 else f"{s // 60}m {s % 60:02d}s"
+
+
+def sampler():
+    devs, blk = mount_devs()
+    hist_disk, hist_proc = [], {}   # rolling samples
+    jobs_seen = {}                  # pid -> (last_active_time, job dict)
+    last_mounts = time.time()
+    while True:
+        t = time.time()
+        if t - last_mounts > 60:
+            devs, blk = mount_devs()
+            last_mounts = t
+        ds = diskstats()
+        hist_disk.append((t, ds))
+        hist_disk[:] = hist_disk[-(WINDOW + 1):]
+
+        # per-process char counters; only inspect fds of processes moving data
+        cur = {}
+        for d in os.listdir("/proc"):
+            if d.isdigit():
+                cur[int(d)] = proc_io(d)
+        for pid, io in cur.items():
+            hist_proc.setdefault(pid, []).append((t, io))
+            hist_proc[pid] = hist_proc[pid][-(WINDOW + 1):]
+        for pid in list(hist_proc):
+            if pid not in cur:
+                del hist_proc[pid]
+                _mover_lists.pop(pid, None)
+
+        for pid, h in hist_proc.items():
+            if len(h) < 2 or pid == os.getpid():
+                continue
+            dt = h[-1][0] - h[0][0]
+            r = (h[-1][1][0] - h[0][1][0]) / dt / MB
+            w = (h[-1][1][1] - h[0][1][1]) / dt / MB
+            if max(r, w) < 0.2:
+                continue
+            files = pool_files(pid, devs)
+            if not files:
+                continue
+            args = cmdline(pid)
+            anc = ancestry(pid)
+            if args and os.path.basename(args[0]) == "mergerfs" and "fsname=pool-nfs" not in " ".join(args):
+                continue  # the pool/slow FUSE daemons serve processes that show up on their own
+            f = max(files, key=lambda x: (x[4], x[3]))  # prefer the file being written, then the biggest
+            branch, path, pos, size, writing = f
+            rate = w if writing else r
+            if rate < MIN_RATE and not (size >= BIG_FILE and rate > 0.2):
+                continue
+            job = {
+                "pid": pid,
+                "name": label_for(pid, args, anc),
+                "where": where(pid),
+                "direction": "write" if writing else "read",
+                "disk": branch,
+                "file": nice_name(path),
+                "rate_mbs": round(rate, 1),
+                "running": fmt_dur(t - start_time(pid)),
+            }
+            if not writing and size:
+                job["file_pct"] = min(100, int(100 * pos / size))
+            else:
+                job["file_mb"] = round(size / MB)
+            if job["name"] == "rsync" and "progress2" in " ".join(args + anc):
+                job.update(rsync_log(pid))
+            if job["name"] == "mover":
+                job.update(mover_progress(pid, args))
+            jobs_seen[pid] = (t, job)
+
+        for pid in list(jobs_seen):
+            if pid not in cur or t - jobs_seen[pid][0] > LINGER:
+                del jobs_seen[pid]
+        # rsync runs as two processes; keep one row per (name, file)
+        uniq = {}
+        for _, j in sorted(jobs_seen.values(), key=lambda x: -x[1]["rate_mbs"]):
+            uniq.setdefault((j["name"], j["file"]), j)
+        jobs = list(uniq.values())
+
+        disks, tot_r, tot_w = [], 0.0, 0.0
+        if len(hist_disk) >= 2:
+            (t0, d0), (t1, d1) = hist_disk[0], hist_disk[-1]
+            for label, mp in BRANCHES.items():
+                dev = blk.get(label)
+                entry = {"name": label, "device": dev, "mounted": os.path.ismount(mp)}
+                if dev in d0 and dev in d1:
+                    entry["read_mbs"] = round((d1[dev][0] - d0[dev][0]) / (t1 - t0) / MB, 1)
+                    entry["write_mbs"] = round((d1[dev][1] - d0[dev][1]) / (t1 - t0) / MB, 1)
+                    tot_r += entry["read_mbs"]
+                    tot_w += entry["write_mbs"]
+                if entry["mounted"]:
+                    s = os.statvfs(mp)
+                    entry["used_gb"] = round((s.f_blocks - s.f_bfree) * s.f_frsize / 1e9)
+                    entry["free_gb"] = round(s.f_bavail * s.f_frsize / 1e9)
+                disks.append(entry)
+
+        def row(j):
+            bits = [f"{j['rate_mbs']:.0f} MB/s {j['direction']}"]
+            if "overall_pct" in j:
+                bits.append(f"{j['overall_pct']}% overall")
+            elif "file_pct" in j:
+                bits.append(f"file {j['file_pct']}%")
+            bits.append(j["file"][:40])
+            bits.append(j["running"])
+            who = j["where"] if j["where"] != "host" else j["disk"]
+            return {"title": f"{j['name']} · {who}"[:50], "detail": " · ".join(bits)}
+
+        n = len(jobs)
+        summary = "Idle" if not n and tot_r + tot_w < 1 else (
+            f"{n} job{'s' if n != 1 else ''} · {tot_r:.0f} MB/s read · {tot_w:.0f} MB/s write")
+        top = jobs[0] if jobs else None
+        out = {
+            "updated": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "summary": summary,
+            "read_mbs": round(tot_r, 1),
+            "write_mbs": round(tot_w, 1),
+            "read": f"{tot_r:.0f} MB/s",
+            "write": f"{tot_w:.0f} MB/s",
+            "job_count": n,
+            "top_job": (f"{top['name']} {top['overall_pct']}%" if top and "overall_pct" in top
+                        else f"{top['name']} {top['rate_mbs']:.0f} MB/s" if top else "none"),
+            "disks": disks,
+            "jobs": jobs,
+            "jobs_list": [row(j) for j in jobs] or [{"title": "Idle", "detail": "no transfers on the pool"}],
+        }
+        with state["lock"]:
+            state["json"] = json.dumps(out, indent=1).encode()
+        time.sleep(max(0.1, INTERVAL - (time.time() - t)))
+
+
+class H(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path.split("?")[0] not in ("/status", "/"):
+            self.send_error(404)
+            return
+        with state["lock"]:
+            body = state["json"]
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *a):
+        pass
+
+
+if __name__ == "__main__":
+    def run():
+        try:
+            sampler()
+        except Exception:
+            import traceback
+            traceback.print_exc()
+            os._exit(1)  # let systemd restart us rather than serve stale data
+    threading.Thread(target=run, daemon=True).start()
+    ThreadingHTTPServer(BIND, H).serve_forever()

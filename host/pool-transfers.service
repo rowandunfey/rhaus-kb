@@ -1,0 +1,16 @@
+[Unit]
+Description=RHaus pool transfer monitor (JSON on :9205/status for the dashboard)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/bin/pool-transfers.py
+Restart=on-failure
+RestartSec=10
+Nice=15
+IOSchedulingClass=idle
+CPUQuota=10%
+MemoryMax=100M
+
+[Install]
+WantedBy=multi-user.target

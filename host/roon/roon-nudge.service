@@ -1,0 +1,8 @@
+[Unit]
+Description=Nudge Roon to scan music folders changed by other machines
+After=remote-fs.target roonserver.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/roon-nudge.sh
+Nice=10

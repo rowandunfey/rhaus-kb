@@ -29,6 +29,20 @@ BRANCHES = {"SSD (fast3)": "/mnt/disks/fast3", "WD 4 TB": "/mnt/storage", "LaCie
 # FUSE mounts on top of the branches; files open through them count as pool files
 FUSE = ["/mnt/pool", "/mnt/slow", "/srv/pool-nfs"]
 
+# Disk burn-in checks shown on the dashboard ("burnin" / "burnins" in the JSON).
+# To repoint for a new drive, change or add an entry; to remove, make the list empty.
+# disk: by-id path (stable across sdX renames); log: badblocks -s output file.
+BURNIN_JOBS = [
+    {"name": "20 TB disk check",
+     "disk": "/dev/disk/by-id/ata-WDC_WD200EDGZ-11CNKA0_V4G42LYC",
+     "log": "/root/20tb-badblocks.log",
+     "badlist": "/root/20tb-badblocks-bad.txt",
+     "unit": "rhaus-burnin-20tb.service"},
+]
+BURNIN_EVERY = 30       # seconds between burn-in updates
+SMART_EVERY = 600       # seconds between smartctl polls
+TZ_NAME = "America/New_York"
+
 CLK = os.sysconf("SC_CLK_TCK")
 state = {"lock": threading.Lock(), "json": b"{}"}
 
@@ -253,8 +267,158 @@ def fmt_dur(s):
     return f"{s // 3600}h {s % 3600 // 60:02d}m" if s >= 3600 else f"{s // 60}m {s % 60:02d}s"
 
 
+# ---------- burn-in (badblocks + SMART long test) ----------
+
+try:
+    from zoneinfo import ZoneInfo
+    _TZ = ZoneInfo(TZ_NAME)
+except Exception:
+    _TZ = None
+
+PROG_RE = re.compile(r"([\d.]+)% done, ([\d:]+) elapsed\. \((\d+)/(\d+)/(\d+) errors\)")
+_bi = {}   # per-job parse state
+
+
+def _secs(hms):
+    s = 0
+    for p in hms.split(":"):
+        s = s * 60 + int(p)
+    return s
+
+
+def _when(ts):
+    import datetime
+    d = datetime.datetime.fromtimestamp(ts, _TZ) if _TZ else datetime.datetime.fromtimestamp(ts)
+    return d.strftime("%a %d %b %-I:%M %p")
+
+
+def _smart(job, st, now):
+    if now - st.get("smart_t", 0) < SMART_EVERY and "smart" in st:
+        return st["smart"]
+    import subprocess
+    out = {}
+    try:
+        r = subprocess.run(["smartctl", "-j", "-A", "-c", "-H", job["disk"]], capture_output=True, timeout=30)
+        d = json.loads(r.stdout or b"{}")
+        attrs = {a["id"]: a["raw"]["value"] for a in d.get("ata_smart_attributes", {}).get("table", [])}
+        out = {"reallocated": attrs.get(5), "pending": attrs.get(197), "uncorrectable": attrs.get(198),
+               "temp_c": d.get("temperature", {}).get("current"),
+               "health": "PASSED" if d.get("smart_status", {}).get("passed") else "FAILED?",
+               "power_on_h": d.get("power_on_time", {}).get("hours")}
+        stt = d.get("ata_smart_data", {}).get("self_test", {}).get("status", {})
+        out["selftest"] = stt.get("string", "")
+        if "remaining_percent" in stt:
+            out["selftest_remaining_pct"] = stt["remaining_percent"]
+    except Exception as e:
+        out = {"error": str(e)[:80]}
+    st["smart"], st["smart_t"] = out, now
+    return out
+
+
+def burnin_status(job, now, ds):
+    st = _bi.setdefault(job["name"], {"off": 0, "phase": "writing", "write_end": None,
+                                      "done": None, "last": None, "rd": None})
+    log = job["log"]
+    try:
+        size = os.path.getsize(log)
+    except OSError:
+        return {"name": job["name"], "phase": "not started", "progress": "-", "eta": "-", "errors": "-"}
+    if size < st["off"]:            # log replaced: start over
+        st.update(off=0, phase="writing", write_end=None, done=None, last=None)
+    with open(log, "rb") as f:      # read only what's new since last time, 1 MB at a time
+        f.seek(max(0, st["off"] - 128))     # small overlap so a line split across reads isn't lost
+        while True:
+            raw = f.read(1 << 20)
+            if not raw:
+                break
+            for line in raw.decode(errors="replace").replace("\b", "\n").splitlines():
+                if "Reading and comparing" in line:
+                    if st["phase"] == "writing":
+                        st["write_end"] = st["last"]
+                        st["phase"] = "verifying"
+                    line = line.split("Reading and comparing", 1)[1]
+                m = re.search(r"Pass completed, (\d+) bad blocks found\. \((\d+)/(\d+)/(\d+) errors\)", line)
+                if m:
+                    st["done"] = tuple(int(x) for x in m.groups())
+                for p in PROG_RE.findall(line):
+                    st["last"] = (float(p[0]), _secs(p[1]), int(p[2]), int(p[3]), int(p[4]))
+    st["off"] = size
+
+    dev = os.path.basename(os.path.realpath(job["disk"]))
+    rate = None
+    if st["rd"] and dev in ds:
+        t0, r0, w0 = st["rd"]
+        rate = ((ds[dev][0] - r0) + (ds[dev][1] - w0)) / max(1, now - t0) / MB
+    if dev in ds:
+        st["rd"] = (now, ds[dev][0], ds[dev][1])
+
+    smart = _smart(job, st, now)
+    bad = len([l for l in read(job.get("badlist", "")).decode(errors="replace").splitlines() if l.strip()])
+    out ={"name": job["name"], "device": dev, "bad_blocks": bad, "smart": smart}
+
+    last = st["last"] or (0.0, 0, 0, 0, 0)
+    pct, el, er, ew, ec = last
+    if st["done"]:
+        nbad, er, ew, ec = st["done"]
+        ok = nbad == 0 and er + ew + ec == 0
+        if "selftest_remaining_pct" in smart:
+            rem = smart.get("selftest_remaining_pct", 0)
+            out.update(phase="SMART long test", phase_pct=100 - rem, overall_pct=100,
+                       progress=f"long test {100 - rem}%")
+        else:
+            out.update(phase="done" if ok else "failed", phase_pct=100, overall_pct=100,
+                       progress="badblocks pass complete" + ("" if ok else f", {nbad} bad blocks"))
+        out["eta"] = "-"
+    else:
+        if st["phase"] == "writing":
+            overall = pct / 2
+            total = (el / (pct / 100)) * 2 if pct > 0.05 else None
+            elapsed_all = el
+        else:
+            we = st["write_end"][1] if st["write_end"] else 0
+            # badblocks' clock may or may not restart for the read pass
+            read_el = el if el < we else el - we
+            elapsed_all = we + read_el
+            overall = 50 + pct / 2
+            total = we + read_el / (pct / 100) if pct > 0.05 else we * 2
+        phase = "writing random pattern" if st["phase"] == "writing" else "reading and comparing"
+        stale = now - os.path.getmtime(log) > 120
+        if stale:
+            phase = "stopped (log not updating)"
+        out.update(phase=phase, phase_pct=round(pct, 2), overall_pct=round(overall, 2),
+                   progress=f"{overall:.1f}% overall ({'write' if st['phase'] == 'writing' else 'verify'} {pct:.1f}%)",
+                   elapsed=fmt_dur(elapsed_all))
+        if total and not stale:
+            out["eta_ts"] = int(now + max(0, total - elapsed_all))
+            out["eta"] = _when(out["eta_ts"]) + " (approx.)"
+        else:
+            out["eta"] = "-"
+    out["read_errors"], out["write_errors"], out["corruption_errors"] = er, ew, ec
+    out["errors"] = f"{er}/{ew}/{ec} r/w/c · {bad} bad blocks"
+    if rate is not None:
+        out["rate_mbs"] = round(rate, 1)
+        out["rate"] = f"{rate:.0f} MB/s"
+    # short versions for the dashboard tile
+    ph = out.get("phase", "")
+    out["tile_phase"] = {"writing random pattern": "Write pass", "reading and comparing": "Verify pass",
+                         "SMART long test": "SMART test", "done": "Passed", "failed": "FAILED"}.get(
+                             ph, "Stopped" if ph.startswith("stopped") else ph)
+    out["tile_progress"] = (f"{out['phase_pct']}%" if ph == "SMART long test"
+                            else f"{out.get('overall_pct', 0):.1f}%")
+    out["tile_eta"] = (_when(out["eta_ts"]).split(" ", 1)[0] + " " +
+                       _when(out["eta_ts"]).rsplit(" ", 2)[-2] + " " + _when(out["eta_ts"]).rsplit(" ", 1)[-1]
+                       if "eta_ts" in out else "-")
+    nerr = er + ew + ec
+    out["tile_errors"] = "none" if nerr == 0 and bad == 0 else f"{nerr} err · {bad} bad"
+    if smart and "error" not in smart:
+        out["smart_summary"] = (f"{smart.get('health')} · realloc {smart.get('reallocated')} · pending "
+                                f"{smart.get('pending')} · uncorr {smart.get('uncorrectable')} · {smart.get('temp_c')}°C")
+    return out
+
+
 def sampler():
     devs, blk = mount_devs()
+    burnins, last_burnin = [], 0.0
     hist_disk, hist_proc = [], {}   # rolling samples
     jobs_seen = {}                  # pid -> (last_active_time, job dict)
     last_mounts = time.time()
@@ -264,6 +428,15 @@ def sampler():
             devs, blk = mount_devs()
             last_mounts = t
         ds = diskstats()
+        if BURNIN_JOBS and t - last_burnin >= BURNIN_EVERY:
+            last_burnin = t
+            burnins = []
+            for bj in BURNIN_JOBS:
+                try:
+                    burnins.append(burnin_status(bj, t, ds))
+                except Exception as e:
+                    burnins.append({"name": bj["name"], "phase": "monitor error", "progress": str(e)[:60],
+                                    "eta": "-", "errors": "-"})
         hist_disk.append((t, ds))
         hist_disk[:] = hist_disk[-(WINDOW + 1):]
 
@@ -375,6 +548,9 @@ def sampler():
             "jobs": jobs,
             "jobs_list": [row(j) for j in jobs] or [{"title": "Idle", "detail": "no transfers on the pool"}],
         }
+        if BURNIN_JOBS:
+            out["burnins"] = burnins
+            out["burnin"] = burnins[0] if burnins else {}
         with state["lock"]:
             state["json"] = json.dumps(out, indent=1).encode()
         time.sleep(max(0.1, INTERVAL - (time.time() - t)))

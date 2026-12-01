@@ -19,7 +19,7 @@
 | LaCie "Porsche Mobile" | Inside: Seagate ST2000LM007 2 TB 2.5-inch SATA (serial WDZ4J7DZ). Since 2026-11-30 it is the pool branch `slow2` (see below). Before that it was passed through whole to the Roon VM (101), USB ID 059f:1070. 2 TB, exFAT "EversoloHDD", 294 GB used (2026-11-29). Since 2026-11-30 its music is copied into the pool and Roon reads the pool; the LaCie is unmounted, **not yet wiped**. |
 | USB | One USB 3.0 controller (5 Gbps) shared by every USB port. The WD, the LaCie and AKIRA are all on it. Device letters (`sda`, `sdb`, `sdc`) change between boots, so everything mounts by UUID. |
 | SATA | Intel AHCI controller with two ports (`ata1`, `ata2`), both empty. One of them feeds the 2.5-inch bay. |
-| Thunderbolt 3 | The P50 has one TB3/USB-C port on its own controller. A good port for the future enclosure, because it doesn't share the 5 Gbps USB bus. |
+| Thunderbolt 3 | The P50 has one TB3/USB-C port on its own controller (Intel Alpine Ridge DSL6340). Confirmed 2026-12-01: the controller only appears on the PCI bus once something is plugged in, then gives its own USB 3.1 bus (10 Gbps), separate from the 5 Gbps bus the other USB ports share. A powered 7-port hub sits on it now, for the portable drives. |
 | Micron 2450 NVMe (boot, `local-lvm`) | 348 GB thin pool, 30.4% used (2026-11-29). Guest disks have plenty of room, so no SSD needs to go to guest disks yet. |
 | Samsung 950 PRO 512 GB NVMe | Internal, still holds the old Windows install. Not wiped until it's archived. |
 | Packages | Debian has `mergerfs` 2.40.2 and `snapraid` 12.4, so nothing needs building from source. |
@@ -191,6 +191,26 @@ Looking after it:
 - Restart: `systemctl restart pool-transfers`. Turn off: `systemctl disable --now pool-transfers` (the two tiles then show an error).
 - Remove completely: `systemctl disable --now pool-transfers`, delete `/etc/systemd/system/pool-transfers.service` and `/usr/local/bin/pool-transfers.py`, run `systemctl daemon-reload`, then restore `homepage/config/services.yaml.bak-transfers-20261130` on LXC 110 (or delete the two tiles). The KB pages edited for this have `.bak-transfers-20261130` copies too.
 - Tested 2026-11-29: the LaCie music copy showed as `rsync · rhaus-music-copy` at about 77 MB/s write, 81% overall. A 2 GB test file on the pool showed as `dd` at about 340 MB/s write, then reading with file progress; the test file was deleted.
+
+### Disk check tile (added 2026-12-01)
+
+A third tile in the Status row, **20 TB disk check**, follows the burn-in of a new drive before it joins the pool. It refreshes every 60 seconds and shows:
+
+- **Phase:** Write pass, Verify pass, SMART test, Passed, FAILED or Stopped.
+- **Progress:** overall %. The write pass is the first half and the verify pass the second. During the SMART long test it shows that test's %.
+- **ETA:** when the badblocks run should end, in Eastern time. It is a straight-line estimate, so it is early: a hard drive slows down toward its inner tracks, so the real finish is several hours later.
+- **Errors:** "none", or the badblocks error count and bad blocks found.
+
+The data comes from the same `pool-transfers.py` on the P50 (`burnin` in `http://192.168.4.50:9205/status`). Every 30 seconds it reads the new part of the badblocks log, and the drive's speed from `/proc/diskstats`. Every 10 minutes it reads SMART: reallocated, pending and uncorrectable sectors, temperature, and self-test progress. The JSON also has full detail: `rate`, `elapsed`, `smart_summary`, and the read, write and corruption error counts.
+
+The 20 TB check (started 2026-11-30 19:09 Eastern, with Rowan's OK):
+
+- **Drive:** WD Elements Desktop 20 TB. Inside: WDC WD200EDGZ-11CNKA0, serial V4G42LYC, 7200 rpm, helium. 512-byte logical and 4096-byte physical sectors, so a normal GPT partition still works after shucking.
+- **Before the test:** only WD's installer files on it. SMART passed and the short self-test passed. Saved in `/root/20tb-smart-before-burnin.txt`.
+- **Burn-in:** one random-pattern write pass plus a verify pass: `badblocks -wsv -b 8192 -c 512 -t random`, on `/dev/disk/by-id/ata-WDC_WD200EDGZ-11CNKA0_V4G42LYC`. It runs as the transient unit `rhaus-burnin-20tb`. Log: `/root/20tb-badblocks.log`; bad blocks: `/root/20tb-badblocks-bad.txt`. About 205 MB/s at the start. It wipes the whole drive, by design.
+- **After it:** a SMART long test (about 35 h). The drive passes if badblocks reports 0 errors and SMART still shows 0 reallocated, pending and uncorrectable sectors. Then it's formatted ext4 `disk3` and added to `/mnt/slow`.
+
+To point the tile at another drive, edit `BURNIN_JOBS` at the top of the script: name, by-id disk path, log and bad-block file. Then run `systemctl restart pool-transfers`. To remove it, set `BURNIN_JOBS = []`, restart, and delete the tile from `homepage/config/services.yaml`. Backups from this change: `/usr/local/bin/pool-transfers.py.bak-burnin-20261201` on the P50, and `services.yaml.bak-burnin-20261201` on LXC 110.
 
 ### Music and the NFS view (2026-11-30)
 

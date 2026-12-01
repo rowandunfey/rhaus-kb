@@ -105,6 +105,28 @@
             name: title
             label: detail
             limit: 5
+    - 20 TB disk check:
+        icon: mdi-harddisk-plus
+        href: https://rhaus.local/kb/storage-pool/#transfer-monitoring
+        target: _self
+        description: Burn-in of the new 20 TB (badblocks, then SMART long test)
+        widget:
+          type: customapi
+          url: http://192.168.4.50:9205/status
+          refreshInterval: 60000
+          mappings:
+            - field:
+                burnin: tile_phase
+              label: Phase
+            - field:
+                burnin: tile_progress
+              label: Progress
+            - field:
+                burnin: tile_eta
+              label: ETA
+            - field:
+                burnin: tile_errors
+              label: Errors
 
 - Server:
     - P50 (Proxmox):

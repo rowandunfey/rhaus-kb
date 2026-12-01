@@ -22,6 +22,20 @@ The LaCie was wiped on 2026-11-30 and is now part of the pool (`slow2`), so the 
 | slskd | http://192.168.4.21:5030 | Docker compose in `~/services/slskd`; reads the pool at `/mnt/roon-music` (NFS automount since 2026-11-30; before that, Roon's SMB share. Old fstab: `/etc/fstab.bak-lidarr-20261130`). Starts on boot: Docker is enabled and the container has `restart: unless-stopped` (checked 2026-11-29) |
 | Music Assistant | http://192.168.4.15:8095 | Runs inside Home Assistant |
 
+## How Roon notices new music
+
+Roon watches its library folder for changes (inotify). That only reports changes made on the Roon VM itself. Album Scout and slskd (VM 102) and Lidarr (P50) write over NFS from other machines, so Roon never hears about their albums. Before 2026-12-01 that meant a manual *Force rescan* (Roon had missed 15 Album Scout albums from the night before).
+
+**Fix (2026-12-01): `roon-nudge.timer` on VM 101.** Every 2 minutes `/usr/local/sbin/roon-nudge.sh` finds files and folders under `/mnt/music/artists` that changed since its last run and have been quiet for 60 s. In each changed folder, and every folder above it, it creates and deletes a hidden `.rhaus-nudge` file, then puts the folder date back. That local change makes Roon rescan the folder. New albums show up about 2 minutes after they land. Script and units are in this repo under `host/roon/`. Log: `journalctl -u roon-nudge` (one "nudged: /Artist/Album/" line per folder).
+
+Tested 2026-12-01: an album added under an existing artist and a brand-new artist, both written on the P50, were imported within 2 minutes with nothing done on VM 101. Removals are picked up the same way.
+
+**The one gap.** Roon only watches folders that existed when it last started (watch count stays at the startup number). The nudge reaches new artists through the top folder, and new albums under artists Roon was watching at startup. It cannot reach a new album under an artist folder created *after* Roon's last start. A Roon restart, or a manual *Force rescan*, fixes that.
+
+What doesn't work: `touch` on files (Roon ignores date-only changes), nudging a folder Roon isn't watching, and Roon's periodic rescan. Roon 2.75 has a rescan interval (`rescandelay`), but it only runs for network-share locations, not a local folder like this NFS mount. Getting it would mean re-adding the library as an SMB location, which we decided against.
+
+When testing, use a track with dummy tags. A copy of a real track can make Roon split that album when the copy is removed.
+
 ## slskd outage, 2026-11-27
 
 The P50 rebooted for a kernel update at 21:21 ET. musicworker came up before Roon's SMB share, slskd's container failed on the mount, and Docker doesn't retry. Fix: Roon now boots first with a 60 s delay before musicworker; slskd restarted 2026-11-28.

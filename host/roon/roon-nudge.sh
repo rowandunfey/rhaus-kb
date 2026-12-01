@@ -30,7 +30,12 @@ while IFS= read -r -d '' d; do
     d=$(dirname "$d")
     case "$d" in "$ROOT"*) ;; *) break ;; esac
   done
-done < <(find "$ROOT" -type d -name '.*' -prune -o -type d -newermt "@$prev" ! -newermt "@$cut" -print0)
+done < <(find "$ROOT" -name '.*' -prune -o -newermt "@$prev" ! -newermt "@$cut" \
+           \( -type d -printf '%p\0' -o -printf '%h\0' \))
+# Files count as well as folders: a changed file stands for the folder holding
+# it. This catches a file that finished writing after its folder's date was set,
+# and a file that landed on a lower mergerfs disk, where getattr=ff can show
+# another disk's (older) folder date.
 
 ref=$(mktemp)
 trap 'rm -f "$ref"' EXIT
@@ -38,10 +43,17 @@ count=0
 # deepest folders first, so each parent's date is saved after its child's nudge
 while IFS= read -r d; do
   [ -n "$d" ] || continue
-  touch -r "$d" "$ref"
-  : > "$d/$NUDGE" && rm -f "$d/$NUDGE"
-  touch -m -r "$ref" "$d"
-  count=$((count + 1))
+  # A folder that is gone or not writable must not stop the run: under set -e
+  # the state file would never move on and the same window would retry forever.
+  touch -r "$d" "$ref" 2>/dev/null || { echo "skip, gone: $d"; continue; }
+  if : > "$d/$NUDGE" 2>/dev/null; then
+    rm -f "$d/$NUDGE" || echo "could not remove $d/$NUDGE"
+    touch -m -r "$ref" "$d" || echo "could not restore date: $d"
+    count=$((count + 1))
+    echo "nudged: ${d#"$ROOT"}/"
+  else
+    echo "cannot write in: $d"
+  fi
 done < <(for d in "${!want[@]}"; do printf '%s\t%s\n' "$(tr -cd / <<<"$d" | wc -c)" "$d"; done | sort -rn | cut -f2-)
 
 echo "$cut" > "$STATE"

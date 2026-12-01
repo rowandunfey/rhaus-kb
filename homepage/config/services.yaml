@@ -107,7 +107,7 @@
             limit: 5
     - 20 TB disk check:
         icon: mdi-harddisk-plus
-        href: https://rhaus.local/kb/storage-pool/#transfer-monitoring
+        href: https://rhaus.local/kb/storage-pool/#disk-check-tile-added-2026-12-01
         target: _self
         description: Burn-in of the new 20 TB (badblocks, then SMART long test)
         widget:

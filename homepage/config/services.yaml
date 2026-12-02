@@ -54,6 +54,24 @@
               label: Host
             - field: last_ha_backup
               label: HA
+    - Backups & jobs:
+        icon: mdi-clipboard-check-outline
+        href: https://rhaus.local/kb/live/server/#needs-attention
+        target: _self
+        description: Roon and Pi-hole backups, failed services on the P50 and guests
+        widget:
+          type: customapi
+          url: http://caddy/status/summary.json
+          refreshInterval: 300000
+          mappings:
+            - field: jobs_state
+              label: Status
+            - field: last_roon_backup
+              label: Roon
+            - field: last_pihole_export
+              label: Pi-hole
+            - field: failed_units
+              label: Failed units
     - Storage pool:
         icon: mdi-harddisk
         href: https://rhaus.local/kb/live/server/#storage-pool

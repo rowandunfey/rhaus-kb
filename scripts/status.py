@@ -23,6 +23,7 @@ SSD_HIGH_PCT = 75         # the mover's own threshold
 INCOMPLETE_MAX_GB = 300   # SABnzbd usenet/incomplete
 BACKUP_DISK_MAX_PCT = 85
 HOST_STALE_MIN = 45       # host.json older than this means the P50 timer stopped
+PIHOLE_MAX_AGE_D = 8      # the Pi-hole Teleporter export runs on Sundays
 
 
 def secrets():
@@ -71,8 +72,12 @@ def build():
     now = time.time()
     items = []
 
-    def need(title, detail=""):
+    jobs = []   # the subset of items that the "Backups & jobs" tile counts
+
+    def need(title, detail="", job=False):
         items.append({"title": title, "detail": detail})
+        if job:
+            jobs.append(title)
 
     try:
         host = json.loads((STATUS / "host.json").read_text())
@@ -97,30 +102,45 @@ def build():
 
     mover = host.get("mover", {})
     if mover.get("ran") and not mover.get("ok"):
-        need("Mover failed on its last run", "journalctl -u rhaus-mover on the P50")
+        need("Mover failed on its last run", "journalctl -u rhaus-mover on the P50", job=True)
     job = host.get("backup_job") or {}
     if host and job.get("status") not in (None, "OK"):
-        need("Last guest backup run did not finish OK", str(job.get("status")))
+        need("Last guest backup run did not finish OK", str(job.get("status")), job=True)
 
     limit = now - BACKUP_MAX_AGE_H * 3600
     backups = host.get("backups", {})
     guests = host.get("guests", [])
     old = [g["name"] for g in guests if backups.get(str(g["vmid"]), {}).get("ctime", 0) < limit]
     if old:
-        need(f"{len(old)} guest(s) not backed up in {BACKUP_MAX_AGE_H} h", ", ".join(old))
+        need(f"{len(old)} guest(s) not backed up in {BACKUP_MAX_AGE_H} h", ", ".join(old), job=True)
     hb = host.get("host_backup", {})
     if host and (hb.get("config") or 0) < limit:
-        need(f"No host config backup in {BACKUP_MAX_AGE_H} h")
+        need(f"No host config backup in {BACKUP_MAX_AGE_H} h", job=True)
 
     try:
         ha = ha_backup()
         if ha is None:
-            need("Home Assistant has no automatic backup on record", "check Settings, System, Backups in HA")
+            need("Home Assistant has no automatic backup on record", "check Settings, System, Backups in HA", job=True)
         elif ha < limit:
-            need(f"No Home Assistant backup in {BACKUP_MAX_AGE_H} h", f"last {ago(ha, now)}")
+            need(f"No Home Assistant backup in {BACKUP_MAX_AGE_H} h", f"last {ago(ha, now)}", job=True)
     except Exception as e:
         ha = None
-        need("Couldn't read Home Assistant backups", type(e).__name__)
+        need("Couldn't read Home Assistant backups", type(e).__name__, job=True)
+
+    # Roon backups (Roon's own 3:00 AM schedule, onto the P50's /mnt/storage/backup/roon over NFS)
+    roon = host.get("roon_backup")
+    if host and "roon_backup" in host and (roon or 0) < limit:
+        need(f"No Roon backup in {BACKUP_MAX_AGE_H} h", f"last {ago(roon, now)}; Roon Settings, Backups", job=True)
+    pihole = hb.get("pihole")
+    if host and (pihole or 0) < now - PIHOLE_MAX_AGE_D * 86400:
+        need(f"No Pi-hole export in {PIHOLE_MAX_AGE_D} days", f"last {ago(pihole, now)}; rhaus-host-backup on the P50", job=True)
+    units = host.get("failed_units") or {}
+    for name, failed in units.items():
+        if failed is None:
+            need(f"Couldn't check services on {name}", "pct exec / guest agent", job=True)
+        elif failed:
+            need(f"Failed service on {name}", ", ".join(failed), job=True)
+    n_failed = sum(len(f) for f in units.values() if f)
 
     inc = host.get("incomplete_bytes")
     if inc and inc > INCOMPLETE_MAX_GB * 1024**3:
@@ -149,6 +169,11 @@ def build():
         "ssd_used": ", ".join(f"{s['pct']}%" for s in ssd if s.get("mounted")) or "none",
         "mover_last": (ago(mover.get("ended"), now) + ("" if mover.get("ok") else ", failed")) if mover.get("ran") else "not yet",
         "incomplete": size(inc),
+        "jobs_problems": len(jobs),
+        "jobs_state": ("🟢 All OK" if not jobs else f"🔴 {len(jobs)} issue{'s' if len(jobs) > 1 else ''}") if host else "🔴 no host data",
+        "last_roon_backup": ago(roon, now) if roon else "none found",
+        "last_pihole_export": ago(pihole, now) if pihole else "none found",
+        "failed_units": (f"{n_failed} ({', '.join(n for n, f in units.items() if f)})" if n_failed else "0") if units else "?",
     }
     return summary, host
 

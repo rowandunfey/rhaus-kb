@@ -2,13 +2,17 @@
 """RHaus host status for the dashboard.
 
 Collects pool and disk space, backup results, mover and host-backup runs, and
-the SABnzbd incomplete folder size, then copies the result into LXC 110 at
+the SABnzbd incomplete folder size, the newest Roon backup, and failed systemd
+units on the host and its guests (LXCs via pct exec, VM 101 via the guest agent),
+then copies the result into LXC 110 at
 /opt/rhaus/status/host.json. Reads only; the copy into LXC 110 is its one write.
 Run by rhaus-status.timer every 15 minutes. Source: rhaus-kb repo, host/.
 """
+import calendar
 import glob
 import json
 import os
+import re
 import subprocess
 import tempfile
 import time
@@ -16,6 +20,8 @@ import time
 CT = "110"
 DEST = "/opt/rhaus/status/host.json"
 NODE = "p50"
+ROON_BACKUPS = "/mnt/storage/backup/roon/RoonBackups"   # NFS share mounted in VM 101
+AGENT_VMS = {"101"}   # VMs whose guest agent can run systemctl (100 is HAOS, 102 has no agent)
 
 
 def sh(*args, timeout=60):
@@ -59,6 +65,47 @@ def unit(name):
             "log": log[-20:]}
 
 
+def run(*args, timeout=30):
+    """(ok, stdout) so callers can tell "nothing failed" from "couldn't ask"."""
+    try:
+        r = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
+        return r.returncode == 0, r.stdout
+    except Exception:
+        return False, ""
+
+
+def failed_units(guests):
+    """{"p50": [units], "<guest>": [units] or None when the guest couldn't be asked}."""
+    cmd = ["systemctl", "--failed", "--plain", "--no-legend"]
+    names = lambda text: [l.split()[0] for l in text.splitlines() if l.strip()]
+    out = {"p50": names(sh(*cmd))}
+    types = {str(g["vmid"]): g.get("type") for g in pvesh("/cluster/resources", "--type", "vm") or []}
+    for g in guests:
+        vmid = str(g["vmid"])
+        if g.get("status") != "running":
+            continue
+        if types.get(vmid) == "lxc":
+            ok, text = run("pct", "exec", vmid, "--", *cmd, timeout=20)
+            out[g["name"]] = names(text) if ok else None
+        elif vmid in AGENT_VMS:
+            ok, text = run("qm", "guest", "exec", vmid, "--timeout", "20", "--", *cmd, timeout=30)
+            try:
+                out[g["name"]] = names(json.loads(text).get("out-data", "")) if ok else None
+            except Exception:
+                out[g["name"]] = None
+    return out
+
+
+def roon_backup():
+    """Time of the newest Roon backup, from its manifest name b_YYYYmmddHHMMSS_<id> (UTC)."""
+    stamps = []
+    for f in glob.glob(f"{ROON_BACKUPS}/*/xx/b_*"):
+        m = re.match(r"b_(\d{14})_", os.path.basename(f))
+        if m:
+            stamps.append(calendar.timegm(time.strptime(m.group(1), "%Y%m%d%H%M%S")))
+    return max(stamps) if stamps else None
+
+
 def newest(pattern):
     files = glob.glob(pattern)
     return int(max(os.path.getmtime(f) for f in files)) if files else None
@@ -91,6 +138,8 @@ def main():
         "mover": unit("rhaus-mover.service"),
         "incomplete_bytes": int(du[0]) if du and du[0].isdigit() else None,
         "disks": disks,
+        "roon_backup": roon_backup(),
+        "failed_units": failed_units(guests),
     }
     with tempfile.NamedTemporaryFile("w", delete=False, suffix=".json") as f:
         json.dump(status, f)

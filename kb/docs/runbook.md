@@ -31,8 +31,8 @@ LXC **110 "rhaus"** on the P50, **192.168.4.42**, Debian 13, 1 core, 1 GB RAM, 8
 
 ## Status tiles
 
-- The P50 runs `/usr/local/sbin/rhaus-status.py` every 15 minutes (`rhaus-status.timer` on the host, source in `host/`). It reads pool and disk space, backup results, the mover's and host backup's last runs and the SABnzbd incomplete size, and copies `host.json` into this container with `pct push`. It changes nothing else.
-- Two minutes later `scripts/status.py` here adds Home Assistant's last backup, checks the thresholds and writes `summary.json`. The three Status tiles read it through Caddy.
+- The P50 runs `/usr/local/sbin/rhaus-status.py` every 15 minutes (`rhaus-status.timer` on the host, source in `host/`). It reads pool and disk space, backup results, the mover's and host backup's last runs, the SABnzbd incomplete size, the newest Roon backup, and failed systemd units on the host, every running LXC (`pct exec`) and VM 101 (guest agent; VM 100 is HAOS and 102 has no agent, so they aren't checked), and copies `host.json` into this container with `pct push`. It changes nothing else.
+- Two minutes later `scripts/status.py` here adds Home Assistant's last backup, checks the thresholds and writes `summary.json`. The Needs attention, Backups, **Backups & jobs** and Storage pool tiles read it through Caddy. Backups & jobs (added 2026-12-02) shows a green or red Status (count of stale backups and failed units), the Roon backup and Pi-hole export ages, and failed units; the details are in Needs attention.
 - The nightly refresh (05:30) uses the same data for the Needs attention, Storage pool and Backups sections of the live Server page.
 - If the tiles look stale: `systemctl status rhaus-status.timer` on both the P50 and this container.
 - The **Pool transfers** and **Pool jobs** tiles are different: they read `http://192.168.4.50:9205/status` directly every 5 seconds, served by `pool-transfers.service` on the P50 (source in `host/`). See [Transfer monitoring](storage-pool.md#transfer-monitoring).

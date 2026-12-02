@@ -9,8 +9,9 @@ Set up 2026-11-28. No secrets belong on this page or anywhere in this repo. Wher
 | Home Assistant | HA automatic backup, encrypted (key `HA_BACKUP_KEY`), keeps 3 | Inside VM 100, so also in its vzdump | Daily 02:00 |
 | P50 host config | `/usr/local/sbin/rhaus-host-backup.sh` (timer `rhaus-host-backup.timer`), keeps 90 days | `/mnt/storage/backup/host/` | Nightly 02:15 |
 | Pi-hole (.48) | Teleporter export, same script | `/mnt/storage/backup/host/` | Sundays 02:15 |
+| Roon database | Roon's own scheduled backup (Settings, Backups), keeps Roon's default set. Path in Roon: `/mnt/music/Roon Database Backups/RoonBackups`, which on VM 101 is an NFS mount of the P50 folder (not the music pool) | `/mnt/storage/backup/roon/` | Daily 03:00 |
 | Home HTTPS CA key (Caddy `pki` on LXC 110) | `/usr/local/sbin/rhaus-caddy-ca-backup.sh` (timer `rhaus-caddy-ca-backup.timer`), keeps 7. Also inside LXC 110's vzdump | `/mnt/storage/backup/caddy-ca/` (folder 700, files 600) | Nightly 02:20 |
-| All 12 guests (VMs 100-102, LXCs 103-111) | Proxmox job `nightly-guests`: vzdump, snapshot mode, zstd | Proxmox storage `backup` = `/mnt/storage/backup/dump/` | Nightly 02:30 |
+| All 13 guests (VMs 100-102, LXCs 103-112) | Proxmox job `nightly-guests`: vzdump, snapshot mode, zstd | Proxmox storage `backup` = `/mnt/storage/backup/dump/` | Nightly 02:30 |
 | This KB and dashboard | Git, `rowandunfey/rhaus-kb` | GitHub | Nightly 05:30 push |
 | Secrets (`C:\Users\rowan\.rhaus`) | *To do: encrypted archive* | | |
 | Offsite copy | *Later: Backblaze B2 with rclone, encrypted* | | |
@@ -60,7 +61,7 @@ Sizes measured 2026-11-29.
 4. **Read the last host inventory** (`/mnt/storage/backup/host/p50-inventory-<date>.txt`). It lists every guest's config and the disk layout.
 5. **Restore host config** from `p50-config-<date>.tar.gz`. Extract to a temp folder and compare rather than overwrite: `/etc/network/interfaces`, apt sources (no-subscription and Tailscale repos), `/etc/fstab`, `/usr/local/sbin`, `/etc/systemd/system`. Don't copy `/etc/pve` back wholesale. Restoring the guests recreates their configs.
 6. **Restore the guests** from Datacenter > `backup`, or with `qmrestore` and `pct restore`. Do 100 Home Assistant, 101 Roon and 102 musicworker first, then 103 to 111. Start 111 first if the Pi is also down, so the network has DNS.
-7. **Music share.** Roon and musicworker get the music from the P50 over NFS. Reinstall `nfs-kernel-server`, the `/srv/pool-nfs` fstab line and `/etc/exports` (see [Storage pool design](storage-pool.md#music-and-the-nfs-view-2026-11-30)). VM 101 has no USB passthrough any more.
+7. **Music share.** Roon and musicworker get the music from the P50 over NFS. Reinstall `nfs-kernel-server`, the `/srv/pool-nfs` fstab line and `/etc/exports` (see [Storage pool design](storage-pool.md#music-and-the-nfs-view-2026-11-30)). VM 101 has no USB passthrough any more. The same `/etc/exports` has a second line for `/mnt/storage/backup/roon` (Roon backups), and VM 101's fstab mounts it at `/mnt/music/Roon Database Backups` (see [Music](music.md#roon-backups)).
 8. **Reinstall Tailscale** on the host (`tailscale up`) and approve it in the Tailscale admin console.
 9. **Check IP reservations** in the eero app. Restored guests keep their MAC addresses, so they get the same IPs back.
 10. **Start order.** 111 first. Roon and musicworker mount the music from the P50 over NFS, so they only need the host's pool and NFS server.

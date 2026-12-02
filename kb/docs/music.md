@@ -30,11 +30,25 @@ Roon watches its library folder for changes (inotify). That only reports changes
 
 Tested 2026-12-01: an album added under an existing artist and a brand-new artist, both written on the P50, were imported within 2 minutes with nothing done on VM 101. Removals are picked up the same way.
 
-**The one gap.** Roon only watches folders that existed when it last started (watch count stays at the startup number). The nudge reaches new artists through the top folder, and new albums under artists Roon was watching at startup. It cannot reach a new album under an artist folder created *after* Roon's last start. A Roon restart, or a manual *Force rescan*, fixes that. So Roon restarts every night at 3:00 AM Eastern (`roon-nightly-restart.timer` on VM 101, Rowan's choice 2026-12-01; about a minute down). The startup scan picks up anything missed and re-creates watches for every folder.
+**The one gap.** Roon only watches folders that existed when it last started (watch count stays at the startup number). The nudge reaches new artists through the top folder, and new albums under artists Roon was watching at startup. It cannot reach a new album under an artist folder created *after* Roon's last start. A Roon restart, or a manual *Force rescan*, fixes that. So Roon restarts every night at 2:45 AM Eastern (`roon-nightly-restart.timer` on VM 101, Rowan's choice 2026-12-01; about a minute down). It was 3:00, the same minute as Roon's own backup, so the 2026-12-02 audit moved it 15 minutes earlier with a drop-in, `/etc/systemd/system/roon-nightly-restart.timer.d/audit-20261202-time.conf` (delete it to go back to 3:00). The startup scan picks up anything missed and re-creates watches for every folder.
 
 What doesn't work: `touch` on files (Roon ignores date-only changes), nudging a folder Roon isn't watching, and Roon's periodic rescan. Roon 2.75 has a rescan interval (`rescandelay`), but it only runs for network-share locations, not a local folder like this NFS mount. Getting it would mean re-adding the library as an SMB location, which we decided against.
 
 When testing, use a track with dummy tags. A copy of a real track can make Roon split that album when the copy is removed.
+
+## Roon backups
+
+Roon backs up its database every night at 3:00 AM Eastern (Roon Settings, Backups) to `/mnt/music/Roon Database Backups/RoonBackups`. That folder is chosen in Roon and lived on the LaCie with the music.
+
+Since 2026-12-02 that path on VM 101 is its own NFS mount: `192.168.4.50:/mnt/storage/backup/roon` (plain ext4 on the WD, next to the other backups, not in the pool). It sits inside the music mount, so Roon still sees the same path and no Roon setting changed. fstab line on VM 101:
+
+```
+192.168.4.50:/mnt/storage/backup/roon /mnt/music/Roon Database Backups nfs4 vers=4.2,hard,_netdev,nofail,x-systemd.requires-mounts-for=/mnt/music,x-systemd.mount-timeout=30 0 0
+```
+
+Why not the pool: on 2026-12-01 the backup failed with *Stale file handle*. Roon rewrites small id files in the backup folder each run, and through mergerfs over NFS that changes the file's id under the client ("NFS: server error: fileid changed" in VM 101's kernel log). The music itself is fine with that; the backup is not. The mover would also have spread backup files across disks.
+
+The old backups (2026-11-11 to 11-30) were copied over, so Roon still lists them. The original copy is still in the pool at `media/music/Roon Database Backups` (about 2 GB, hidden on VM 101 by the mount); it can be deleted once new backups show up. The **Backups & jobs** tile goes red if the newest backup is more than 36 hours old. Roon can only start a backup from its own app (Settings, Backups, *Back up now*); there is no command line for it.
 
 ## slskd outage, 2026-11-27
 

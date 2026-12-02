@@ -60,7 +60,7 @@ Roon only notices changes made on its own VM. Album Scout, slskd and Lidarr writ
 | When | Every night, 3:00 AM Eastern (set in Roon, Settings, Backups) |
 | Path Roon uses | `/mnt/music/Roon Database Backups/RoonBackups` on VM 101 |
 | Where it really goes | `192.168.4.50:/mnt/storage/backup/roon`: plain ext4 on the WD, beside the other backups, not in the pool |
-| Alert | The **Backups & jobs** tile goes red if the newest backup is over 36 hours old |
+| Alert | The **Backups** tile goes red if the newest backup is over 36 hours old |
 | Run one now | Only from the Roon app: Settings, Backups, *Back up now* |
 
 The backup share is mounted inside the music mount, at the path Roon already used. fstab line on VM 101:
@@ -105,7 +105,7 @@ Installed by hand, not with a community script: `/opt/Lidarr`, data in `/var/lib
 | A new album doesn't show in Roon | Album is under an artist folder created since Roon's last start | Wait for the 2:45 AM restart, or *Force rescan* in Roon. Check the nudge with `journalctl -u roon-nudge` (one "nudged: /Artist/Album/" line per folder) |
 | Album Scout shows errors; slskd log full of `A validation error has occurred` | A share line in `slskd.yml` that slskd can't parse, often brackets in an album title. slskd then rejects its whole config | Search `docker logs slskd` for "Invalid configuration": it names the bad line. Fix it in `slskd.yml`; slskd reloads by itself (`Options updated successfully`). Rescan shares. Don't restart slskd: it may not start |
 | slskd skips a share with "Could not find a part of the path" | Album folder renamed only in case after import | Point the share at the folder's current spelling |
-| **Backups & jobs** tile red for Roon | Backup failed or the backup mount is missing | Check the mount on VM 101 (`findmnt "/mnt/music/Roon Database Backups"`), then *Back up now* in Roon |
+| **Backups** tile red for Roon | Backup failed or the backup mount is missing | Check the mount on VM 101 (`findmnt "/mnt/music/Roon Database Backups"`), then *Back up now* in Roon |
 | slskd down after a P50 reboot | Its music mount wasn't ready | Restart the container. Roon boots 60 s before musicworker |
 
 ## History

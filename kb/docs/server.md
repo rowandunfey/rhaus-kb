@@ -75,7 +75,7 @@ Glances runs on the P50 as `glances.service`, in its own Python folder at `/opt/
 | Gap | Effect | Next step |
 | --- | --- | --- |
 | One bad RAM cell | The boot option `memtest=17` tests memory on every boot and reserves the bad cell. Boots take about 1.5 minutes longer | Optional: find and replace the stick. See [Storage pool design](storage-pool.md#bit-flips-seen-2026-11-30) |
-| No QEMU guest agent on VM 102 | Its config has no `agent` line, so the Backups & jobs tile can't check its units | Add the agent |
+| No QEMU guest agent on VM 102 | Its config has no `agent` line, so the status check can't see its failed services | Add the agent |
 | All backups are on the WD inside the P50 | They don't cover losing the whole machine | Backblaze B2 offsite copy |
 
 ## History

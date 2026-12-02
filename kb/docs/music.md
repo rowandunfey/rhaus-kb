@@ -40,6 +40,16 @@ When testing, use a track with dummy tags. A copy of a real track can make Roon 
 
 The P50 rebooted for a kernel update at 21:21 ET. musicworker came up before Roon's SMB share, slskd's container failed on the mount, and Docker doesn't retry. Fix: Roon now boots first with a 60 s delay before musicworker; slskd restarted 2026-11-28.
 
+## slskd config rejected, 2026-12-02
+
+Symptom: errors in Album Scout, and slskd's log fills with `Error resolving search response ... A validation error has occurred`.
+
+Cause: slskd reads share lines as `[alias]path` and takes the alias up to the bracket. An album title with `[` or `]` in it (here "Reflections Hard Drive [Exclusive Access]") leaves a line slskd can't parse, and it rejects the whole `slskd.yml`. slskd keeps running and stays logged in, but anything that reads its settings fails: every incoming search, and the `/api/v0/options` and `/api/v0/session` calls (HTTP 500). Restarting won't help and may stop it starting at all.
+
+Check: `docker logs slskd 2>&1 | grep -A3 "Invalid configuration"` names the bad line. Fix the line in `~/services/slskd/app/slskd.yml`; slskd reloads the file on its own (look for `Options updated successfully`), then rescan shares.
+
+Rules for share lines: no `[` or `]` in an alias, and a path that contains `]` must have no alias at all (slskd then names the share after the folder). Album Scout follows both since commit `9b579a1`. It also now looks up the folder's current spelling before sharing, because an album folder renamed only in case after import (`Charli XCX` to `Charli xcx`) left a share slskd skipped with "Could not find a part of the path".
+
 ## Lidarr
 
 Lidarr (LXC 112, `https://lidarr.local`, http://192.168.4.59:8686) was added 2026-11-30.

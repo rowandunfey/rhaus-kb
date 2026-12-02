@@ -6,49 +6,72 @@ headerStyle: clean
 statusStyle: dot
 hideVersion: true
 target: _blank
+# Tiles in a row share the same height, so rows line up.
+useEqualHeights: true
+# Start typing anywhere on the page to jump to a tile; matches descriptions too.
+quicklaunch:
+  searchDescriptions: true
+  hideInternetSearch: false
+  showSearchSuggestions: true
 # Two tabs: Home (apps and health) and Performance (live graphs, guest load, pool activity).
 layout:
   Knowledge base:
+    icon: mdi-book-open-variant
     tab: Home
     style: row
     columns: 4
   Status:
+    icon: mdi-heart-pulse
     tab: Home
     style: row
     columns: 3
   Server:
+    icon: mdi-server
     tab: Home
     style: row
     columns: 3
   Media:
+    icon: mdi-movie-open
     tab: Home
     style: row
     columns: 3
   Music:
+    icon: mdi-music
     tab: Home
     style: row
     columns: 4
   Smart home:
+    icon: mdi-home-automation
     tab: Home
     style: row
     columns: 3
   Network:
+    icon: mdi-lan
     tab: Home
     style: row
     columns: 3
   Host:
+    icon: mdi-chart-areaspline
     tab: Performance
     style: row
     columns: 4
   Disks:
+    icon: mdi-harddisk
     tab: Performance
     style: row
     columns: 5
   Guests:
+    icon: mdi-cube-outline
     tab: Performance
     style: row
     columns: 3
   Pool activity:
+    icon: mdi-swap-vertical-bold
     tab: Performance
     style: row
     columns: 3
+  Admin:
+    icon: mdi-tools
+    tab: Home
+    style: row
+    columns: 4

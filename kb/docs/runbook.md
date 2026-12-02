@@ -25,6 +25,8 @@ LXC **110 "rhaus"** on the P50, **192.168.4.42**, Debian 13, 1 core, 1 GB RAM, 8
 - **Refresh the KB now:** `ssh root@192.168.4.42 /opt/rhaus/scripts/nightly.sh`
 - **Edit a note:** edit the Markdown on GitHub (or in any clone). The next nightly run pulls and rebuilds; run the nightly script to see it at once.
 - **Add a dashboard tile:** edit `homepage/config/services.yaml`; Homepage reloads it by itself.
+- **Find a tile fast:** start typing anywhere on the dashboard. Quick launch searches tile names and descriptions; press Enter to open the first match.
+- **Dashboard look:** group icons, tabs and equal-height rows are set in `homepage/config/settings.yaml`. Quick links (Proxmox, Pi-hole, Hue, KB repo) are in `bookmarks.yaml`.
 - **Update Homepage and Caddy:** `cd /opt/rhaus && docker compose pull && docker compose up -d`
 - **Logs:** `journalctl -u rhaus-refresh` and `docker logs homepage`.
 - **Rotate a key:** change it in `/opt/rhaus/secrets.env` and in the Windows PC's `secrets.env`, then `docker compose up -d`.

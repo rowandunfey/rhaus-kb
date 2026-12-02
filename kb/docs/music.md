@@ -64,6 +64,35 @@ Check: `docker logs slskd 2>&1 | grep -A3 "Invalid configuration"` names the bad
 
 Rules for share lines: no `[` or `]` in an alias, and a path that contains `]` must have no alias at all (slskd then names the share after the folder). Album Scout follows both since commit `9b579a1`. It also now looks up the folder's current spelling before sharing, because an album folder renamed only in case after import (`Charli XCX` to `Charli xcx`) left a share slskd skipped with "Could not find a part of the path".
 
+## Album Scout playlists
+
+Album Scout 0.42.0 (2026-12-02) turns a public Apple Music playlist link into one zip to download. Paste the link on the **Playlists** page (list icon in Album Scout's header) or in the home search box. Nothing is written into the library. { .kb-lead }
+
+| Step | What happens |
+| --- | --- |
+| Read | The public playlist page (music.apple.com) is read from musicworker. No Apple account. Title, curator and each song's artist, title, album and length come from the page's own JSON |
+| Library | Songs already in `/mnt/roon-music` are used as they are (read only). Match: title from the file name, or the title tag when the name says nothing, plus length within 4 s of Apple's. Copies on the playlist's own album come first, then the best format |
+| Soulseek | The rest are searched one at a time. A file must name the artist in its path, fit the title without being another version (live, remix, edit) and agree on length. Lossless first, then highest resolution. If no lossless copy exists, the best MP3 is taken. A peer that never starts, stalls or fails is dropped and the next copy tried (up to 5) |
+| Store | Finished downloads pass the decode check and move out of slskd's downloads folder to `~/.local/share/album-scout/playlists/<id>/files/` on musicworker (VM disk, not the pool) |
+| Zip | `NN - Artist - Title.ext` in playlist order, an `.m3u8`, and `Missing songs.txt`. Built while it downloads, so it takes no extra disk space |
+
+<div class="kb-nofilter" markdown>
+
+| Button | Does |
+| --- | --- |
+| Download zip | Everything ready so far (works before the playlist finishes) |
+| Skip / Try again | Per song |
+| Look again for missing | Searches Soulseek again for every song not found |
+| Update from Apple Music | Reads the playlist again; new songs are added |
+| Delete | Removes the playlist and its downloaded songs. Library files are never touched |
+
+</div>
+
+??? info "First run (Rowan's 67-song playlist, 2026-12-02)"
+    19 songs came from the library, 44 were downloaded, 4 were not on Soulseek. About 20 minutes, 1.9 GB zip. 10 downloads are MP3 because no FLAC was shared. Playlist id `p3ebf8cfacc`. Code: github `rowandunfey/album-scout` PR #1 (branch `claude/project-thread-9auhsq`).
+
+Notes: `sudo` on musicworker needs a password, so restart Album Scout from its own Settings page (or `POST /api/system/restart`). `/tmp` on musicworker is a 1.7 GB tmpfs, too small to save a big zip there for testing.
+
 ## Lidarr
 
 Lidarr (LXC 112, `https://lidarr.local`, http://192.168.4.59:8686) was added 2026-11-30.

@@ -248,6 +248,90 @@
         proxmoxType: lxc
 
 # ---------- Performance tab ----------
+- Host:
+    - CPU:
+        icon: mdi-cpu-64-bit
+        description: P50, 4 cores / 8 threads
+        widget:
+          type: glances
+          url: http://192.168.4.50:61208
+          version: 4
+          metric: cpu
+          chart: true
+          refreshInterval: 5000
+    - Memory:
+        icon: mdi-memory
+        description: 62 GB
+        widget:
+          type: glances
+          url: http://192.168.4.50:61208
+          version: 4
+          metric: memory
+          chart: true
+          refreshInterval: 5000
+    - CPU temperature:
+        icon: mdi-thermometer
+        description: Intel package sensor
+        widget:
+          type: glances
+          url: http://192.168.4.50:61208
+          version: 4
+          metric: sensor:Package id 0
+          chart: true
+          refreshInterval: 5000
+    - Network:
+        icon: mdi-lan
+        description: Main bridge (all guests)
+        widget:
+          type: glances
+          url: http://192.168.4.50:61208
+          version: 4
+          metric: network:vmbr0
+          chart: true
+          refreshInterval: 5000
+
+- Disks:
+    - System NVMe:
+        icon: mdi-harddisk
+        description: "Micron 2450, holds Proxmox and all guest disks"
+        widget:
+          type: glances
+          url: http://192.168.4.50:61208
+          version: 4
+          metric: disk:nvme0n1
+          chart: true
+          refreshInterval: 5000
+    - SSD tier (fast3):
+        icon: mdi-harddisk
+        description: Samsung 850 EVO over USB. sdX names can change after a reboot
+        widget:
+          type: glances
+          url: http://192.168.4.50:61208
+          version: 4
+          metric: disk:sda
+          chart: true
+          refreshInterval: 5000
+    - WD 4 TB:
+        icon: mdi-harddisk
+        description: Pool main disk and backups
+        widget:
+          type: glances
+          url: http://192.168.4.50:61208
+          version: 4
+          metric: disk:sdc
+          chart: true
+          refreshInterval: 5000
+    - LaCie 2 TB (slow2):
+        icon: mdi-harddisk
+        description: Pool slow tier
+        widget:
+          type: glances
+          url: http://192.168.4.50:61208
+          version: 4
+          metric: disk:sdb
+          chart: true
+          refreshInterval: 5000
+
 - Guests:
     - Guest load:
         icon: mdi-server-network

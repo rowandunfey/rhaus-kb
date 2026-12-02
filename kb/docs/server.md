@@ -31,7 +31,7 @@ Roon (VM 101) boots before musicworker. Since 2026-11-30 both get the music from
 
 ## Performance graphs
 
-Added 2026-12-02. The dashboard's **Performance** tab shows how hard the P50 is working. The header at the top of every tab also shows the P50's CPU, memory, CPU temperature and uptime.
+Added 2026-12-02. The dashboard's **Performance** tab shows how hard the P50 is working. The header at the top of every tab also shows the P50's memory and CPU temperature. CPU is left out of the header on purpose: when two tiles ask Glances for CPU at the same moment, one of them gets 0%.
 
 **What's on the tab**
 

@@ -40,25 +40,7 @@
         icon: mdi-backup-restore
         href: https://rhaus.local/kb/live/server/#backups
         target: _self
-        description: HA 2:00 AM, host 2:15, guests 2:30
-        widget:
-          type: customapi
-          url: http://caddy/status/summary.json
-          refreshInterval: 300000
-          mappings:
-            - field: guests_backed_up
-              label: Guests OK
-            - field: last_guest_backup
-              label: Guests
-            - field: last_host_backup
-              label: Host
-            - field: last_ha_backup
-              label: HA
-    - Backups & jobs:
-        icon: mdi-clipboard-check-outline
-        href: https://rhaus.local/kb/live/server/#needs-attention
-        target: _self
-        description: Roon and Pi-hole backups, failed services on the P50 and guests
+        description: Guests, host, Home Assistant, Roon and Pi-hole. Anything late shows in Needs attention
         widget:
           type: customapi
           url: http://caddy/status/summary.json
@@ -66,12 +48,12 @@
           mappings:
             - field: jobs_state
               label: Status
+            - field: guests_backup
+              label: Guests
+            - field: last_ha_backup
+              label: HA
             - field: last_roon_backup
               label: Roon
-            - field: last_pihole_export
-              label: Pi-hole
-            - field: failed_units
-              label: Failed units
     - Storage pool:
         icon: mdi-harddisk
         href: https://rhaus.local/kb/live/server/#storage-pool
@@ -90,61 +72,6 @@
               label: Mover
             - field: incomplete
               label: Incomplete
-    - Pool transfers:
-        icon: mdi-swap-vertical-bold
-        href: https://rhaus.local/kb/storage-pool/#transfer-monitoring
-        target: _self
-        description: Live disk traffic on the pool, every 5 s
-        widget:
-          type: customapi
-          url: http://192.168.4.50:9205/status
-          refreshInterval: 5000
-          mappings:
-            - field: read
-              label: Read
-            - field: write
-              label: Write
-            - field: job_count
-              label: Jobs
-            - field: top_job
-              label: Top job
-    - Pool jobs:
-        icon: mdi-progress-upload
-        href: https://rhaus.local/kb/storage-pool/#transfer-monitoring
-        target: _self
-        description: Copies and moves on the pool right now
-        widget:
-          type: customapi
-          url: http://192.168.4.50:9205/status
-          refreshInterval: 5000
-          display: dynamic-list
-          mappings:
-            items: jobs_list
-            name: title
-            label: detail
-            limit: 5
-    - 20 TB disk check:
-        icon: mdi-harddisk-plus
-        href: https://rhaus.local/kb/storage-pool/#disk-check-tile-added-2026-12-01
-        target: _self
-        description: Burn-in of the new 20 TB (badblocks, then SMART long test)
-        widget:
-          type: customapi
-          url: http://192.168.4.50:9205/status
-          refreshInterval: 60000
-          mappings:
-            - field:
-                burnin: tile_phase
-              label: Phase
-            - field:
-                burnin: tile_progress
-              label: Progress
-            - field:
-                burnin: tile_eta
-              label: ETA
-            - field:
-                burnin: tile_errors
-              label: Errors
 
 - Server:
     - P50 (Proxmox):
@@ -319,3 +246,86 @@
         proxmoxNode: p50
         proxmoxVMID: 110
         proxmoxType: lxc
+
+# ---------- Performance tab ----------
+- Guests:
+    - Guest load:
+        icon: mdi-server-network
+        href: https://rhaus.local/kb/server/#performance-graphs
+        target: _self
+        description: Busiest VMs and containers right now (CPU is % of the whole P50)
+        widget:
+          type: customapi
+          url: http://192.168.4.50:9205/status
+          refreshInterval: 10000
+          display: dynamic-list
+          mappings:
+            items: guests_list
+            name: title
+            label: detail
+            limit: 13
+    - History (Proxmox):
+        icon: mdi-chart-timeline-variant
+        href: https://proxmox.local/#v1:0:=node%2Fp50
+        description: CPU, memory, network and disk graphs for the P50 and each guest, by hour, day, week, month or year. Pick the range at the top right of Summary
+    - Full live view (Glances):
+        icon: mdi-monitor-dashboard
+        href: http://192.168.4.50:61208/
+        description: Every sensor, disk and process on the P50, live
+
+- Pool activity:
+    - Pool transfers:
+        icon: mdi-swap-vertical-bold
+        href: https://rhaus.local/kb/storage-pool/#transfer-monitoring
+        target: _self
+        description: Live disk traffic on the pool, every 5 s
+        widget:
+          type: customapi
+          url: http://192.168.4.50:9205/status
+          refreshInterval: 5000
+          mappings:
+            - field: read
+              label: Read
+            - field: write
+              label: Write
+            - field: job_count
+              label: Jobs
+            - field: top_job
+              label: Top job
+    - Pool jobs:
+        icon: mdi-progress-upload
+        href: https://rhaus.local/kb/storage-pool/#transfer-monitoring
+        target: _self
+        description: Copies and moves on the pool right now
+        widget:
+          type: customapi
+          url: http://192.168.4.50:9205/status
+          refreshInterval: 5000
+          display: dynamic-list
+          mappings:
+            items: jobs_list
+            name: title
+            label: detail
+            limit: 5
+    - 20 TB disk check:
+        icon: mdi-harddisk-plus
+        href: https://rhaus.local/kb/storage-pool/#disk-check-tile-added-2026-12-01
+        target: _self
+        description: Burn-in of the new 20 TB (badblocks, then SMART long test). Remove this tile once the disk joins the pool
+        widget:
+          type: customapi
+          url: http://192.168.4.50:9205/status
+          refreshInterval: 60000
+          mappings:
+            - field:
+                burnin: tile_phase
+              label: Phase
+            - field:
+                burnin: tile_progress
+              label: Progress
+            - field:
+                burnin: tile_eta
+              label: ETA
+            - field:
+                burnin: tile_errors
+              label: Errors

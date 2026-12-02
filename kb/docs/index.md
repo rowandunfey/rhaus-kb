@@ -7,6 +7,8 @@ The dashboard is at [https://rhaus.local](https://rhaus.local/) (or [http://192.
 - **Notes** pages are hand-written: how things fit together, why they are set up that way, and anything an API can't tell us.
 - **Upkeep** holds the open questions, the runbook for this dashboard, and a changelog of changes made.
 
+Tables can be sorted by clicking a column heading, and longer tables have a filter box. Each page ends with a folded History section; everything dated is also in the [Changelog](changelog.md).
+
 Markers used in Notes: **(guess)** = inferred, please correct; **(from notes)** = from an earlier session, not re-checked.
 
 Source: the private GitHub repo `rowandunfey/rhaus-kb`. No passwords, keys or tokens are ever written here.

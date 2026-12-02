@@ -1,6 +1,9 @@
 # Backups and rebuild
 
-Set up 2026-11-28. No secrets belong on this page or anywhere in this repo. Where a key or password is needed, the page names the entry in the Windows PC's `C:\Users\rowan\.rhaus\secrets.env` that holds it.
+What is backed up, where, and how to rebuild the P50 from those backups.
+{ .kb-lead }
+
+No secrets belong on this page or anywhere in this repo. Where a key or password is needed, the page names the entry in the Windows PC's `C:\Users\rowan\.rhaus\secrets.env` that holds it.
 
 ## What gets backed up
 
@@ -23,7 +26,7 @@ The host archives include `/root/.ssh` and Tailscale state, so `/mnt/storage/bac
 **Not backed up, on purpose:**
 
 - Movies and TV on the WD disk (`/data/media`). Radarr and Sonarr can download them again, and their databases (in the guest backups) record what you have. LXC bind mounts are never included in vzdump.
-- Roon music, in the pool at `/mnt/pool/media/music` since 2026-11-30 (replaceable). There is no second copy since the LaCie was wiped into the pool.
+- Roon music, in the pool at `/mnt/pool/media/music` (replaceable). There is no second copy.
 - The photo archive lives on the Windows PC (`D:\Archive` plus the T7), see [Storage and archive](storage.md).
 
 !!! warning "Everything is on one machine for now"
@@ -31,7 +34,7 @@ The host archives include `/root/.ssh` and Tailscale state, so `/mnt/storage/bac
 
 ## Where each app keeps its config
 
-Sizes measured 2026-11-29.
+Sizes as measured on 2026-11-29.
 
 | Guest | Config | Size |
 | --- | --- | --- |

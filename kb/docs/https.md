@@ -1,15 +1,16 @@
 # HTTPS and the home certificate
 
-Set up 2026-11-29. The home `.local` names (`rhaus.local`, `jellyfin.local` and the rest, see [Network](network.md#friendly-names-local)) open over HTTPS with a padlock on any device that trusts the **RHaus Home Root CA**. Install it once per device from the certificate page:
+The home `.local` names (`rhaus.local`, `jellyfin.local` and the rest, see [Network](network.md#friendly-names-local)) open over HTTPS with a padlock on any device that trusts the **RHaus Home Root CA**. Install it once per device from the certificate page:
 
 **[http://rhaus.local/cert/](http://rhaus.local/cert/)** (also the "Install certificate" tile at the top of the dashboard)
+{ .kb-lead }
 
 ## How it works
 
 - Caddy on LXC 110 (`/opt/rhaus/Caddyfile`) runs its own small certificate authority (global options `local_certs` and `pki { ca local {...} }`). It signs a short-lived certificate (12 hours, renewed automatically) for each `https://<name>.local` site through a 7-day intermediate that it also renews by itself.
 - Devices only need to trust the **root** certificate, which is valid for 10 years. Nothing has to be redone on devices when the short-lived certificates renew.
-- Every name answers on **both** `http://` and `https://`, with no redirect. A device without the certificate keeps working over plain HTTP, and gets a warning only if it follows an `https://` link (the dashboard tiles now use `https://`).
-- Exception: `proxmox.local`. Caddy now proxies it to `https://192.168.4.50:8006` (Proxmox's own certificate is skipped on that hop), so it gets the home certificate. Its `http://` address redirects to `https://`, because Proxmox's login cookie only works over HTTPS. The noVNC console works through the proxy (tested 2026-11-29).
+- Every name answers on **both** `http://` and `https://`, with no redirect. A device without the certificate keeps working over plain HTTP, and gets a warning only if it follows an `https://` link (the dashboard tiles use `https://`).
+- Exception: `proxmox.local`. Caddy proxies it to `https://192.168.4.50:8006` (Proxmox's own certificate is skipped on that hop), so it gets the home certificate. Its `http://` address redirects to `https://`, because Proxmox's login cookie only works over HTTPS. The noVNC console works through the proxy.
 - Not covered: `homeassistant.local` and `pihole.local`. Those devices publish their own names and serve their own pages, so they stay plain `http://`. Plain IP access (`http://192.168.4.42`) also stays HTTP.
 - The certificate page itself must stay plain `http://`, because a new device can't open `https://` without a warning until the certificate is installed. Caddy serves it from `/opt/rhaus/cert/` (in git: the public `rhaus-home-ca.crt` and `index.html`) with type `application/x-x509-ca-cert`, which makes iPhones offer to install it as a profile.
 
@@ -79,3 +80,10 @@ Put the `pki` folder back **before Caddy starts**. If Caddy starts without it, i
 4. Check the fingerprint matches the one above: `openssl x509 -in /opt/rhaus/caddy/data/caddy/pki/authorities/local/root.crt -noout -fingerprint -sha256`.
 
 Restoring the whole LXC 110 from vzdump brings the CA back too, so this is only needed when rebuilding LXC 110 by hand.
+
+## History
+
+??? abstract "Dated changes (newest first). Full details are in the [Changelog](changelog.md)."
+    | Date | Change |
+    | --- | --- |
+    | 2026-11-29 | Home CA created; every RHaus name on both `http://` and `https://`. Certificate page and dashboard tile added. Caddy data moved to a bind mount (before, the CA key lived only inside the container). `proxmox.local` proxied over HTTPS, console tested. Nightly CA backup added. Certificate installed on RD-G16. |

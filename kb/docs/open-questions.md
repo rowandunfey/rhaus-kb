@@ -1,26 +1,30 @@
 # Open questions
 
-- [x] Backups set up 2026-11-28 (local, on the WD disk). See [Backups and rebuild](backup-rebuild.md).
-- [ ] Offsite copy: Backblaze B2 (Rowan to set up the account).
-- [x] Pi-hole Teleporter export works (app_sudo turned on 2026-11-28).
-- [ ] Encrypted backup of the secrets folder (waiting on a password manager).
-- [x] Roon music is replaceable, so not backed up (Rowan, 2026-11-28). Since 2026-11-30 it is in the pool only; the LaCie copy is gone (wiped and added to the pool).
-- [x] LaCie wiped and added to the pool as `slow2` (Rowan's OK, 2026-11-30).
-- [x] P50 memory: 4 single-bit flips in pool copies traced to one bad RAM cell by a `memtest=17` boot (2026-11-30). The kernel now reserves it at every boot. See [Storage pool design](storage-pool.md#bit-flips-seen-2026-11-30).
-- [ ] Optional: find and replace the bad memory stick (one of four identical 16 GB SO-DIMMs; needs sticks pulled one at a time at the P50).
-- [x] slskd starts on boot: Docker is enabled on musicworker and the container has `restart: unless-stopped` (checked 2026-11-29).
-- [x] slskd no longer depends on Roon's share: it mounts the pool over NFS from the P50 (2026-11-30).
-- [x] Identified 2026-11-29 from Pi-hole's device list and mDNS: .28 is the Eversolo DMP-A8 Gen 2, .43 is the WiiM Mini "The Yorkies", .23 and .35 are TP-Link Matter devices. See [Network](network.md#devices).
-- [ ] Which TP-Link products are .23 and .35 (smart plugs, switches, something else)?
-- [ ] What is .24? Its Wi-Fi chip is made by AMPAK, and it has no open ports.
-- [ ] Govee .26 and .37/.45: which one is the Floor Lamp, and what is the other? (.30 and .32 are the shelf strips.)
-- [ ] Does anything besides media go on the WD `server-data` disk?
-- [ ] Add a Pi-hole local DNS name like `rhaus.lan` for the dashboard? Pi-hole still has no local DNS records (2026-11-29); the `.local` names cover the home network.
-- [ ] Off-site copy of the photo archive.
-- [x] Settled 2026-11-28: the KB lives here (Markdown in git, served by the dashboard), not in the Claude Doc.
-- [x] Settled: eero router, guest IPs reserved in the eero app.
-- [x] Settled: slskd runs in Docker on musicworker, port 5030.
-- [x] Home Assistant's first automatic backup ran 2026-11-29 at 02:00 and succeeded (15 MB). The next one is scheduled for 2026-11-30 at 02:00.
-- [ ] Storage pool decisions (see [Storage pool design](storage-pool.md#decisions-for-rowan)): a third archive copy on the P50, and a second 20 TB for parity.
-- [ ] Does the P50's empty 2.5-inch bay have its bracket and rails? The SATA ports are still empty (2026-11-29).
-- [x] SABnzbd `usenet/incomplete` was empty on 2026-11-29 (under 1 MB on both pool branches, queue idle). It was about 24 GB on 2026-11-28; the earlier 240 GB and 430 GB figures were wrong. The Needs attention tile flags it above 300 GB.
+Things still to decide or find out, and the ones already settled. Filter for `Open` to see only what's left.
+{ .kb-lead }
+
+| Status | Area | Question | Answer or next step |
+| --- | --- | --- | --- |
+| Open | Backups | Off-site copy of the backups and the photo archive | Backblaze B2. Rowan to set up the account |
+| Open | Backups | Encrypted backup of the secrets folder | Waiting on a password manager (Rowan uses Bitwarden) |
+| Open | Server | Replace the bad memory stick? (optional) | One of four identical 16 GB SO-DIMMs. Needs sticks pulled one at a time at the P50. Until then `memtest=17` reserves the bad cell at every boot. See [Storage pool design](storage-pool.md#bit-flips-seen-2026-11-30) |
+| Open | Server | Does the P50's empty 2.5-inch bay have its bracket and rails? | SATA ports still empty (checked 2026-11-29) |
+| Open | Storage | Storage pool decisions: third archive copy on the P50, and a second 20 TB for parity | See [Storage pool design](storage-pool.md#decisions-for-rowan) |
+| Open | Storage | Does anything besides media go on the WD `server-data` disk? | |
+| Open | Network | Which TP-Link products are .23 and .35 (plugs, switches, something else)? | Known: TP-Link Matter devices. See [Network](network.md#devices) |
+| Open | Network | What is .24? | AMPAK Wi-Fi chip, no open ports |
+| Open | Network | Govee .26 and .37/.45: which is the Floor Lamp, and what is the other? | .30 and .32 are the shelf strips |
+| Open | Network | Add a Pi-hole local DNS name like `rhaus.lan` for the dashboard? | Pi-hole has no local DNS records yet. The `.local` names cover the home network |
+| Done | Backups | Are backups set up? | Yes, 2026-11-28: local, on the WD disk. See [Backups and rebuild](backup-rebuild.md) |
+| Done | Backups | Does the Pi-hole Teleporter export work? | Yes, after turning on `app_sudo` (2026-11-28) |
+| Done | Backups | Does Home Assistant's automatic backup work? | Yes. First one ran 2026-11-29 at 02:00 (15 MB); daily at 02:00 |
+| Done | Music | Should the Roon music be backed up? | No, it's replaceable (Rowan, 2026-11-28). It now lives only in the pool |
+| Done | Storage | Wipe the LaCie and add it to the pool? | Done as `slow2` with Rowan's OK, 2026-11-30 |
+| Done | Server | What caused the bit flips in pool copies? | One bad RAM cell, found by a `memtest=17` boot on 2026-11-30. The kernel reserves it at every boot |
+| Done | Music | Does slskd start on boot? | Yes: Docker is enabled on musicworker and the container has `restart: unless-stopped` (checked 2026-11-29) |
+| Done | Music | Does slskd still depend on Roon's share? | No. It mounts the pool over NFS from the P50 (2026-11-30) |
+| Done | Network | What are .28, .43, .23 and .35? | .28 Eversolo DMP-A8 Gen 2, .43 WiiM Mini "The Yorkies", .23 and .35 TP-Link Matter devices (2026-11-29). See [Network](network.md#devices) |
+| Done | Dashboard | Where does the KB live? | Here: Markdown in git, served by the dashboard, not the Claude Doc (2026-11-28) |
+| Done | Network | Which router, and where are IPs reserved? | eero; guest IPs are reserved in the eero app |
+| Done | Music | Where does slskd run? | Docker on musicworker, port 5030 |
+| Done | Media | Is SABnzbd's `usenet/incomplete` filling the disk? | No, it was empty on 2026-11-29. The earlier 240 GB and 430 GB figures were wrong. Needs attention flags it above 300 GB |

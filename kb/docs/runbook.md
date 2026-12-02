@@ -39,4 +39,20 @@ LXC **110 "rhaus"** on the P50, **192.168.4.42**, Debian 13, 1 core, 1 GB RAM, 8
 
 ## Keeping the KB current
 
-Any change to the setup gets a line in the [Changelog](changelog.md) and an update to the related Notes page, in the same commit. The Needs attention list catches some drift by itself: a guest that exists in Proxmox but isn't in the [Server](server.md) table shows up there.
+Any change to the setup gets a row in the [Changelog](changelog.md) and an update to the related Notes page, in the same commit. A changelog row is `| date | area | one or two sentences, with a link to the page |`. Areas in use: Access, Archive, Backups, Dashboard, DNS, HTTPS, KB, Media, Music, Network, Server, Smart home, Storage, Other. Longer notes go on the page itself, or in the Details section at the bottom of the changelog. The Needs attention list catches some drift by itself: a guest that exists in Proxmox but isn't in the [Server](server.md) table shows up there.
+
+## How to write a KB page
+
+The pages are for scanning, not reading top to bottom.
+
+| Part | How |
+| --- | --- |
+| Top | One or two sentences on what this is, tagged `{ .kb-lead }` on the next line. Then a `!!! warning` box for anything risky or missing |
+| Lists | A table with columns you'd want to sort or filter by. Every table with a header row can be sorted by clicking a heading, and tables with 6 or more rows get a filter box (`assets/tables.js`). To turn the filter off, wrap the table in `<div class="kb-nofilter" markdown>` |
+| Settings | A two-column table: Setting, Value |
+| Body text | Describe how things are now. Leave out "since 2026-11-30" and "before that" |
+| Problems | A Symptom / Likely cause / Fix table, not one section per incident |
+| Long explanations | Fold them: `??? info "Title"` with the text indented 4 spaces |
+| History | Last section, folded: `??? abstract "..."` holding a Date / Change table, newest first. Details stay in the Changelog |
+
+Keep the guest table in [Server](server.md) as `| 1NN | name | ...`: `status.py` reads the IDs from it.

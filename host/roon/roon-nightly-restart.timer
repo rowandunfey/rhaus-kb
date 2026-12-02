@@ -1,8 +1,8 @@
 [Unit]
-Description=Restart Roon Server nightly at 4:30 AM Eastern
+Description=Restart Roon Server nightly at 3:00 AM Eastern
 
 [Timer]
-OnCalendar=*-*-* 04:30:00 America/New_York
+OnCalendar=*-*-* 03:00:00 America/New_York
 Persistent=false
 
 [Install]

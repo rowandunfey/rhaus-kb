@@ -168,11 +168,11 @@ UUID=e6033773-a290-48be-908a-12a46a70ed57 /mnt/disks/fast3 ext4 defaults,noatime
 - Dry run: `rhaus-mover.sh --dry-run`. Thresholds can be overridden with `AGE_MIN` (minutes), `HIGH` and `LOW`.
 - Tested 2026-11-28 with a dummy file: it moved to the WD with its owner and date kept, and was still visible at the same path in `/mnt/pool`.
 - Reserved blocks: `fast3` set to 0% (`tune2fs -m 0`). The WD was already 0%.
-- The mover's last run, the pool's free space and the SSD tier's fill show on the dashboard's Storage pool tile and the [live Server page](live/server.md#storage-pool). Live transfers show on the Pool transfers and Pool jobs tiles (see [Transfer monitoring](#transfer-monitoring)).
+- The mover's last run, the pool's free space and the SSD tier's fill show on the dashboard's Storage pool tile and the [live Server page](live/server.md#storage-pool). Live transfers show on the Pool transfers and Pool jobs tiles on the dashboard's Performance tab (see [Transfer monitoring](#transfer-monitoring)).
 
 ## Transfer monitoring
 
-Added 2026-11-30. Two dashboard tiles in the Status row, **Pool transfers** and **Pool jobs**, show what is moving on the pool right now. They refresh every 5 seconds.
+Added 2026-11-30. Two dashboard tiles, **Pool transfers** and **Pool jobs** (on the Performance tab since 2026-12-02), show what is moving on the pool right now. They refresh every 5 seconds.
 
 - **Pool transfers:** total read and write speed of the pool disks, the number of jobs, and the top job (its overall % when known, otherwise its speed).
 - **Pool jobs:** one line per job: program, where it runs (LXC name, systemd unit, or the disk), speed, overall or file progress, current file, and how long it has run. Shows "Idle" when nothing is moving.
@@ -183,7 +183,7 @@ How it works:
 - It serves JSON at **`http://192.168.4.50:9205/status`** (home network only, no login). Every 2 seconds it reads `/proc/diskstats` for the pool disks (`sda` SSD tier, `sdb` WD) and each process's I/O counters. Only processes moving data get their open files checked. A process counts as a job when it has a file open on a pool disk (a branch, `/mnt/pool`, `/mnt/slow` or `/srv/pool-nfs`) and moves at least 2 MB/s, or has a file of 512 MB or more open. Rates are averaged over about 6 seconds. Processes inside LXCs are found too, and named from `/etc/pve/lxc/<id>.conf`.
 - Progress: for a file being read, the % is the read position against the file size. For an `rsync --info=progress2` run that logs to a file (like the LaCie music copy), the overall % and files left come from that log. For the mover, the overall % comes from its file list. Writes through NFS show as "NFS client" (the `pool-nfs` mergerfs process), since the NFS server itself has no files open.
 - It only reads `/proc`, `/sys` and file sizes. It never writes to the pool.
-- Useful fields for other tiles: `summary`, `read`, `write`, `job_count`, `top_job`, `disks[]` (per disk read/write MB/s, used and free GB), `jobs[]` (full detail) and `jobs_list[]` (the Pool jobs lines).
+- Useful fields for other tiles: `summary`, `read`, `write`, `job_count`, `top_job`, `disks[]` (per disk read/write MB/s, used and free GB), `jobs[]` (full detail) and `jobs_list[]` (the Pool jobs lines), and since 2026-12-02 `guests[]` and `guests_list[]` (per-guest load, see [Performance graphs](server.md#performance-graphs)).
 
 Looking after it:
 
@@ -194,7 +194,7 @@ Looking after it:
 
 ### Disk check tile (added 2026-12-01)
 
-A third tile in the Status row, **20 TB disk check**, follows the burn-in of a new drive before it joins the pool. It refreshes every 60 seconds and shows:
+A third tile, **20 TB disk check** (Performance tab), follows the burn-in of a new drive before it joins the pool. It refreshes every 60 seconds and shows:
 
 - **Phase:** Write pass, Verify pass, SMART test, Passed, FAILED or Stopped.
 - **Progress:** overall %. The write pass is the first half and the verify pass the second. During the SMART long test it shows that test's %.

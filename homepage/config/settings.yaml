@@ -6,25 +6,49 @@ headerStyle: clean
 statusStyle: dot
 hideVersion: true
 target: _blank
+# Two tabs: Home (apps and health) and Performance (live graphs, guest load, pool activity).
 layout:
   Knowledge base:
+    tab: Home
     style: row
     columns: 4
   Status:
+    tab: Home
     style: row
     columns: 3
   Server:
+    tab: Home
     style: row
     columns: 3
   Media:
+    tab: Home
     style: row
     columns: 3
   Music:
+    tab: Home
     style: row
     columns: 4
   Smart home:
+    tab: Home
     style: row
     columns: 3
   Network:
+    tab: Home
+    style: row
+    columns: 3
+  Host:
+    tab: Performance
+    style: row
+    columns: 4
+  Disks:
+    tab: Performance
+    style: row
+    columns: 4
+  Guests:
+    tab: Performance
+    style: row
+    columns: 3
+  Pool activity:
+    tab: Performance
     style: row
     columns: 3

@@ -1,79 +1,122 @@
 # Music
 
-Playback and the library run on **Roon Server** (VM 101, 192.168.4.20). Album finding runs on **musicworker** (VM 102, 192.168.4.21). **Lidarr** (LXC 112, 192.168.4.59) watches for better copies of albums you already have.
+Roon plays the library. Album Scout and slskd find new albums. Lidarr watches for better copies of albums already in the library. All of them read one folder in the storage pool on the P50.
+{ .kb-lead }
 
-Since 2026-11-30 the music lives in the storage pool at `/mnt/pool/media/music` on the P50, with the artist folders in `music/artists`. Every app reads that one folder:
+!!! warning "The music has only one copy"
+    It lives in the pool. There is no second copy until the Backblaze B2 offsite backup is set up.
 
-| App | Sees the music at | How |
+## Apps
+
+| App | Runs on | Open | What it does |
+| --- | --- | --- | --- |
+| Roon Server | VM 101, 192.168.4.20 | Roon app | Library and playback. 8,127 tracks, 636 albums, 232 artists |
+| Album Scout | VM 102 musicworker, 192.168.4.21 | [albumscout.local](https://albumscout.local/) (:8484) | Rowan's app. Searches MusicBrainz and Soulseek |
+| slskd | VM 102 musicworker, 192.168.4.21 | [slskd.local](https://slskd.local/) (:5030) | Soulseek client used by Album Scout |
+| Lidarr | LXC 112, 192.168.4.59 | [lidarr.local](https://lidarr.local/) (:8686) | Upgrades lossy albums to lossless |
+| Music Assistant | Inside Home Assistant, 192.168.4.15 | [musicassistant.local](https://musicassistant.local/) (:8095) | Music player inside Home Assistant. Reads the library through Roon's SMB share |
+
+## Where the music lives
+
+The library is `/mnt/pool/media/music` on the P50. Artist folders are in `music/artists`. Each app sees it at its own path:
+
+| App | Path inside the app | How it gets there |
 | --- | --- | --- |
-| Roon (VM 101) | `/mnt/music` (library folder `/mnt/music/artists`) | NFS from the P50, `192.168.4.50:/srv/pool-nfs/media/music`. fstab: `nfs4 vers=4.2,hard,_netdev,nofail,x-systemd.automount` |
-| Album Scout, slskd (VM 102) | `/mnt/roon-music` (= `music/artists`) | NFS from the P50, `.../media/music/artists`. Same path as before, so neither app's config changed |
+| Roon (VM 101) | `/mnt/music`, library folder `/mnt/music/artists` | NFS `192.168.4.50:/srv/pool-nfs/media/music` |
+| Album Scout, slskd (VM 102) | `/mnt/roon-music` (= `music/artists`) | NFS `.../media/music/artists`, automount |
 | Lidarr (LXC 112) | `/data/media/music/artists` | Pool bind mount, like Sonarr and Radarr |
-| Music Assistant (HA), Eversolo | `//192.168.4.20/Music` | Still Roon's SMB share, which now sits on top of Roon's NFS mount |
+| Music Assistant, Eversolo | `//192.168.4.20/Music` | Roon's SMB share of `/mnt/music/artists` (user rowan only) |
 
-Files written over NFS are owned by 100000:100000 (`all_squash`), the same owner as the rest of the pool, so Lidarr can manage them.
+- Roon's fstab options: `nfs4 vers=4.2,hard,_netdev,nofail,x-systemd.automount`.
+- Files written over NFS are owned by 100000:100000 (`all_squash`), like the rest of the pool, so Lidarr can manage them.
+- VM 101's fstab still has the old LaCie line, commented out. slskd's old fstab is `/etc/fstab.bak-lidarr-20261130` on VM 102.
 
-The LaCie was wiped on 2026-11-30 and is now part of the pool (`slow2`), so the pool holds the only copy of the music. Its old fstab line in VM 101 is still there, commented out.
+## Roon
 
-| App | Address | Notes |
+### How Roon notices new music
+
+Roon only notices changes made on its own VM. Album Scout, slskd and Lidarr write from other machines over NFS, so two timers on VM 101 fill the gap:
+
+| Timer on VM 101 | When | What it does |
 | --- | --- | --- |
-| Roon Server | 192.168.4.20 | Library at `/mnt/music/artists`: the pool over NFS since 2026-11-30 (before that, the LaCie). 8,127 tracks, 636 albums, 232 artists before and after the switch. Shares `/mnt/music/artists` over SMB as `//192.168.4.20/Music` (user rowan only) |
-| Album Scout | http://192.168.4.21:8484 | Rowan's app; searches MusicBrainz and Soulseek. Code in `~/album-scout`, runs as `album-scout.service` |
-| slskd | http://192.168.4.21:5030 | Docker compose in `~/services/slskd`; reads the pool at `/mnt/roon-music` (NFS automount since 2026-11-30; before that, Roon's SMB share. Old fstab: `/etc/fstab.bak-lidarr-20261130`). Starts on boot: Docker is enabled and the container has `restart: unless-stopped` (checked 2026-11-29) |
-| Music Assistant | http://192.168.4.15:8095 | Runs inside Home Assistant |
+| `roon-nudge.timer` | Every 2 minutes | Touches each changed folder so Roon rescans it. New albums appear about 2 minutes after they land |
+| `roon-nightly-restart.timer` | 2:45 AM Eastern | Restarts Roon (about a minute down). The startup scan catches anything missed and watches new artist folders |
 
-## How Roon notices new music
+??? info "How the nudge works, and its one gap"
+    `/usr/local/sbin/roon-nudge.sh` finds files and folders under `/mnt/music/artists` that changed since its last run and have been quiet for 60 s. In each changed folder, and every folder above it, it creates and deletes a hidden `.rhaus-nudge` file, then puts the folder date back. That local change makes Roon rescan the folder. Removals are picked up the same way. Script and units are in this repo under `host/roon/`.
 
-Roon watches its library folder for changes (inotify). That only reports changes made on the Roon VM itself. Album Scout and slskd (VM 102) and Lidarr (P50) write over NFS from other machines, so Roon never hears about their albums. Before 2026-12-01 that meant a manual *Force rescan* (Roon had missed 15 Album Scout albums from the night before).
+    **The gap.** Roon only watches folders that existed when it last started. The nudge reaches new artists through the top folder, and new albums under artists Roon already watched. It can't reach a new album under an artist folder created after Roon's last start. The nightly restart (or a manual *Force rescan*) covers that.
 
-**Fix (2026-12-01): `roon-nudge.timer` on VM 101.** Every 2 minutes `/usr/local/sbin/roon-nudge.sh` finds files and folders under `/mnt/music/artists` that changed since its last run and have been quiet for 60 s. In each changed folder, and every folder above it, it creates and deletes a hidden `.rhaus-nudge` file, then puts the folder date back. That local change makes Roon rescan the folder. New albums show up about 2 minutes after they land. Script and units are in this repo under `host/roon/`. Log: `journalctl -u roon-nudge` (one "nudged: /Artist/Album/" line per folder).
+    The restart time is set by a drop-in, `/etc/systemd/system/roon-nightly-restart.timer.d/audit-20261202-time.conf`. Delete it to go back to 3:00, which clashes with Roon's own backup.
 
-Tested 2026-12-01: an album added under an existing artist and a brand-new artist, both written on the P50, were imported within 2 minutes with nothing done on VM 101. Removals are picked up the same way.
+    **What doesn't work:** `touch` on files (Roon ignores date-only changes), nudging a folder Roon isn't watching, and Roon's periodic rescan. Roon 2.75's rescan interval (`rescandelay`) only runs for network-share locations. Using it would mean re-adding the library as an SMB location, which we decided against.
 
-**The one gap.** Roon only watches folders that existed when it last started (watch count stays at the startup number). The nudge reaches new artists through the top folder, and new albums under artists Roon was watching at startup. It cannot reach a new album under an artist folder created *after* Roon's last start. A Roon restart, or a manual *Force rescan*, fixes that. So Roon restarts every night at 2:45 AM Eastern (`roon-nightly-restart.timer` on VM 101, Rowan's choice 2026-12-01; about a minute down). It was 3:00, the same minute as Roon's own backup, so the 2026-12-02 audit moved it 15 minutes earlier with a drop-in, `/etc/systemd/system/roon-nightly-restart.timer.d/audit-20261202-time.conf` (delete it to go back to 3:00). The startup scan picks up anything missed and re-creates watches for every folder.
+    **When testing,** use a track with dummy tags. A copy of a real track can make Roon split that album when the copy is removed.
 
-What doesn't work: `touch` on files (Roon ignores date-only changes), nudging a folder Roon isn't watching, and Roon's periodic rescan. Roon 2.75 has a rescan interval (`rescandelay`), but it only runs for network-share locations, not a local folder like this NFS mount. Getting it would mean re-adding the library as an SMB location, which we decided against.
+### Roon backups
 
-When testing, use a track with dummy tags. A copy of a real track can make Roon split that album when the copy is removed.
+| | |
+| --- | --- |
+| When | Every night, 3:00 AM Eastern (set in Roon, Settings, Backups) |
+| Path Roon uses | `/mnt/music/Roon Database Backups/RoonBackups` on VM 101 |
+| Where it really goes | `192.168.4.50:/mnt/storage/backup/roon`: plain ext4 on the WD, beside the other backups, not in the pool |
+| Alert | The **Backups & jobs** tile goes red if the newest backup is over 36 hours old |
+| Run one now | Only from the Roon app: Settings, Backups, *Back up now* |
 
-## Roon backups
-
-Roon backs up its database every night at 3:00 AM Eastern (Roon Settings, Backups) to `/mnt/music/Roon Database Backups/RoonBackups`. That folder is chosen in Roon and lived on the LaCie with the music.
-
-Since 2026-12-02 that path on VM 101 is its own NFS mount: `192.168.4.50:/mnt/storage/backup/roon` (plain ext4 on the WD, next to the other backups, not in the pool). It sits inside the music mount, so Roon still sees the same path and no Roon setting changed. fstab line on VM 101:
+The backup share is mounted inside the music mount, at the path Roon already used. fstab line on VM 101:
 
 ```
 192.168.4.50:/mnt/storage/backup/roon /mnt/music/Roon Database Backups nfs4 vers=4.2,hard,_netdev,nofail,x-systemd.requires-mounts-for=/mnt/music,x-systemd.mount-timeout=30 0 0
 ```
 
-Why not the pool: on 2026-12-01 the backup failed with *Stale file handle*. Roon rewrites small id files in the backup folder each run, and through mergerfs over NFS that changes the file's id under the client ("NFS: server error: fileid changed" in VM 101's kernel log). The music itself is fine with that; the backup is not. The mover would also have spread backup files across disks.
+!!! note "Don't move Roon backups into the pool"
+    Roon rewrites small id files in the backup folder each run. Through mergerfs over NFS that changes the file's id under the client ("NFS: server error: fileid changed" in VM 101's kernel log), and the backup fails with *Stale file handle*. The mover would also spread backup files across disks.
 
-The old backups (2026-11-11 to 11-30) were copied over, so Roon still lists them. The original copy is still in the pool at `media/music/Roon Database Backups` (about 2 GB, hidden on VM 101 by the mount); it can be deleted once new backups show up. The **Backups & jobs** tile goes red if the newest backup is more than 36 hours old. Roon can only start a backup from its own app (Settings, Backups, *Back up now*); there is no command line for it.
+An older copy of the backups (about 2 GB, 2026-11-11 to 11-30) is still in the pool at `media/music/Roon Database Backups`, hidden on VM 101 by the mount. It can be deleted once new backups show up.
 
-## slskd outage, 2026-11-27
+## Album Scout and slskd
 
-The P50 rebooted for a kernel update at 21:21 ET. musicworker came up before Roon's SMB share, slskd's container failed on the mount, and Docker doesn't retry. Fix: Roon now boots first with a 60 s delay before musicworker; slskd restarted 2026-11-28.
-
-## slskd config rejected, 2026-12-02
-
-Symptom: errors in Album Scout, and slskd's log fills with `Error resolving search response ... A validation error has occurred`.
-
-Cause: slskd reads share lines as `[alias]path` and takes the alias up to the bracket. An album title with `[` or `]` in it (here "Reflections Hard Drive [Exclusive Access]") leaves a line slskd can't parse, and it rejects the whole `slskd.yml`. slskd keeps running and stays logged in, but anything that reads its settings fails: every incoming search, and the `/api/v0/options` and `/api/v0/session` calls (HTTP 500). Restarting won't help and may stop it starting at all.
-
-Check: `docker logs slskd 2>&1 | grep -A3 "Invalid configuration"` names the bad line. Fix the line in `~/services/slskd/app/slskd.yml`; slskd reloads the file on its own (look for `Options updated successfully`), then rescan shares.
-
-Rules for share lines: no `[` or `]` in an alias, and a path that contains `]` must have no alias at all (slskd then names the share after the folder). Album Scout follows both since commit `9b579a1`. It also now looks up the folder's current spelling before sharing, because an album folder renamed only in case after import (`Charli XCX` to `Charli xcx`) left a share slskd skipped with "Could not find a part of the path".
+- **Album Scout:** code in `~/album-scout` on musicworker, runs as `album-scout.service`.
+- **slskd:** Docker compose in `~/services/slskd`, config `~/services/slskd/app/slskd.yml`. Starts on boot (Docker is enabled, container has `restart: unless-stopped`).
+- **Share line rules.** slskd reads share lines as `[alias]path`. An alias can't contain `[` or `]`. A path that contains `]` must have no alias, and slskd names the share after the folder. Album Scout follows both rules (commit `9b579a1`). It also looks up a folder's current spelling before sharing, so folders renamed only in case still work.
 
 ## Lidarr
 
-Lidarr (LXC 112, `https://lidarr.local`, http://192.168.4.59:8686) was added 2026-11-30.
+Installed by hand, not with a community script: `/opt/Lidarr`, data in `/var/lib/lidarr`, `lidarr.service`, Debian 13. It updates itself (branch master).
 
-- **Quality profile "Best Available"**, the default: every quality allowed, best first: Lossless (FLAC, ALAC, APE, WavPack, 24-bit) > WAV > high, mid, low, poor and trash lossy > Unknown. Upgrades on, until Lossless.
-- **The existing library is indexed in place.** Root folder `/data/media/music/artists`. Rename Tracks is off and Write Metadata to Audio Files is Never, so Lidarr doesn't rename, move or retag your files. The first scan found 176 artists and mapped 7,360 files (615 unmapped). Afterwards a compare against the LaCie found no changed sizes or dates, and 40 random files had identical checksums.
-- **Monitoring:** every artist is monitored with *new albums = none*, and only the 578 albums that already have files are monitored. No bulk search was run. Upgrades come from RSS only: an MP3 or AAC album is replaced when a lossless release shows up. Albums that are already lossless are left alone.
-- **Recycle bin:** `/data/media/music/.recycle`, emptied after 30 days. It sits beside `artists`, so Roon, slskd and Album Scout don't see it.
-- Artists found in the root folder later are added unmonitored (default monitor = None).
-- Library watching and "rescan after refresh" are off. The daily *Rescan Folders* task picks up new folders.
-- Downloads go to SABnzbd, category `music` (`/data/usenet/complete/music`). Indexers come from Prowlarr (app "Lidarr", full sync).
-- Login: none from home addresses; Forms login from outside, same user as Sonarr. See [Access](access.md).
-- Installed by hand, not with a community script: `/opt/Lidarr`, data in `/var/lib/lidarr`, `lidarr.service`, Debian 13. It updates itself (branch master).
+| Setting | Value |
+| --- | --- |
+| Quality profile | "Best Available" (default). Every quality allowed, best first: Lossless (FLAC, ALAC, APE, WavPack, 24-bit) > WAV > lossy, high to trash > Unknown. Upgrades until Lossless |
+| Root folder | `/data/media/music/artists`. Indexed in place: 176 artists, 7,360 files mapped, 615 unmapped |
+| Renaming and tags | Rename Tracks off, Write Metadata Never. Lidarr never renames, moves or retags files |
+| Monitoring | Every artist monitored with *new albums = none*. Only the 578 albums that have files are monitored |
+| Upgrades | From RSS only, no bulk search. An MP3 or AAC album is replaced when a lossless release appears. Lossless albums are left alone |
+| New artists in the folder | Added unmonitored (default monitor = None) |
+| Scanning | Library watching and "rescan after refresh" off. The daily *Rescan Folders* task finds new folders |
+| Recycle bin | `/data/media/music/.recycle`, emptied after 30 days. Roon, slskd and Album Scout don't see it |
+| Downloads | SABnzbd, category `music` (`/data/usenet/complete/music`) |
+| Indexers | From Prowlarr (app "Lidarr", full sync) |
+| Login | None from home addresses. Forms login from outside, same user as Sonarr. See [Access](access.md) |
+
+## When something goes wrong
+
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| A new album doesn't show in Roon | Album is under an artist folder created since Roon's last start | Wait for the 2:45 AM restart, or *Force rescan* in Roon. Check the nudge with `journalctl -u roon-nudge` (one "nudged: /Artist/Album/" line per folder) |
+| Album Scout shows errors; slskd log full of `A validation error has occurred` | A share line in `slskd.yml` that slskd can't parse, often brackets in an album title. slskd then rejects its whole config | Search `docker logs slskd` for "Invalid configuration": it names the bad line. Fix it in `slskd.yml`; slskd reloads by itself (`Options updated successfully`). Rescan shares. Don't restart slskd: it may not start |
+| slskd skips a share with "Could not find a part of the path" | Album folder renamed only in case after import | Point the share at the folder's current spelling |
+| **Backups & jobs** tile red for Roon | Backup failed or the backup mount is missing | Check the mount on VM 101 (`findmnt "/mnt/music/Roon Database Backups"`), then *Back up now* in Roon |
+| slskd down after a P50 reboot | Its music mount wasn't ready | Restart the container. Roon boots 60 s before musicworker |
+
+## History
+
+??? abstract "Dated changes to the music setup (newest first). Full details are in the [Changelog](changelog.md)."
+    | Date | Change |
+    | --- | --- |
+    | 2026-12-02 | Roon backups moved to their own NFS share after the pool caused *Stale file handle* failures. Nightly restart moved from 3:00 to 2:45 AM. |
+    | 2026-12-02 | slskd rejected its config because of brackets in "Reflections Hard Drive [Exclusive Access]". Fixed; Album Scout patched (`9b579a1`). |
+    | 2026-12-01 | `roon-nudge.timer` and the nightly Roon restart added. Before this, a manual *Force rescan* was needed; Roon had missed 15 Album Scout albums. Tested with a new album and a new artist, both imported within 2 minutes. |
+    | 2026-11-30 | Music copied from the LaCie into the pool and verified. Roon, Album Scout and slskd switched to NFS from the P50 (slskd used Roon's SMB share before). Roon's counts were the same before and after. LaCie wiped and added to the pool as `slow2`. |
+    | 2026-11-30 | Lidarr added. After the first scan, a compare against the LaCie found no changed sizes or dates, and 40 random files had identical checksums. |
+    | 2026-11-29 | Checked: slskd starts on boot. |
+    | 2026-11-27 | The P50 rebooted for a kernel update at 21:21 ET. musicworker came up before Roon's SMB share, and slskd failed on the mount (Docker doesn't retry). Roon now boots first with a 60 s delay. slskd restarted 2026-11-28. |

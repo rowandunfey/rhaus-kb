@@ -1,0 +1,19 @@
+/* RHaus KB readability tweaks */
+.md-typeset table:not([class]) { font-size: .7rem !important; }
+.md-typeset th.kb-sortable { cursor: pointer; user-select: none; white-space: nowrap; }
+.md-typeset th.kb-sortable::after { content: " ↕"; opacity: .35; font-size: .8em; }
+.md-typeset th[aria-sort="ascending"]::after { content: " ↑"; opacity: .9; }
+.md-typeset th[aria-sort="descending"]::after { content: " ↓"; opacity: .9; }
+.kb-filter-bar { display: flex; align-items: center; gap: .6rem; margin: 1em 0 -.4em; }
+.kb-filter { flex: 0 1 18rem; font: inherit; font-size: .7rem; padding: .3em .6em;
+  border: 1px solid var(--md-default-fg-color--lighter); border-radius: .2rem;
+  background: var(--md-default-bg-color); color: var(--md-default-fg-color); }
+.kb-filter:focus { outline: 2px solid var(--md-accent-fg-color); border-color: transparent; }
+.kb-filter-count { font-size: .65rem; color: var(--md-default-fg-color--light); }
+/* The one-paragraph summary at the top of each page */
+.md-typeset .kb-lead { font-size: .9rem; color: var(--md-default-fg-color--light); }
+/* Wider page so tables have room; compact table rows */
+.md-grid { max-width: 90rem; }
+.md-typeset table:not([class]) th, .md-typeset table:not([class]) td { padding: .45em .8em; }
+.md-typeset table:not([class]) td { vertical-align: top; }
+.md-typeset table:not([class]) tbody tr:hover { background: var(--md-accent-fg-color--transparent); }

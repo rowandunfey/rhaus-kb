@@ -163,6 +163,7 @@ def build():
         "attention": items or [{"title": "All clear", "detail": ""}],
         "guests_backed_up": f"{sum(1 for g in guests if backups.get(str(g['vmid']), {}).get('ctime', 0) >= limit)} / {len(guests)}",
         "last_guest_backup": ago(newest_guest, now),
+        "guests_backup": f"{ago(newest_guest, now)} ({sum(1 for g in guests if backups.get(str(g['vmid']), {}).get('ctime', 0) >= limit)}/{len(guests)})",
         "last_host_backup": ago(hb.get("config"), now),
         "last_ha_backup": ago(ha, now) if ha else "none yet",
         "pool_free": size(pool.get("free")) if pool.get("mounted") else "not mounted",

@@ -211,7 +211,7 @@
 
 - Smart home:
     - Home Assistant:
-        icon: home-assistant.png
+        icon: mdi-home-assistant
         href: http://homeassistant.local/
         description: VM 100
         proxmoxNode: p50
@@ -329,6 +329,16 @@
           url: http://192.168.4.50:61208
           version: 4
           metric: disk:sdb
+          chart: true
+          refreshInterval: 5000
+    - 20 TB (burn-in):
+        icon: mdi-harddisk-plus
+        description: WD Elements 20 TB during its disk check. Remove once it joins the pool
+        widget:
+          type: glances
+          url: http://192.168.4.50:61208
+          version: 4
+          metric: disk:sdd
           chart: true
           refreshInterval: 5000
 

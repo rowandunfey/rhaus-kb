@@ -36,7 +36,7 @@ Added 2026-12-02. The dashboard's **Performance** tab shows how hard the P50 is 
 **What's on the tab**
 
 - **Host:** live graphs for CPU, memory, CPU temperature and network traffic on the main bridge (`vmbr0`).
-- **Disks:** a read and write graph for each disk: the system NVMe, the SSD tier, the WD 4 TB and the LaCie.
+- **Disks:** a read and write graph for each disk: the system NVMe, the SSD tier, the WD 4 TB, the LaCie, and the new 20 TB while it is in its disk check. The first reading after a page load can show a silly spike (once "35 Tbit/s"); it settles on the next sample.
 - **Guests:** the **Guest load** list shows every running VM and container, busiest first, with its CPU, memory and (when busy) disk speed. CPU is a percent of the whole P50, so 12% means about one of its eight threads. It refreshes every 10 seconds.
 - **Pool activity:** Pool transfers, Pool jobs and the 20 TB disk check (see [Transfer monitoring](storage-pool.md#transfer-monitoring)).
 - **History (Proxmox)** opens Proxmox's own graphs. They go back a year for the P50 and each guest. Choose Hour, Day, Week, Month or Year at the top right of a Summary page.

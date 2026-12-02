@@ -43,7 +43,7 @@ layout:
   Disks:
     tab: Performance
     style: row
-    columns: 4
+    columns: 5
   Guests:
     tab: Performance
     style: row

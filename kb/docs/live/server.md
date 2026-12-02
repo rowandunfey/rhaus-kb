@@ -1,9 +1,9 @@
 # Server (live)
 
 !!! info "Generated"
-    This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-12-01 23:47 EST**. Edits here are overwritten; put notes in the other pages.
+    This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-12-02 00:06 EST**. Edits here are overwritten; put notes in the other pages.
 
-**P50** runs Proxmox VE 9.3.1 (kernel 7.0.14-30-pve), up 1d 12h. RAM 23.9 GB of 62.6 GB used, CPU 0%, load 10.09 8.05 7.26. 13 guests, 13 running.
+**P50** runs Proxmox VE 9.3.1 (kernel 7.0.14-30-pve), up 1d 13h. RAM 23.7 GB of 62.6 GB used, CPU 0%, load 2.75 5.63 6.87. 13 guests, 13 running.
 
 
 ## Needs attention
@@ -16,35 +16,35 @@ The same list is on the dashboard's Needs attention tile, updated every 15 minut
 
 | ID | Name | Type | Status | IP | Cores | RAM | Disk | Uptime | On boot | Startup |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 100 | homeassistant | VM | running | 192.168.4.15 | 4 | 8.0 GB | 32.0 GB | 1d 12h | yes |  |
+| 100 | homeassistant | VM | running | 192.168.4.15 | 4 | 8.0 GB | 32.0 GB | 1d 13h | yes |  |
 | 101 | roon | VM | running | 192.168.4.20 | 4 | 8.0 GB | 96.0 GB | 1d 3h | yes | order=1,up=60 |
 | 102 | musicworker | VM | running | 192.168.4.21 | 2 | 4.0 GB | 64.0 GB | 1d 3h | yes | order=2 |
-| 103 | shelflights | LXC | running | 192.168.4.51 (static) | 1 | 0.2 GB | 1.9 GB | 1d 12h | yes |  |
+| 103 | shelflights | LXC | running | 192.168.4.51 (static) | 1 | 0.2 GB | 1.9 GB | 1d 13h | yes |  |
 | 104 | sabnzbd | LXC | running | 192.168.4.39 | 2 | 2.0 GB | 4.8 GB | 1d 3h | yes |  |
-| 105 | prowlarr | LXC | running | 192.168.4.27 | 2 | 1.0 GB | 3.9 GB | 1d 12h | yes |  |
+| 105 | prowlarr | LXC | running | 192.168.4.27 | 2 | 1.0 GB | 3.9 GB | 1d 13h | yes |  |
 | 106 | radarr | LXC | running | 192.168.4.29 | 2 | 1.0 GB | 3.9 GB | 1d 3h | yes |  |
 | 107 | sonarr | LXC | running | 192.168.4.38 | 2 | 1.0 GB | 3.9 GB | 1d 3h | yes |  |
 | 108 | jellyfin | LXC | running | 192.168.4.40 | 2 | 2.0 GB | 15.6 GB | 1d 3h | yes |  |
-| 109 | recyclarr | LXC | running | 192.168.4.41 | 1 | 0.5 GB | 1.9 GB | 1d 12h | yes |  |
-| 110 | rhaus | LXC | running | 192.168.4.42 | 1 | 1.0 GB | 7.8 GB | 1d 12h | yes | order=9,up=10 |
-| 111 | pihole-backup | LXC | running | 192.168.4.49 (static) | 1 | 0.5 GB | 3.9 GB | 1d 12h | yes | order=1 |
+| 109 | recyclarr | LXC | running | 192.168.4.41 | 1 | 0.5 GB | 1.9 GB | 1d 13h | yes |  |
+| 110 | rhaus | LXC | running | 192.168.4.42 | 1 | 1.0 GB | 7.8 GB | 1d 13h | yes | order=9,up=10 |
+| 111 | pihole-backup | LXC | running | 192.168.4.49 (static) | 1 | 0.5 GB | 3.9 GB | 1d 13h | yes | order=1 |
 | 112 | lidarr | LXC | running | 192.168.4.59 (static) | 2 | 1.0 GB | 5.8 GB | 1d 3h | yes |  |
 
 ## Storage
 
 | Storage | Type | Used | Total | Use |
 | --- | --- | --- | --- | --- |
+| local-lvm | lvmthin | 85.9 GB | 347.9 GB | 25% |
+| local | dir | 26.0 GB | 93.9 GB | 28% |
 | backup | dir | 2532.9 GB | 3666.4 GB | 69% |
-| local-lvm | lvmthin | 85.7 GB | 347.9 GB | 25% |
-| local | dir | 25.9 GB | 93.9 GB | 28% |
 
 ## Storage pool
 
 | Branch | Path | Used | Free | Use |
 | --- | --- | --- | --- | --- |
-| Pool (all branches) | /mnt/pool | 2605.0 GB | 3351.5 GB | 44% |
+| Pool (all branches) | /mnt/pool | 2606.6 GB | 3349.9 GB | 44% |
 | Hard-drive tier | /mnt/slow | 2533.2 GB | 2965.9 GB | 47% |
-| SSD tier `fast3` | /mnt/disks/fast3 | 71.7 GB | 385.6 GB | 16% |
+| SSD tier `fast3` | /mnt/disks/fast3 | 73.3 GB | 384.0 GB | 17% |
 
 Mover last run: **2026-12-01 05:00**, OK. moved 19 files from /mnt/disks/fast3/pool;    now 15% used
 

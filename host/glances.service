@@ -1,0 +1,18 @@
+[Unit]
+Description=Glances system monitor (API + web view on :61208, for the RHaus Performance tab)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Installed in its own venv so it never touches Proxmox's Python packages.
+# Remove: systemctl disable --now glances; rm -rf /opt/glances /etc/systemd/system/glances.service
+ExecStart=/opt/glances/bin/glances -w --bind 192.168.4.50 --port 61208 --time 5 --disable-plugin docker,cloud,wifi,ports,irq,folders,amps,raid
+Restart=on-failure
+RestartSec=10
+Nice=10
+IOSchedulingClass=idle
+CPUQuota=20%
+MemoryMax=250M
+
+[Install]
+WantedBy=multi-user.target

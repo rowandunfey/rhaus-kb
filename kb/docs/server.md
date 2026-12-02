@@ -34,7 +34,8 @@ A Lenovo P50 at **192.168.4.50** running Proxmox VE: i7-6820HQ, 64 GB RAM. Live 
 | `nightly-guests` (Proxmox job) | 02:30 nightly | vzdump of every guest to the WD | [Backups](backup-rebuild.md) |
 | Pool mover | 05:00 nightly | Moves older files from the SSD tier to the hard drives | [Storage pool design](storage-pool.md) |
 | `rhaus-status.timer` | Every 15 minutes | Feeds the dashboard's Status tiles | [Runbook](runbook.md#status-tiles) |
-| `pool-transfers.service` | Always on, port 9205 | Read-only JSON for the Pool transfers tiles | [Storage pool design](storage-pool.md#transfer-monitoring) |
+| `pool-transfers.service` | Always on, port 9205 | Read-only JSON for the Pool transfers, disk check and Guest load tiles | [Storage pool design](storage-pool.md#transfer-monitoring) |
+| `glances.service` | Always on, port 61208 | Live graphs on the Performance tab | [Performance graphs](#performance-graphs) |
 | NFS server | Always on | Music to VMs 101 and 102, Roon backups to VM 101 | [Music](music.md#where-the-music-lives) |
 
 Tailscale's apt repo is set up on the host.
@@ -44,6 +45,30 @@ Tailscale's apt repo is set up on the host.
 1. LXC 111, the backup Pi-hole, so DNS is up before the other guests.
 2. Roon (VM 101), then musicworker (VM 102) 60 seconds later. Both now get the music from the P50 itself, so the gap isn't needed any more, but it was left in place.
 3. LXC 110, the dashboard, last.
+
+## Performance graphs
+
+The dashboard's **Performance** tab shows how hard the P50 is working. The header on every tab also shows the P50's CPU, memory, CPU temperature and uptime.
+
+| On the tab | Shows | Source |
+| --- | --- | --- |
+| Host | Live graphs: CPU, memory, CPU temperature, network on the main bridge (`vmbr0`) | Glances |
+| Disks | Read and write graph per disk: system NVMe, SSD tier, WD 4 TB, LaCie, and the 20 TB while it's in its disk check | Glances |
+| Guest load | Every running VM and container, busiest first: CPU, memory and (when busy) disk speed. CPU is a percent of the whole P50, so 12% is about one of its eight threads. Refreshes every 10 seconds | `pool-transfers.service`, field `guests_list` |
+| Pool activity | Pool transfers, Pool jobs and the 20 TB disk check. See [Transfer monitoring](storage-pool.md#transfer-monitoring) | `pool-transfers.service` |
+| History (Proxmox) | Proxmox's own graphs, a year back for the P50 and each guest. Pick Hour to Year at the top right of a Summary page | Proxmox |
+| Full live view (Glances) | Glances itself at `http://192.168.4.50:61208`, with every sensor, disk and process | Glances |
+
+The live graphs cover only the last few minutes. For anything older, use the Proxmox history.
+
+Glances runs on the P50 as `glances.service`, in its own Python folder at `/opt/glances`, so it doesn't touch Proxmox's packages. It is limited to 20% CPU and 250 MB of memory. Unit file: `host/glances.service` in this repo.
+
+| Symptom | Fix |
+| --- | --- |
+| Graphs show an error | `systemctl status glances` on the P50 |
+| A disk graph is empty after a reboot | USB disks can swap names (`sda`, `sdb`, ...). Run `lsblk` on the P50 and fix the `disk:` names in `homepage/config/services.yaml` |
+| The first reading after a page load is a silly spike (once "35 Tbit/s") | Harmless. It settles on the next sample |
+| Remove Glances | `systemctl disable --now glances`, delete `/opt/glances` and `/etc/systemd/system/glances.service`, and remove the Host and Disks groups and the `glances` header widget from the Homepage config |
 
 ## Known gaps
 
@@ -58,6 +83,7 @@ Tailscale's apt repo is set up on the host.
 ??? abstract "Dated changes to the server (newest first). Full details are in the [Changelog](changelog.md)."
     | Date | Change |
     | --- | --- |
+    | 2026-12-02 | Glances installed for the dashboard's Performance tab. |
     | 2026-11-30 | Bad RAM cell found with `memtest=17` and reserved at every boot. LXC 112 lidarr created. VM 101's USB passthrough of the LaCie removed (the LaCie joined the pool as `slow2`); Roon and musicworker switched to NFS from the P50. |
     | 2026-11-29 | LXC 111 pihole-backup created. VM 102 checked: still no guest agent. |
     | 2026-11-28 | Boot order set: Roon before musicworker with a 60 s delay. LXC 110 rhaus created. Nightly backups and the pool mover set up. |

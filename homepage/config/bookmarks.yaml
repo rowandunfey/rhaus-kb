@@ -1,12 +1,4 @@
-- Knowledge base:
-    - RHaus KB:
-        - abbr: KB
-          href: /kb/
-          target: _self
-          description: Always-current notes on the whole setup
-    - KB repo:
-        - abbr: GH
-          href: https://github.com/rowandunfey/rhaus-kb
+# Quick links at the bottom of the Home tab. The KB itself is in the Knowledge base row above.
 - Admin:
     - Proxmox:
         - abbr: PX
@@ -17,3 +9,6 @@
     - Hue Bridge:
         - abbr: HU
           href: http://192.168.4.25/
+    - KB repo:
+        - abbr: GH
+          href: https://github.com/rowandunfey/rhaus-kb

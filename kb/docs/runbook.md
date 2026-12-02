@@ -25,6 +25,8 @@ LXC **110 "rhaus"** on the P50, **192.168.4.42**, Debian 13, 1 core, 1 GB RAM, 8
 - **Refresh the KB now:** `ssh root@192.168.4.42 /opt/rhaus/scripts/nightly.sh`
 - **Edit a note:** edit the Markdown on GitHub (or in any clone). The next nightly run pulls and rebuilds; run the nightly script to see it at once.
 - **Add a dashboard tile:** edit `homepage/config/services.yaml`; Homepage reloads it by itself.
+- **Find a tile fast:** start typing anywhere on the dashboard. Quick launch searches tile names and descriptions; press Enter to open the first match.
+- **Dashboard look:** group icons, tabs and equal-height rows are set in `homepage/config/settings.yaml`. Quick links (Proxmox, Pi-hole, Hue, KB repo) are in `bookmarks.yaml`.
 - **Update Homepage and Caddy:** `cd /opt/rhaus && docker compose pull && docker compose up -d`
 - **Logs:** `journalctl -u rhaus-refresh` and `docker logs homepage`.
 - **Rotate a key:** change it in `/opt/rhaus/secrets.env` and in the Windows PC's `secrets.env`, then `docker compose up -d`.
@@ -32,10 +34,11 @@ LXC **110 "rhaus"** on the P50, **192.168.4.42**, Debian 13, 1 core, 1 GB RAM, 8
 ## Status tiles
 
 - The P50 runs `/usr/local/sbin/rhaus-status.py` every 15 minutes (`rhaus-status.timer` on the host, source in `host/`). It reads pool and disk space, backup results, the mover's and host backup's last runs, the SABnzbd incomplete size, the newest Roon backup, and failed systemd units on the host, every running LXC (`pct exec`) and VM 101 (guest agent; VM 100 is HAOS and 102 has no agent, so they aren't checked), and copies `host.json` into this container with `pct push`. It changes nothing else.
-- Two minutes later `scripts/status.py` here adds Home Assistant's last backup, checks the thresholds and writes `summary.json`. The Needs attention, Backups, **Backups & jobs** and Storage pool tiles read it through Caddy. Backups & jobs (added 2026-12-02) shows a green or red Status (count of stale backups and failed units), the Roon backup and Pi-hole export ages, and failed units; the details are in Needs attention.
+- Two minutes later `scripts/status.py` here adds Home Assistant's last backup, checks the thresholds and writes `summary.json`. The three tiles in the Status row read it through Caddy: **Needs attention**, **Backups** and **Storage pool**. Backups shows a green or red Status (stale backups and failed services), when the guests were last backed up (with how many are current), and the Home Assistant and Roon backup ages. The host backup and Pi-hole export are checked too; if either is late it turns the Status red and shows in Needs attention. (On 2026-12-02 the old Backups and Backups & jobs tiles were merged into this one.)
 - The nightly refresh (05:30) uses the same data for the Needs attention, Storage pool and Backups sections of the live Server page.
 - If the tiles look stale: `systemctl status rhaus-status.timer` on both the P50 and this container.
-- The **Pool transfers** and **Pool jobs** tiles are different: they read `http://192.168.4.50:9205/status` directly every 5 seconds, served by `pool-transfers.service` on the P50 (source in `host/`). See [Transfer monitoring](storage-pool.md#transfer-monitoring).
+- The dashboard has two tabs. **Home** has the apps and the Status row. **Performance** has the live graphs, Guest load and the pool tiles; see [Performance graphs](server.md#performance-graphs).
+- The **Pool transfers** and **Pool jobs** tiles (Performance tab) are different: they read `http://192.168.4.50:9205/status` directly every 5 seconds, served by `pool-transfers.service` on the P50 (source in `host/`). See [Transfer monitoring](storage-pool.md#transfer-monitoring).
 
 ## Keeping the KB current
 

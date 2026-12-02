@@ -94,11 +94,11 @@ mergerfs only works over NFS with `noforget,inodecalc=path-hash`. Changing `/mnt
 | Cleanup | Removes empty folders older than an hour |
 | Logs | `journalctl -u rhaus-mover` |
 | Dry run | `rhaus-mover.sh --dry-run`. Override thresholds with `AGE_MIN` (minutes), `HIGH` and `LOW` |
-| Dashboard | Last run, free space and SSD fill on the Storage pool tile and the [live Server page](live/server.md#storage-pool) |
+| Dashboard | Last run, free space and SSD fill on the Storage pool tile (Home tab) and the [live Server page](live/server.md#storage-pool) |
 
 ## Transfer monitoring
 
-Two dashboard tiles in the Status row show what is moving on the pool right now. They refresh every 5 seconds.
+Two tiles on the dashboard's **Performance** tab show what is moving on the pool right now. They refresh every 5 seconds.
 
 | Tile | Shows |
 | --- | --- |
@@ -121,12 +121,12 @@ Both read **`http://192.168.4.50:9205/status`** (home network only, no login), s
     - Progress: for a file being read, the read position against the file size. For an `rsync --info=progress2` run that logs to a file, the overall % and files left come from that log. For the mover, from its file list.
     - Writes through NFS show as "NFS client" (the `pool-nfs` mergerfs process), since the NFS server itself has no files open.
     - It only reads `/proc`, `/sys` and file sizes. It never writes to the pool.
-    - JSON fields for other tiles: `summary`, `read`, `write`, `job_count`, `top_job`, `disks[]` (per disk read/write MB/s, used and free GB), `jobs[]` (full detail), `jobs_list[]` (the Pool jobs lines), `burnin` (below).
+    - JSON fields for other tiles: `summary`, `read`, `write`, `job_count`, `top_job`, `disks[]` (per disk read/write MB/s, used and free GB), `jobs[]` (full detail), `jobs_list[]` (the Pool jobs lines), `burnin` (below), and `guests[]` and `guests_list[]` (per-guest load, see [Performance graphs](server.md#performance-graphs)).
     - Tested: the LaCie music copy showed as `rsync · rhaus-music-copy` at about 77 MB/s write, 81% overall. A 2 GB test file showed as `dd` at about 340 MB/s write, then reading with file progress.
 
 ### Disk check tile { #disk-check-tile-added-2026-12-01 }
 
-The **20 TB disk check** tile follows a new drive's burn-in before it joins the pool. It refreshes every 60 seconds.
+The **20 TB disk check** tile (Performance tab) follows a new drive's burn-in before it joins the pool. It refreshes every 60 seconds.
 
 | Field | Shows |
 | --- | --- |
@@ -233,6 +233,7 @@ The data is the `burnin` part of the same `pool-transfers.py` JSON. Every 30 sec
 ??? abstract "Dated changes to the pool, newest first. Full details are in the [Changelog](changelog.md)."
     | Date | Change |
     | --- | --- |
+    | 2026-12-02 | Pool transfers, Pool jobs and disk check tiles moved to the dashboard's Performance tab. Per-guest load added to the `pool-transfers.py` JSON. |
     | 2026-12-01 | 20 TB burn-in started (2026-11-30 19:09 Eastern); disk check tile added. Powered hub on the Thunderbolt port. |
     | 2026-11-30 | LaCie added as `slow2`. Music moved into the pool. NFS view added. Bit flips traced to RAM; `memtest=17` set. Transfer monitor added. |
     | 2026-11-29 | Hardware and space figures re-checked. SABnzbd `incomplete` found empty (earlier 240 GB and 430 GB figures were wrong). |

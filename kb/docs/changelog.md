@@ -4,6 +4,7 @@ Every change to the setup, newest first. Sort by a column or filter, for example
 
 | Date | Area | Change |
 | --- | --- | --- |
+| 2026-12-02 | Dashboard | Dashboard tidy: three Status tiles (Backups tiles merged), new **Performance** tab with live Glances graphs and a Guest load list, quick launch, one Admin row of links. Glances on the P50 (port 61208). See [Performance graphs](server.md#performance-graphs). [Details](#d-dashboard-tidy) |
 | 2026-12-02 | KB | KB pages reformatted for scanning: sortable tables with filter boxes, a summary at the top of each page, current state in the body, and dated history folded at the bottom. Changelog gained an Area column. Format rules: [Runbook](runbook.md#how-to-write-a-kb-page) |
 | 2026-12-02 | Music | **Roon backups were failing** after the music moved into the pool (*Stale file handle*). Moved them to their own NFS share at the same path; Roon nightly restart moved to 2:45 AM; new **Backups & jobs** tile. See [Music](music.md#roon-backups). [Details](#d-roon-backups) |
 | 2026-12-02 | Music | slskd rejected its whole config because of brackets in an album title, so every Soulseek search failed. Share line fixed, Album Scout patched (`9b579a1`). See [Music](music.md#album-scout-and-slskd). [Details](#d-slskd-brackets) |
@@ -61,6 +62,11 @@ Every change to the setup, newest first. Sort by a column or filter, for example
 | 2026-11-27 | Storage | WD My Passport 4 TB wiped and formatted ext4 `server-data` for the P50 |
 
 ## Details
+
+<a id="d-dashboard-tidy"></a>
+
+??? note "2026-12-02: Dashboard tidy and performance graphs"
+    Dashboard tidy and performance graphs. The Status row now has three tiles: Needs attention, **Backups** (the old Backups and Backups & jobs tiles merged) and Storage pool. New **Performance** tab with live Glances graphs (CPU, memory, CPU temperature, network, each disk), a **Guest load** list (per-guest CPU, memory and disk, from `pool-transfers.service`), the pool tiles and links to Proxmox's history graphs. Also group icons, equal-height rows, type-to-search quick launch, and one Admin row of quick links (the duplicate KB links removed). Glances installed on the P50 in `/opt/glances` (`glances.service`, port 61208). See [Performance graphs](server.md#performance-graphs)
 
 <a id="d-roon-backups"></a>
 

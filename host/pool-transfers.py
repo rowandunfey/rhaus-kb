@@ -3,7 +3,8 @@
 
 Serves live read/write rates for the storage pool disks and the processes
 moving data to or from the pool, as JSON on http://192.168.4.50:9205/status,
-for the "Pool transfers" tiles on the RHaus dashboard.
+for the "Pool transfers" tiles on the RHaus dashboard. Also per-guest CPU,
+memory and disk rates from cgroups, for the "Guest load" tile.
 
 Read only: it samples /proc and /sys every 2 s and never writes to the pool.
 Run by pool-transfers.service. Source: rhaus-kb repo, host/. KB: storage-pool.md.
@@ -42,6 +43,11 @@ BURNIN_JOBS = [
 BURNIN_EVERY = 30       # seconds between burn-in updates
 SMART_EVERY = 600       # seconds between smartctl polls
 TZ_NAME = "America/New_York"
+
+# Per-guest load for the "Guest load" tile ("guests" / "guests_list" in the JSON).
+# Read from each running guest's cgroup (v2) every GUEST_EVERY seconds; cheap, no pvesh.
+GUEST_EVERY = 10
+NCPU = os.cpu_count() or 1
 
 CLK = os.sysconf("SC_CLK_TCK")
 state = {"lock": threading.Lock(), "json": b"{}"}
@@ -416,9 +422,80 @@ def burnin_status(job, now, ds):
     return out
 
 
+def _guest_names():
+    names = {}
+    for kind, d, key in (("CT", "/etc/pve/lxc", "hostname:"), ("VM", "/etc/pve/qemu-server", "name:")):
+        try:
+            files = os.listdir(d)
+        except OSError:
+            continue
+        for f in files:
+            if not f.endswith(".conf"):
+                continue
+            vmid, name = f[:-5], f[:-5]
+            try:
+                with open(os.path.join(d, f)) as fh:
+                    for line in fh:
+                        if line.startswith("["):
+                            break  # snapshot sections follow
+                        if line.startswith(key):
+                            name = line.split(":", 1)[1].strip()
+                            break
+            except OSError:
+                pass
+            names[vmid] = (kind, name)
+    return names
+
+
+def _guest_sample():
+    """{vmid: (cpu_usec, mem_bytes, io_read_bytes, io_write_bytes)} for running guests."""
+    out = {}
+    for vmid in _guest_names():
+        for cg in (f"/sys/fs/cgroup/lxc/{vmid}", f"/sys/fs/cgroup/qemu.slice/{vmid}.scope"):
+            if not os.path.isdir(cg):
+                continue
+            try:
+                cpu = int(re.search(r"usage_usec (\d+)", read(cg + "/cpu.stat").decode()).group(1))
+                mem = int(read(cg + "/memory.current").decode().strip() or 0)
+                rb = wb = 0
+                for m in re.finditer(r"rbytes=(\d+) wbytes=(\d+)", read(cg + "/io.stat").decode()):
+                    rb += int(m.group(1))
+                    wb += int(m.group(2))
+                out[vmid] = (cpu, mem, rb, wb)
+            except Exception:
+                pass
+            break
+    return out
+
+
+def guest_status(prev, cur, dt):
+    names = _guest_names()
+    rows = []
+    for vmid, (cpu, mem, rb, wb) in cur.items():
+        p = prev.get(vmid)
+        if not p or dt <= 0:
+            continue
+        kind, name = names.get(vmid, ("?", vmid))
+        rows.append({"vmid": int(vmid), "kind": kind, "name": name,
+                     "cpu_pct": round(max(0, cpu - p[0]) / (dt * 1e6) / NCPU * 100, 1),
+                     "mem_gb": round(mem / 1024**3, 2),
+                     "read_mbs": round(max(0, rb - p[2]) / dt / MB, 1),
+                     "write_mbs": round(max(0, wb - p[3]) / dt / MB, 1)})
+    rows.sort(key=lambda r: (-r["cpu_pct"], -r["mem_gb"]))
+
+    def row(r):
+        io = r["read_mbs"] + r["write_mbs"]
+        d = f"{r['cpu_pct']:.0f}% CPU · {r['mem_gb']:.1f} GB"
+        if io >= 0.5:
+            d += f" · disk {io:.0f} MB/s"
+        return {"title": f"{r['name']} ({r['kind']} {r['vmid']})", "detail": d}
+    return rows, [row(r) for r in rows] or [{"title": "Measuring", "detail": "first reading in 10 s"}]
+
+
 def sampler():
     devs, blk = mount_devs()
     burnins, last_burnin = [], 0.0
+    g_prev, g_t, guests, guests_list = {}, 0.0, [], [{"title": "Measuring", "detail": "first reading in 10 s"}]
     hist_disk, hist_proc = [], {}   # rolling samples
     jobs_seen = {}                  # pid -> (last_active_time, job dict)
     last_mounts = time.time()
@@ -437,6 +514,15 @@ def sampler():
                 except Exception as e:
                     burnins.append({"name": bj["name"], "phase": "monitor error", "progress": str(e)[:60],
                                     "eta": "-", "errors": "-"})
+        if t - g_t >= GUEST_EVERY:
+            try:
+                g_cur = _guest_sample()
+                if g_prev:
+                    guests, guests_list = guest_status(g_prev, g_cur, t - g_t)
+                g_prev, g_t = g_cur, t
+            except Exception as e:
+                guests_list = [{"title": "Guest load error", "detail": str(e)[:60]}]
+                g_t = t
         hist_disk.append((t, ds))
         hist_disk[:] = hist_disk[-(WINDOW + 1):]
 
@@ -548,6 +634,8 @@ def sampler():
             "jobs": jobs,
             "jobs_list": [row(j) for j in jobs] or [{"title": "Idle", "detail": "no transfers on the pool"}],
         }
+        out["guests"] = guests
+        out["guests_list"] = guests_list
         if BURNIN_JOBS:
             out["burnins"] = burnins
             out["burnin"] = burnins[0] if burnins else {}

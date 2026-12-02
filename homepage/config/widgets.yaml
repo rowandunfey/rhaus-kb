@@ -7,6 +7,14 @@
       dateStyle: long
       timeStyle: short
       hour12: true
+- glances:
+    url: http://192.168.4.50:61208
+    version: 4
+    cpu: true
+    mem: true
+    cputemp: true
+    uptime: true
+    label: P50
 - search:
     provider: duckduckgo
     target: _blank

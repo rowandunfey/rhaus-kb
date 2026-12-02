@@ -1,0 +1,6 @@
+[Unit]
+Description=Restart Roon Server so it watches every current music folder
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl restart roonserver.service

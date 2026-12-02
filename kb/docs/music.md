@@ -30,7 +30,7 @@ Roon watches its library folder for changes (inotify). That only reports changes
 
 Tested 2026-12-01: an album added under an existing artist and a brand-new artist, both written on the P50, were imported within 2 minutes with nothing done on VM 101. Removals are picked up the same way.
 
-**The one gap.** Roon only watches folders that existed when it last started (watch count stays at the startup number). The nudge reaches new artists through the top folder, and new albums under artists Roon was watching at startup. It cannot reach a new album under an artist folder created *after* Roon's last start. A Roon restart, or a manual *Force rescan*, fixes that.
+**The one gap.** Roon only watches folders that existed when it last started (watch count stays at the startup number). The nudge reaches new artists through the top folder, and new albums under artists Roon was watching at startup. It cannot reach a new album under an artist folder created *after* Roon's last start. A Roon restart, or a manual *Force rescan*, fixes that. So Roon restarts every night at 4:30 AM Eastern (`roon-nightly-restart.timer` on VM 101, Rowan's choice 2026-12-01; about a minute down). The startup scan picks up anything missed and re-creates watches for every folder.
 
 What doesn't work: `touch` on files (Roon ignores date-only changes), nudging a folder Roon isn't watching, and Roon's periodic rescan. Roon 2.75 has a rescan interval (`rescandelay`), but it only runs for network-share locations, not a local folder like this NFS mount. Getting it would mean re-adding the library as an SMB location, which we decided against.
 

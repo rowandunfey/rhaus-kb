@@ -29,6 +29,32 @@ The media guests (104, 106, 107, 108, 112) mount the storage pool `/mnt/pool` as
 
 Roon (VM 101) boots before musicworker. Since 2026-11-30 both get the music from the P50 over NFS, so slskd no longer depends on Roon being up first. The order was left as it was. The dashboard (110) starts last. The backup Pi-hole (111) starts first, so DNS is up before the other guests.
 
+## Performance graphs
+
+Added 2026-12-02. The dashboard's **Performance** tab shows how hard the P50 is working. The header at the top of every tab also shows the P50's CPU, memory, CPU temperature and uptime.
+
+**What's on the tab**
+
+- **Host:** live graphs for CPU, memory, CPU temperature and network traffic on the main bridge (`vmbr0`).
+- **Disks:** a read and write graph for each disk: the system NVMe, the SSD tier, the WD 4 TB and the LaCie.
+- **Guests:** the **Guest load** list shows every running VM and container, busiest first, with its CPU, memory and (when busy) disk speed. CPU is a percent of the whole P50, so 12% means about one of its eight threads. It refreshes every 10 seconds.
+- **Pool activity:** Pool transfers, Pool jobs and the 20 TB disk check (see [Transfer monitoring](storage-pool.md#transfer-monitoring)).
+- **History (Proxmox)** opens Proxmox's own graphs. They go back a year for the P50 and each guest. Choose Hour, Day, Week, Month or Year at the top right of a Summary page.
+- **Full live view (Glances)** opens Glances itself at `http://192.168.4.50:61208`, with every sensor, disk and process.
+
+The live graphs only cover the last few minutes. For anything older, use the Proxmox history.
+
+**Where the numbers come from**
+
+- **Glances** runs on the P50 as `glances.service`. It lives in its own Python folder at `/opt/glances`, so it doesn't touch Proxmox's packages. It is limited to 20% CPU and 250 MB of memory. The unit file is in the repo at `host/glances.service`.
+- **Guest load** comes from `pool-transfers.service` (field `guests_list`). It reads each guest's CPU, memory and disk counters from the kernel every 10 seconds.
+
+**If something looks wrong**
+
+- Graphs show an error: check `systemctl status glances` on the P50.
+- A disk graph is empty after a reboot: USB disks can swap names (`sda`, `sdb`, ...). Run `lsblk` on the P50 and fix the `disk:` names in `homepage/config/services.yaml`.
+- To remove Glances: `systemctl disable --now glances`, then delete `/opt/glances` and `/etc/systemd/system/glances.service`, and remove the Host and Disks groups and the `glances` header widget from the Homepage config.
+
 ## Known gaps
 
 - One bad RAM cell (found 2026-11-30). The boot option `memtest=17` tests memory on every boot and reserves it; boots take about 1.5 minutes longer. See [Storage pool design](storage-pool.md#bit-flips-seen-2026-11-30).

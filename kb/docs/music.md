@@ -84,12 +84,25 @@ Album Scout 0.42.0 (2026-12-02) turns a public Apple Music playlist link into on
 | Skip / Try again | Per song |
 | Look again for missing | Searches Soulseek again for every song not found |
 | Update from Apple Music | Reads the playlist again; new songs are added |
+| Share link | A link a friend outside the home can open to download this zip (see below) |
 | Delete | Removes the playlist and its downloaded songs. Library files are never touched |
 
 </div>
 
 ??? info "First run (Rowan's 67-song playlist, 2026-12-02)"
     19 songs came from the library, 44 were downloaded, 4 were not on Soulseek. About 20 minutes, 1.9 GB zip. 10 downloads are MP3 because no FLAC was shared. Playlist id `p3ebf8cfacc`. Code: github `rowandunfey/album-scout` PR #1 (branch `claude/project-thread-9auhsq`).
+
+### Share links
+
+"Share link" on a playlist (Album Scout 0.43.0, Rowan's choice 2026-12-03) gives an `https://<words>.trycloudflare.com/s/<code>` link a friend can open from anywhere. They get a small page with the playlist name and a **Download zip** button.
+
+| Point | How |
+| --- | --- |
+| What is reachable | Only that page and its zip. They come from a separate tiny server on musicworker (`127.0.0.1:8485`) that answers nothing else. Album Scout itself stays home-only |
+| Tunnel | Cloudflare quick tunnel: `~/.local/bin/cloudflared` on musicworker, outbound only, no router ports. It runs only while a link is live and stops by itself after |
+| Expiry | 7 days (`[share] days` in `~/album-scout/config.toml`). "Stop sharing" ends a link at once. Each link counts its downloads |
+| Address | Changes whenever Album Scout restarts, so older links stop working. Make a new link then |
+| Turn off | `[share] enabled = false` in config.toml and restart Album Scout. Backup of the config before: `config.toml.bak-share-20261203` |
 
 Notes: `sudo` on musicworker needs a password, so restart Album Scout from its own Settings page (or `POST /api/system/restart`). `/tmp` on musicworker is a 1.7 GB tmpfs, too small to save a big zip there for testing.
 

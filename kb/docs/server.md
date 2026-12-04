@@ -48,7 +48,7 @@ Tailscale's apt repo is set up on the host.
 
 ## Performance graphs
 
-The dashboard's **Performance** tab shows how hard the P50 is working. The header on every tab also shows the P50's CPU, memory, CPU temperature and uptime.
+The dashboard's **Performance** tab shows how hard the P50 is working. The header on every tab also shows the P50's memory and CPU temperature. CPU is left out of the header on purpose: when two tiles ask Glances for CPU at the same moment, one of them gets 0%.
 
 | On the tab | Shows | Source |
 | --- | --- | --- |

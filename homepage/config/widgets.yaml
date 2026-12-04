@@ -10,10 +10,11 @@
 - glances:
     url: http://192.168.4.50:61208
     version: 4
-    cpu: true
+    # No cpu here: two callers asking Glances for CPU at once makes one read 0%. The CPU graph is on the Performance tab.
+    cpu: false
     mem: true
     cputemp: true
-    uptime: true
+    uptime: false
     label: P50
 - search:
     provider: duckduckgo

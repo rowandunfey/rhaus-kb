@@ -80,6 +80,48 @@ An older copy of the backups (about 2 GB, 2026-11-11 to 11-30) is still in the p
 - **slskd:** Docker compose in `~/services/slskd`, config `~/services/slskd/app/slskd.yml`. Starts on boot (Docker is enabled, container has `restart: unless-stopped`).
 - **Share line rules.** slskd reads share lines as `[alias]path`. An alias can't contain `[` or `]`. A path that contains `]` must have no alias, and slskd names the share after the folder. Album Scout follows both rules (commit `9b579a1`). It also looks up a folder's current spelling before sharing, so folders renamed only in case still work.
 
+## Album Scout playlists
+
+Album Scout turns a public Apple Music playlist link into one zip to download. Paste the link on the **Playlists** page (list icon in Album Scout's header) or in the home search box. Nothing is written into the library.
+
+| Step | What happens |
+| --- | --- |
+| Read | The public playlist page (music.apple.com) is read from musicworker. No Apple account. Title, curator and each song's artist, title, album and length come from the page's own JSON |
+| Library | Songs already in `/mnt/roon-music` are used as they are (read only). Match: title from the file name, or the title tag when the name says nothing, plus length within 4 s of Apple's. Copies on the playlist's own album come first, then the best format |
+| Soulseek | The rest are searched one at a time. A file must name the artist in its path, fit the title without being another version (live, remix, edit) and agree on length. Lossless first, then highest resolution. If no lossless copy exists, the best MP3 is taken. A peer that never starts, stalls or fails is dropped and the next copy tried (up to 5) |
+| Store | Finished downloads pass the decode check and move out of slskd's downloads folder to `~/.local/share/album-scout/playlists/<id>/files/` on musicworker (VM disk, not the pool) |
+| Zip | `NN - Artist - Title.ext` in playlist order, an `.m3u8`, and `Missing songs.txt`. Built while it downloads, so it takes no extra disk space |
+
+<div class="kb-nofilter" markdown>
+
+| Button | Does |
+| --- | --- |
+| Download zip | Everything ready so far (works before the playlist finishes) |
+| Skip / Try again | Per song |
+| Look again for missing | Searches Soulseek again for every song not found |
+| Update from Apple Music | Reads the playlist again; new songs are added |
+| Share link | A link a friend outside the home can open to download this zip (see below) |
+| Delete | Removes the playlist and its downloaded songs. Library files are never touched |
+
+</div>
+
+??? info "First run (Rowan's 67-song playlist, 2026-12-02)"
+    19 songs came from the library, 44 were downloaded, 4 were not on Soulseek. About 20 minutes, 1.9 GB zip. 10 downloads are MP3 because no FLAC was shared. Playlist id `p3ebf8cfacc`. Code: github `rowandunfey/album-scout` PR #1 (branch `claude/project-thread-9auhsq`).
+
+### Share links
+
+"Share link" on a playlist gives an `https://<words>.trycloudflare.com/s/<code>` link a friend can open from anywhere. They get a small page with the playlist name and a **Download zip** button.
+
+| Point | How |
+| --- | --- |
+| What is reachable | Only that page and its zip. They come from a separate tiny server on musicworker (`127.0.0.1:8485`) that answers nothing else. Album Scout itself stays home-only |
+| Tunnel | Cloudflare quick tunnel: `~/.local/bin/cloudflared` on musicworker, outbound only, no router ports. It runs only while a link is live and stops by itself after |
+| Expiry | 7 days (`[share] days` in `~/album-scout/config.toml`). "Stop sharing" ends a link at once. Each link counts its downloads |
+| Address | Changes whenever Album Scout restarts, so older links stop working. Make a new link then |
+| Turn off | `[share] enabled = false` in config.toml and restart Album Scout. Backup of the config before: `config.toml.bak-share-20261203` |
+
+Notes: `sudo` on musicworker needs a password, so restart Album Scout from its own Settings page (or `POST /api/system/restart`). `/tmp` on musicworker is a 1.7 GB tmpfs, too small to save a big zip there for testing.
+
 ## Lidarr
 
 Installed by hand, not with a community script: `/opt/Lidarr`, data in `/var/lib/lidarr`, `lidarr.service`, Debian 13. It updates itself (branch master).
@@ -113,6 +155,8 @@ Installed by hand, not with a community script: `/opt/Lidarr`, data in `/var/lib
 ??? abstract "Dated changes to the music setup (newest first). Full details are in the [Changelog](changelog.md)."
     | Date | Change |
     | --- | --- |
+    | 2026-12-03 | Album Scout 0.43.0: share links (Rowan's choice). |
+    | 2026-12-02 | Album Scout 0.42.0: Apple Music playlists. |
     | 2026-12-02 | Roon backups moved to their own NFS share after the pool caused *Stale file handle* failures. Nightly restart moved from 3:00 to 2:45 AM. |
     | 2026-12-02 | slskd rejected its config because of brackets in "Reflections Hard Drive [Exclusive Access]". Fixed; Album Scout patched (`9b579a1`). |
     | 2026-12-01 | `roon-nudge.timer` and the nightly Roon restart added. Before this, a manual *Force rescan* was needed; Roon had missed 15 Album Scout albums. Tested with a new album and a new artist, both imported within 2 minutes. |

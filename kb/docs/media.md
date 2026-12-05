@@ -31,8 +31,8 @@ Pick the profile in Radarr's **Add Movie** dialog. Radarr remembers the last one
 
 Recyclarr manages only **UHD Bluray + WEB** (id 7) and **Remux + WEB 2160p** (id 8) in Radarr. The built-in **Ultra-HD** profile was deleted on 2026-12-05 after it let six remuxes through. See [History](#history).
 
-!!! note "Repacks beat custom format scores"
-    Radarr's *Propers and Repacks* setting is **Prefer and Upgrade** (Settings, Media Management). A REPACK wins over a higher-scoring release, so on 2026-12-05 an untagged x265 REPACK (score 5) beat a Dolby Vision DTS:X encode (score 7800) and had to be swapped by hand. TRaSH recommends **Do not Prefer**, which lets the Repack/Proper custom formats (+5 to +7) decide instead. Not changed yet; Rowan to decide.
+!!! note "Repacks don't override scores"
+    *Propers and Repacks* is **Do not Prefer** in Radarr and Sonarr (since 2026-12-05), set by Recyclarr (`media_management` in both configs). A REPACK or PROPER only gets the small Repack/Proper custom format bonus (+5 to +7), so it can't beat a better release. Before, **Prefer and Upgrade** let an untagged x265 REPACK (score 5) beat a Dolby Vision DTS:X encode (score 7800).
 
 ## Quality profiles
 
@@ -49,6 +49,7 @@ Rowan's rule: accept any quality, prefer the best available, and upgrade when so
 
 - Minimum custom format score is 0.
 - The TRaSH "unwanted" formats still block a release: LQ, upscaled, BR-DISK, extras, bad dual groups, AV1, wrong language.
+- *Propers and Repacks* is Do not Prefer, so repacks don't override scores.
 - "x265 (no HDR/DV)" is switched off, so 1080p x265 encodes are allowed.
 - To go back to the old profiles: the Recyclarr configs have `.bak-quality-20261128` copies, and the API JSON of the old profiles is in `/root/arr-profiles-before-20261128/` on the P50.
 
@@ -63,6 +64,7 @@ Rowan's rule: accept any quality, prefer the best available, and upgrade when so
 ??? abstract "Dated changes to the media stack (newest first). Full details are in the [Changelog](changelog.md)."
     | Date | Change |
     | --- | --- |
+    | 2026-12-05 | *Propers and Repacks* set to **Do not Prefer** in Radarr and Sonarr through Recyclarr. |
     | 2026-12-05 | Built-in Radarr profile **Ultra-HD** deleted. Seven movies (and the Dune and Bourne collections) moved to UHD Bluray + WEB. Six remux grabs on Ultra-HD (393 GB) cancelled, blocklisted and searched again; all six re-grabbed as 2160p Blu-ray encodes with Dolby Vision (15 to 47 GB). [Which profile to pick](#which-profile-to-pick) added. |
     | 2026-11-30 | SABnzbd `music` category added for Lidarr. |
     | 2026-11-29 | Sonarr, Radarr, Prowlarr and SABnzbd no longer ask for a login at home. See [Access](access.md#app-logins-on-the-home-network). Checked: SABnzbd uses 80 connections. |

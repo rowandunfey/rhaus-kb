@@ -5,7 +5,6 @@ Things still to decide or find out, and the ones already settled. Filter for `Op
 
 | Status | Area | Question | Answer or next step |
 | --- | --- | --- | --- |
-| Open | Media | Set Radarr and Sonarr *Propers and Repacks* to **Do not Prefer** (TRaSH)? | Prefer and Upgrade let a score-5 REPACK beat a score-7800 DV release on 2026-12-05. See [Media](media.md#which-profile-to-pick) |
 | Open | Storage | Run the SMART long test on `disk3`? | Planned after the burn-in but not run. About 35 h; safe while the disk is in use |
 | Open | Music | Delete the old `Roon Database Backups` folder in `media/music`? | Backups moved to `/mnt/storage/backup/roon` on 2026-12-02; the old copy is still there (2026-12-05) |
 | Open | Backups | Off-site copy of the backups and the photo archive | Backblaze B2. Rowan to set up the account |
@@ -18,6 +17,7 @@ Things still to decide or find out, and the ones already settled. Filter for `Op
 | Open | Network | What is .24? | AMPAK Wi-Fi chip, no open ports |
 | Open | Network | Govee .26 and .37/.45: which is the Floor Lamp, and what is the other? | .30 and .32 are the shelf strips |
 | Open | Network | Add a Pi-hole local DNS name like `rhaus.lan` for the dashboard? | Pi-hole has no local DNS records yet. The `.local` names cover the home network |
+| Done | Media | Should repacks override custom format scores? | No. *Propers and Repacks* set to Do not Prefer in Radarr and Sonarr through Recyclarr (Rowan, 2026-12-05) |
 | Done | Backups | Are backups set up? | Yes, 2026-11-28: local, on the WD disk. See [Backups and rebuild](backup-rebuild.md) |
 | Done | Backups | Does the Pi-hole Teleporter export work? | Yes, after turning on `app_sudo` (2026-11-28) |
 | Done | Backups | Does Home Assistant's automatic backup work? | Yes. First one ran 2026-11-29 at 02:00 (15 MB); daily at 02:00 |

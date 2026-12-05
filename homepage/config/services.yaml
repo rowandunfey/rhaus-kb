@@ -58,7 +58,7 @@
         icon: mdi-harddisk
         href: https://rhaus.local/kb/live/server/#storage-pool
         target: _self
-        description: SSD tier + WD, mover 5:00 AM
+        description: SSD tier + 3 hard drives, mover 5:00 AM
         widget:
           type: customapi
           url: http://caddy/status/summary.json
@@ -331,9 +331,9 @@
           metric: disk:sdb
           chart: true
           refreshInterval: 5000
-    - 20 TB (burn-in):
-        icon: mdi-harddisk-plus
-        description: WD Elements 20 TB during its disk check. Remove once it joins the pool
+    - WD 20 TB (disk3):
+        icon: mdi-harddisk
+        description: Pool hard drive (WD Elements over USB), joined 2026-12-04
         widget:
           type: glances
           url: http://192.168.4.50:61208
@@ -401,25 +401,3 @@
             name: title
             label: detail
             limit: 5
-    - 20 TB disk check:
-        icon: mdi-harddisk-plus
-        href: https://rhaus.local/kb/storage-pool/#disk-check-tile-added-2026-12-01
-        target: _self
-        description: Burn-in of the new 20 TB (badblocks, then SMART long test). Remove this tile once the disk joins the pool
-        widget:
-          type: customapi
-          url: http://192.168.4.50:9205/status
-          refreshInterval: 60000
-          mappings:
-            - field:
-                burnin: tile_phase
-              label: Phase
-            - field:
-                burnin: tile_progress
-              label: Progress
-            - field:
-                burnin: tile_eta
-              label: ETA
-            - field:
-                burnin: tile_errors
-              label: Errors

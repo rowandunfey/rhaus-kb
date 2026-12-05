@@ -5,6 +5,9 @@ Things still to decide or find out, and the ones already settled. Filter for `Op
 
 | Status | Area | Question | Answer or next step |
 | --- | --- | --- | --- |
+| Open | Media | Set Radarr and Sonarr *Propers and Repacks* to **Do not Prefer** (TRaSH)? | Prefer and Upgrade let a score-5 REPACK beat a score-7800 DV release on 2026-12-05. See [Media](media.md#which-profile-to-pick) |
+| Open | Storage | Run the SMART long test on `disk3`? | Planned after the burn-in but not run. About 35 h; safe while the disk is in use |
+| Open | Music | Delete the old `Roon Database Backups` folder in `media/music`? | Backups moved to `/mnt/storage/backup/roon` on 2026-12-02; the old copy is still there (2026-12-05) |
 | Open | Backups | Off-site copy of the backups and the photo archive | Backblaze B2. Rowan to set up the account |
 | Open | Backups | Encrypted backup of the secrets folder | Waiting on a password manager (Rowan uses Bitwarden) |
 | Open | Server | Replace the bad memory stick? (optional) | One of four identical 16 GB SO-DIMMs. Needs sticks pulled one at a time at the P50. Until then `memtest=17` reserves the bad cell at every boot. See [Storage pool design](storage-pool.md#bit-flips-seen-2026-11-30) |

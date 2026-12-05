@@ -4,6 +4,9 @@ Every change to the setup, newest first. Sort by a column or filter, for example
 
 | Date | Area | Change |
 | --- | --- | --- |
+| 2026-12-05 | Media | Radarr's built-in **Ultra-HD** profile deleted: it allowed 2160p remuxes with no custom format scores, and grabbed six remuxes (393 GB, three of them NAHOM "BDRemux" x265 re-encodes). Those six cancelled and blocklisted; seven movies and the Dune and Bourne collections moved to **UHD Bluray + WEB**; searched again. New grabs: 2160p Blu-ray encodes with Dolby Vision, 15 to 47 GB. See [Which profile to pick](media.md#which-profile-to-pick). [Details](#d-radarr-ultrahd) |
+| 2026-12-05 | Server | Health scan: all clear. No kernel or failed-unit errors, 13/13 guests running and backed up, every app answers through Caddy, SMART passed on every disk (CRC counts unchanged: AKIRA 8, slow2 2). Still open: nic2 has no link (2.5 GbE switch due), VM 102 has no guest agent, old `Roon Database Backups` folder still in `media/music`, no SMART long test on `disk3` |
+| 2026-12-04 | Storage | 20 TB burn-in **passed**: badblocks write and verify finished 03:36 after 80 h 27 min, 0 bad blocks, 0 reallocated, pending or CRC. Formatted and added to `/mnt/slow` as `disk3` (pool now 25 TB). Disk check tile removed. The planned SMART long test was not run. See [Storage pool design](storage-pool.md#drives) |
 | 2026-12-03 | Music | Album Scout 0.43.0: **share links**. "Share link" on a playlist makes a 7-day link a friend outside the home can open to download its zip, through a Cloudflare quick tunnel that runs only while a link is live (`cloudflared` in `~/.local/bin` on musicworker, no router ports). `[share] enabled = true` in Album Scout's config.toml (backup `config.toml.bak-share-20261203`). See [Music](music.md#share-links) |
 | 2026-12-02 | Music | Album Scout 0.42.0: **playlists**. Paste a public Apple Music playlist link; songs in the library are used as they are, the rest come from Soulseek, and the result downloads as a zip. Nothing goes into the library. First test: 67 songs, 19 from the library, 44 downloaded, 4 not found. Deployed from branch `claude/project-thread-9auhsq` (PR #1). See [Music](music.md#album-scout-playlists) |
 | 2026-12-02 | Dashboard | Dashboard tidy: three Status tiles (Backups tiles merged), new **Performance** tab with live Glances graphs and a Guest load list, quick launch, one Admin row of links. Glances on the P50 (port 61208). See [Performance graphs](server.md#performance-graphs). [Details](#d-dashboard-tidy) |
@@ -64,6 +67,11 @@ Every change to the setup, newest first. Sort by a column or filter, for example
 | 2026-11-27 | Storage | WD My Passport 4 TB wiped and formatted ext4 `server-data` for the P50 |
 
 ## Details
+
+<a id="d-radarr-ultrahd"></a>
+
+??? note "2026-12-05: Radarr Ultra-HD profile removed, remuxes re-grabbed"
+    Seven of nine movies were on Radarr's built-in **Ultra-HD** profile (id 5), probably because the Add Movie dialog remembered it. Recyclarr doesn't manage built-in profiles, so it had no custom format scores and allowed Remux-2160p. At 01:15 to 01:19 UTC it grabbed six remuxes, 51 to 107 GB each, 393 GB in all: Arrival (FGT, matched LQ), Dune (SGF), the three Bourne films (NAHOM "BDRemux ... Ita.Eng.x265", re-encodes) and Warfare (CiNEPHiLES). With Rowan's go: removed from the queue and SABnzbd with blocklist (Arrival had finished downloading and was unpacking; unrar stopped and its 57 GB deleted by hand); all seven Ultra-HD movies, and the Dune and Bourne collections, moved to UHD Bluray + WEB; profile 5 deleted; MoviesSearch run. New grabs: Arrival W4NK3R DV DTS-HD MA 15 GB (5800), Dune Part One REPACK2 W4NK3R DV TrueHD Atmos 47 GB (8306), Bourne Identity MainFrame DV DTS:X 17.8 GB (7800), Ultimatum MainFrame DV DTS:X 21 GB (7800), Warfare MainFrame DV TrueHD Atmos 26.4 GB (8300). Supremacy first grabbed an EMERALD REPACK x265 with no HDR or DV tags (score 5) because *Propers and Repacks* is set to Prefer and Upgrade; cancelled, blocklisted, and the MainFrame DV DTS:X release (23.4 GB, 7800) grabbed instead.
 
 <a id="d-dashboard-tidy"></a>
 

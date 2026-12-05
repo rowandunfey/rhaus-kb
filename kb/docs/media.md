@@ -19,6 +19,21 @@ Prowlarr finds releases, Radarr (movies) and Sonarr (TV) pick them, SABnzbd down
 
 Versions and counts: [Apps (live)](live/apps.md).
 
+## Which profile to pick { #which-profile-to-pick }
+
+Pick the profile in Radarr's **Add Movie** dialog. Radarr remembers the last one you used, per browser, so set it once on each device.
+
+| Profile | When | Why |
+| --- | --- | --- |
+| **UHD Bluray + WEB** | Default for every movie | 4K WEB-DLs and 4K Blu-ray encodes, no 2160p remuxes. WEB-DLs carry Dolby Vision profile 5 or 8, which the Apple TV plays as real Dolby Vision. Usually 15 to 35 GB |
+| Remux + WEB 2160p | Only when you want the full disc | UHD remuxes are 50 to 100 GB and usually carry Dolby Vision profile 7 (dual layer), which the Apple TV plays as HDR10. Paris, Texas is on it on purpose |
+| Any, SD, HD-720p, HD-1080p, HD - 720p/1080p | Avoid | Radarr's built-in profiles. Recyclarr doesn't manage them, so no custom format scores: nothing blocks LQ, upscaled or fake-remux releases and nothing prefers Dolby Vision or Atmos |
+
+Recyclarr manages only **UHD Bluray + WEB** (id 7) and **Remux + WEB 2160p** (id 8) in Radarr. The built-in **Ultra-HD** profile was deleted on 2026-12-05 after it let six remuxes through. See [History](#history).
+
+!!! note "Repacks beat custom format scores"
+    Radarr's *Propers and Repacks* setting is **Prefer and Upgrade** (Settings, Media Management). A REPACK wins over a higher-scoring release, so on 2026-12-05 an untagged x265 REPACK (score 5) beat a Dolby Vision DTS:X encode (score 7800) and had to be swapped by hand. TRaSH recommends **Do not Prefer**, which lets the Repack/Proper custom formats (+5 to +7) decide instead. Not changed yet; Rowan to decide.
+
 ## Quality profiles
 
 Rowan's rule: accept any quality, prefer the best available, and upgrade when something better appears.
@@ -29,8 +44,8 @@ Rowan's rule: accept any quality, prefer the best available, and upgrade when so
 | App | Profile | Used for | Qualities, best first | Upgrades until |
 | --- | --- | --- | --- | --- |
 | Sonarr | WEB-2160p | Every series | Bluray-2160p > WEB 2160p > HDTV-2160p > Bluray-1080p > WEB 1080p > HDTV-1080p > 720p (Bluray, WEB, HDTV) > 576p/480p > DVD > SDTV. No remuxes | Bluray-2160p |
-| Radarr | Remux + WEB 2160p | | Remux-2160p > WEB 2160p > Bluray-2160p > HDTV-2160p > Remux-1080p > Bluray-1080p > WEB 1080p > HDTV-1080p > 720p > 576p/480p > DVD | Remux-2160p |
-| Radarr | UHD Bluray + WEB | | Bluray-2160p > WEB 2160p > HDTV-2160p > Remux-1080p > Bluray-1080p > WEB 1080p > HDTV-1080p > 720p > 576p/480p > DVD | Bluray-2160p |
+| Radarr | Remux + WEB 2160p | Only full-disc picks (Paris, Texas) | Remux-2160p > WEB 2160p > Bluray-2160p > HDTV-2160p > Remux-1080p > Bluray-1080p > WEB 1080p > HDTV-1080p > 720p > 576p/480p > DVD | Remux-2160p |
+| Radarr | UHD Bluray + WEB | Every other movie (default) | Bluray-2160p > WEB 2160p > HDTV-2160p > Remux-1080p > Bluray-1080p > WEB 1080p > HDTV-1080p > 720p > 576p/480p > DVD | Bluray-2160p |
 
 - Minimum custom format score is 0.
 - The TRaSH "unwanted" formats still block a release: LQ, upscaled, BR-DISK, extras, bad dual groups, AV1, wrong language.
@@ -48,6 +63,7 @@ Rowan's rule: accept any quality, prefer the best available, and upgrade when so
 ??? abstract "Dated changes to the media stack (newest first). Full details are in the [Changelog](changelog.md)."
     | Date | Change |
     | --- | --- |
+    | 2026-12-05 | Built-in Radarr profile **Ultra-HD** deleted. Seven movies (and the Dune and Bourne collections) moved to UHD Bluray + WEB. Six remux grabs on Ultra-HD (393 GB) cancelled, blocklisted and searched again; all six re-grabbed as 2160p Blu-ray encodes with Dolby Vision (15 to 47 GB). [Which profile to pick](#which-profile-to-pick) added. |
     | 2026-11-30 | SABnzbd `music` category added for Lidarr. |
     | 2026-11-29 | Sonarr, Radarr, Prowlarr and SABnzbd no longer ask for a login at home. See [Access](access.md#app-logins-on-the-home-network). Checked: SABnzbd uses 80 connections. |
     | 2026-11-28 | Quality profiles opened up to any quality. Before, Sonarr allowed WEB 2160p only, so shows with no 4K release (Fargo S1-S4, Patriot S1E1-2) were rejected with "is not wanted in profile". |

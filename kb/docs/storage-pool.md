@@ -17,13 +17,13 @@ Every wipe or config change needs Rowan's OK, and a drive is only wiped once [St
 | `fast3` | AKIRA, Samsung 850 EVO SSD (serial S21HNXAG549296V) | 500 GB | SSD landing | USB (Sabrent), later the enclosure | `/mnt/disks/fast3` | In use |
 | WD | WD My Passport (WD40NMZW, serial WD-WX51D38KU61U) | 4 TB | Hard drive | USB 3.0 for life (port on the drive's board) | `/mnt/storage`, branch `/mnt/storage/data` | In use. Also holds the backups, outside the pool |
 | `slow2` | LaCie Porsche Mobile (Seagate ST2000LM007, serial WDZ4J7DZ) | 2 TB | Hard drive | USB | `/mnt/disks/slow2` | In use |
-| `disk3` | WD Elements 20 TB (WD200EDGZ, serial V4G42LYC) | 20 TB | Hard drive | Hub on the Thunderbolt port, later the enclosure | | Burn-in running. See [Disk check](#disk-check-tile-added-2026-12-01) |
+| `disk3` | WD Elements 20 TB (WD200EDGZ, serial V4G42LYC) | 20 TB | Hard drive | Hub on the Thunderbolt port, later the enclosure | `/mnt/disks/disk3`, branch `/mnt/disks/disk3/data` | In use since 2026-12-04. Burn-in passed, 0 bad blocks. No SMART long test yet |
 | `fast1` | Old Windows SATA SSD | 500 GB | SSD landing | Internal 2.5-inch bay | | Planned (Phase 1) |
 | `fast2` | Samsung 950 PRO NVMe | 512 GB | SSD landing | Internal M.2 | | Planned. Needs Rowan's OK to wipe |
 | parity | Second 20 TB, if bought | 20 TB | SnapRAID parity | Enclosure | | Decision for Rowan |
 | | Micron 2450 NVMe | 512 GB | Not in the pool | Internal M.2 | | Proxmox boot and guest disks |
 
-Sizes now: `/mnt/slow` 5.4 TB, `/mnt/pool` 5.9 TB. Live free space per branch is on the [live Server page](live/server.md#storage-pool).
+Sizes now (2026-12-05): `/mnt/slow` 24 TB, `/mnt/pool` 25 TB, 22 TB free. Live free space per branch is on the [live Server page](live/server.md#storage-pool).
 
 ## How it's built
 
@@ -126,7 +126,7 @@ Both read **`http://192.168.4.50:9205/status`** (home network only, no login), s
 
 ### Disk check tile { #disk-check-tile-added-2026-12-01 }
 
-The **20 TB disk check** tile (Performance tab) follows a new drive's burn-in before it joins the pool. It refreshes every 60 seconds.
+Not in use since 2026-12-04: `BURNIN_JOBS = []` and the tile removed. The **20 TB disk check** tile (Performance tab) followed a new drive's burn-in before it joins the pool. It refreshes every 60 seconds.
 
 | Field | Shows |
 | --- | --- |
@@ -163,7 +163,7 @@ The data is the `burnin` part of the same `pool-transfers.py` JSON. Every 30 sec
 
 | Step | Needs | Status |
 | --- | --- | --- |
-| 20 TB joins as `disk3` | Burn-in and SMART long test pass | Running, about Sat 5 Dec |
+| 20 TB joins as `disk3` | Burn-in passes | Done 2026-12-04 (0 bad blocks). SMART long test (about 35 h) still to run |
 | Old Windows SSD into the internal bay as `fast1` | Bracket check (Rowan, at the P50; a 7 mm SATA bracket is a cheap part if it's missing). OK to wipe (already archived) | Waiting |
 | Samsung 950 PRO as `fast2` | Rowan's OK to wipe (archived, second copy on the T7 still pending) | Waiting |
 | Enclosure on the Thunderbolt 3 / USB-C port | Purchase. Keeps the big drives off the USB 3.0 bus the WD uses | Planned |
@@ -233,6 +233,7 @@ The data is the `burnin` part of the same `pool-transfers.py` JSON. Every 30 sec
 ??? abstract "Dated changes to the pool, newest first. Full details are in the [Changelog](changelog.md)."
     | Date | Change |
     | --- | --- |
+    | 2026-12-04 | 20 TB burn-in passed (80 h 27 min, 0 bad blocks); added to `/mnt/slow` as `disk3`. Disk check tile removed. |
     | 2026-12-02 | Pool transfers, Pool jobs and disk check tiles moved to the dashboard's Performance tab. Per-guest load added to the `pool-transfers.py` JSON. |
     | 2026-12-01 | 20 TB burn-in started (2026-11-30 19:09 Eastern); disk check tile added. Powered hub on the Thunderbolt port. |
     | 2026-11-30 | LaCie added as `slow2`. Music moved into the pool. NFS view added. Bit flips traced to RAM; `memtest=17` set. Transfer monitor added. |

@@ -26,20 +26,15 @@ LINGER = 10.0           # keep a job listed this long after it goes quiet
 MB = 1e6
 
 # Pool disks: label -> mount point of the branch filesystem
-BRANCHES = {"SSD (fast3)": "/mnt/disks/fast3", "WD 4 TB": "/mnt/storage", "LaCie 2 TB (slow2)": "/mnt/disks/slow2"}
+BRANCHES = {"SSD (fast3)": "/mnt/disks/fast3", "WD 4 TB": "/mnt/storage", "LaCie 2 TB (slow2)": "/mnt/disks/slow2",
+            "WD 20 TB (disk3)": "/mnt/disks/disk3"}
 # FUSE mounts on top of the branches; files open through them count as pool files
 FUSE = ["/mnt/pool", "/mnt/slow", "/srv/pool-nfs"]
 
 # Disk burn-in checks shown on the dashboard ("burnin" / "burnins" in the JSON).
 # To repoint for a new drive, change or add an entry; to remove, make the list empty.
 # disk: by-id path (stable across sdX renames); log: badblocks -s output file.
-BURNIN_JOBS = [
-    {"name": "20 TB disk check",
-     "disk": "/dev/disk/by-id/ata-WDC_WD200EDGZ-11CNKA0_V4G42LYC",
-     "log": "/root/20tb-badblocks.log",
-     "badlist": "/root/20tb-badblocks-bad.txt",
-     "unit": "rhaus-burnin-20tb.service"},
-]
+BURNIN_JOBS = []   # 20 TB (V4G42LYC) burn-in passed 2026-12-04; add an entry here for the next new drive
 BURNIN_EVERY = 30       # seconds between burn-in updates
 SMART_EVERY = 600       # seconds between smartctl polls
 TZ_NAME = "America/New_York"

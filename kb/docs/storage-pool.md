@@ -14,16 +14,28 @@ Every wipe or config change needs Rowan's OK, and a drive is only wiped once [St
 
 | Branch | Drive | Size | Tier | Connection | Mounted at | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `fast3` | AKIRA, Samsung 850 EVO SSD (serial S21HNXAG549296V) | 500 GB | SSD landing | USB (Sabrent), later the enclosure | `/mnt/disks/fast3` | In use |
+| `fast3` | AKIRA, Samsung 850 EVO SSD (serial S21HNXAG549296V) | 500 GB | SSD landing | Powered hub on the Thunderbolt port (Sabrent adapter), later the enclosure | `/mnt/disks/fast3` | In use |
 | WD | WD My Passport (WD40NMZW, serial WD-WX51D38KU61U) | 4 TB | Hard drive | USB 3.0 for life (port on the drive's board) | `/mnt/storage`, branch `/mnt/storage/data` | In use. Also holds the backups, outside the pool |
-| `slow2` | LaCie Porsche Mobile (Seagate ST2000LM007, serial WDZ4J7DZ) | 2 TB | Hard drive | USB | `/mnt/disks/slow2` | In use |
-| `disk3` | WD Elements 20 TB (WD200EDGZ, serial V4G42LYC) | 20 TB | Hard drive | Hub on the Thunderbolt port, later the enclosure | `/mnt/disks/disk3`, branch `/mnt/disks/disk3/data` | In use since 2026-12-04. Burn-in passed, 0 bad blocks. No SMART long test yet |
+| `slow2` | LaCie Porsche Mobile (Seagate ST2000LM007, serial WDZ4J7DZ) | 2 TB | Hard drive | Powered hub on the Thunderbolt port | `/mnt/disks/slow2` | In use |
+| `disk3` | WD Elements 20 TB (WD200EDGZ, serial V4G42LYC) | 20 TB | Hard drive | USB-A port (shares the 5 Gbps USB bus with the WD), later the enclosure once shucked | `/mnt/disks/disk3`, branch `/mnt/disks/disk3/data` | In use since 2026-12-04. Burn-in passed (0 bad blocks), short self-test passed. SMART long test skipped (Rowan's choice) |
 | `fast1` | Old Windows SATA SSD | 500 GB | SSD landing | Internal 2.5-inch bay | | Planned (Phase 1) |
 | `fast2` | Samsung 950 PRO NVMe | 512 GB | SSD landing | Internal M.2 | | Planned. Needs Rowan's OK to wipe |
 | parity | Second 20 TB, if bought | 20 TB | SnapRAID parity | Enclosure | | Decision for Rowan |
 | | Micron 2450 NVMe | 512 GB | Not in the pool | Internal M.2 | | Proxmox boot and guest disks |
 
 Sizes now (2026-12-05): `/mnt/slow` 24 TB, `/mnt/pool` 25 TB, 22 TB free. Live free space per branch is on the [live Server page](live/server.md#storage-pool).
+
+??? info "How `disk3` was added (2026-12-04)"
+    | Step | Detail |
+    | --- | --- |
+    | Checks | badblocks "Pass completed, 0 bad blocks found. (0/0/0 errors)", empty bad-block list, SMART short test passed at 83 h, reallocated, pending, uncorrectable and CRC all 0. Snapshots: `/root/20tb-smart-before-burnin.txt` and `/root/20tb-smart-after-burnin.txt` on the P50 |
+    | Format | GPT, one partition (name `disk3`), ext4 `-m 0 -T largefile`, label `disk3`, UUID `d9619f3f-9efd-47f3-86b4-18d2eef517c0`. 512-byte logical sectors, so it reads the same after shucking |
+    | Mount | `/mnt/disks/disk3` by UUID with `noatime,nofail,x-systemd.device-timeout=10s`. The mount point folder is immutable. Branch folder `data/`, owned 100000:100000, mode 775 |
+    | Pool | Added to `/mnt/slow` live through the mergerfs control file (no remount, no guest restarts), and in `/etc/fstab` with `x-systemd.after=mnt-disks-disk3.mount` (backup `/etc/fstab.bak-disk3-20261204`). `/mnt/pool` and `/srv/pool-nfs` grew with it, from 5.9 TB to 25 TB |
+    | Check | A 200 MB test file written through `/mnt/slow` landed on `disk3` (most free space) and read back from disk with the same MD5 |
+    | Monitor | `pool-transfers.py` lists it as "WD 20 TB (disk3)"; `BURNIN_JOBS` emptied (backup `.bak-disk3-20261204`) |
+
+    New hard-drive writes now go to `disk3` until the drives even out, because `/mnt/slow` uses most-free-space. Existing files stay where they are.
 
 ## How it's built
 
@@ -42,7 +54,7 @@ There are two mergerfs pools, plus a third view for NFS:
 /mnt/slow ──────────────────────────────┘
    └─ /mnt/storage/data       WD 4 TB    ┐
       /mnt/disks/slow2/data   LaCie      ├─ /mnt/slow   (hard drives only, create=mfs)
-      /mnt/disks/disk3/data   20 TB      ┘  (after burn-in)
+      /mnt/disks/disk3/data   20 TB      ┘
 
 /mnt/storage/backup   vzdump + host config backups, directly on the WD, not in any pool
 ```
@@ -163,7 +175,7 @@ The data is the `burnin` part of the same `pool-transfers.py` JSON. Every 30 sec
 
 | Step | Needs | Status |
 | --- | --- | --- |
-| 20 TB joins as `disk3` | Burn-in passes | Done 2026-12-04 (0 bad blocks). SMART long test (about 35 h) still to run |
+| 20 TB joins as `disk3` | Burn-in passes | Done 2026-12-04 (0 bad blocks). SMART long test skipped (Rowan's choice, 2026-12-03) |
 | Old Windows SSD into the internal bay as `fast1` | Bracket check (Rowan, at the P50; a 7 mm SATA bracket is a cheap part if it's missing). OK to wipe (already archived) | Waiting |
 | Samsung 950 PRO as `fast2` | Rowan's OK to wipe (archived, second copy on the T7 still pending) | Waiting |
 | Enclosure on the Thunderbolt 3 / USB-C port | Purchase. Keeps the big drives off the USB 3.0 bus the WD uses | Planned |
@@ -206,7 +218,7 @@ The data is the `burnin` part of the same `pool-transfers.py` JSON. Every 30 sec
     | --- | --- |
     | WD My Passport 4 TB | 985 GB used on 2026-11-29: movies 116 GB, TV 740 GB, backups 130 GB, `usenet` under 1 MB (the SSD tier held another 55 GB of TV). SMART passed, 0 reallocated or pending sectors. SMR drive with the USB port on its board, so it can't go in an enclosure |
     | LaCie | Was passed through whole to the Roon VM (USB ID 059f:1070), exFAT "EversoloHDD", 294 GB used. Inside: LaCie P9223 enclosure |
-    | USB | One USB 3.0 controller (5 Gbps) shared by every USB-A port. The WD, the LaCie and AKIRA are all on it |
+    | USB | One USB 3.0 controller (5 Gbps) shared by every USB-A port. Since 2026-12-01 the WD 4 TB, the 20 TB and the 2.5G network adapter are on it; the LaCie and AKIRA moved to the hub on the Thunderbolt port |
     | SATA | Intel AHCI, two ports (`ata1`, `ata2`), both empty. One feeds the 2.5-inch bay |
     | Thunderbolt 3 | One TB3/USB-C port on its own controller (Intel Alpine Ridge DSL6340). It appears on the PCI bus only when something is plugged in, then gives its own 10 Gbps USB 3.1 bus. A powered 7-port hub sits on it for the portable drives (confirmed 2026-12-01) |
     | Micron 2450 NVMe | 348 GB thin pool, 30.4% used. Guest disks have plenty of room |

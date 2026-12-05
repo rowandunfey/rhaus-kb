@@ -70,11 +70,22 @@ Glances runs on the P50 as `glances.service`, in its own Python folder at `/opt/
 | The first reading after a page load is a silly spike (once "35 Tbit/s") | Harmless. It settles on the next sample |
 | Remove Glances | `systemctl disable --now glances`, delete `/opt/glances` and `/etc/systemd/system/glances.service`, and remove the Host and Disks groups and the `glances` header widget from the Homepage config |
 
+## Ports and connections
+
+| Port | What's on it | Notes |
+| --- | --- | --- |
+| Built-in 1 GbE (`nic0`, Intel I219-LM) | The P50's network: bridge `vmbr0`, 192.168.4.50 | In use |
+| USB-A (Intel USB 3.0 controller, 5 Gbps shared) | WD My Passport 4 TB, WD Elements 20 TB (`disk3`), 2.5G network adapter | Every USB-A port shares one 5 Gbps controller |
+| USB-C / Thunderbolt 3 (Intel Alpine Ridge, its own 10 Gbps USB bus) | Powered 7-port hub (Realtek RTS5411): LaCie (`slow2`) and AKIRA (`fast3`) | The controller only appears on the PCI bus while something is plugged in. One harmless PCIe (AER) message when the hub was first plugged in, none since |
+
+**2.5G adapter (prepared 2026-12-01, not in use yet):** Realtek RTL8156B USB adapter (`0bda:8156`, driver `r8152`, built into the kernel). It is named `nic2` by MAC (`/usr/local/lib/systemd/network/50-rhaus-nic2.link`; `nic1` was already reserved by the Proxmox installer for the Wi-Fi). `/etc/network/interfaces` has `auto nic2` / `iface nic2 inet manual`: no IP and not in a bridge (backup `interfaces.bak-2g5-20261201`). USB power-saving is kept off by `/etc/udev/rules.d/70-rhaus-usb-nic-power.rules`. Next step, once it's cabled to the 2.5G switch: move `vmbr0` from `nic0` to `nic2`, keeping the IP and MAC, with an automatic 5-minute rollback and a boot-time fallback to `nic0`.
+
 ## Known gaps
 
 | Gap | Effect | Next step |
 | --- | --- | --- |
 | One bad RAM cell | The boot option `memtest=17` tests memory on every boot and reserves the bad cell. Boots take about 1.5 minutes longer | Optional: find and replace the stick. See [Storage pool design](storage-pool.md#bit-flips-seen-2026-11-30) |
+| VM 101's shutdown can hang at the very end | On 2026-12-01 its guest agent shutdown timed out after the guest had finished shutting down (disks already unmounted), so it was stopped with `qm stop` | Watch at the next shutdown; stop it once the console shows local filesystems stopped |
 | No QEMU guest agent on VM 102 | Its config has no `agent` line, so the status check can't see its failed services | Add the agent |
 | All backups are on the WD inside the P50 | They don't cover losing the whole machine | Backblaze B2 offsite copy |
 
@@ -83,7 +94,9 @@ Glances runs on the P50 as `glances.service`, in its own Python folder at `/opt/
 ??? abstract "Dated changes to the server (newest first). Full details are in the [Changelog](changelog.md)."
     | Date | Change |
     | --- | --- |
+    | 2026-12-04 | 20 TB joined the pool as `disk3` (USB-A). |
     | 2026-12-02 | Glances installed for the dashboard's Performance tab. |
+    | 2026-12-01 | Powered hub on the Thunderbolt port; LaCie and AKIRA moved onto it. 2.5G USB adapter prepared as `nic2` (not in use yet). |
     | 2026-11-30 | Bad RAM cell found with `memtest=17` and reserved at every boot. LXC 112 lidarr created. VM 101's USB passthrough of the LaCie removed (the LaCie joined the pool as `slow2`); Roon and musicworker switched to NFS from the P50. |
     | 2026-11-29 | LXC 111 pihole-backup created. VM 102 checked: still no guest agent. |
     | 2026-11-28 | Boot order set: Roon before musicworker with a 60 s delay. LXC 110 rhaus created. Nightly backups and the pool mover set up. |

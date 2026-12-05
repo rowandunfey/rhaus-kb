@@ -74,11 +74,17 @@ Glances runs on the P50 as `glances.service`, in its own Python folder at `/opt/
 
 | Port | What's on it | Notes |
 | --- | --- | --- |
-| Built-in 1 GbE (`nic0`, Intel I219-LM) | The P50's network: bridge `vmbr0`, 192.168.4.50 | In use |
-| USB-A (Intel USB 3.0 controller, 5 Gbps shared) | WD My Passport 4 TB, WD Elements 20 TB (`disk3`), 2.5G network adapter | Every USB-A port shares one 5 Gbps controller |
+| 2.5G USB adapter (`nic2`, Realtek RTL8156B) on a USB-A port | The P50's network since 2026-12-05: the only port of bridge `vmbr0`, 192.168.4.50, 2.5 Gb/s to the 2.5G switch | In use |
+| Built-in 1 GbE (`nic0`, Intel I219-LM) | Spare. Still cabled to the 2.5G switch, not in the bridge | Taken back into `vmbr0` at boot only if `nic2` has no link (see below) |
+| USB-A (Intel USB 3.0 controller, 5 Gbps shared) | WD My Passport 4 TB, WD Elements 20 TB (`disk3`), the 2.5G network adapter | Every USB-A port shares one 5 Gbps controller |
 | USB-C / Thunderbolt 3 (Intel Alpine Ridge, its own 10 Gbps USB bus) | Powered 7-port hub (Realtek RTS5411): LaCie (`slow2`) and AKIRA (`fast3`) | The controller only appears on the PCI bus while something is plugged in. One harmless PCIe (AER) message when the hub was first plugged in, none since |
 
-**2.5G adapter (prepared 2026-12-01, not in use yet):** Realtek RTL8156B USB adapter (`0bda:8156`, driver `r8152`, built into the kernel). It is named `nic2` by MAC (`/usr/local/lib/systemd/network/50-rhaus-nic2.link`; `nic1` was already reserved by the Proxmox installer for the Wi-Fi). `/etc/network/interfaces` has `auto nic2` / `iface nic2 inet manual`: no IP and not in a bridge (backup `interfaces.bak-2g5-20261201`). USB power-saving is kept off by `/etc/udev/rules.d/70-rhaus-usb-nic-power.rules`. Next step, once it's cabled to the 2.5G switch: move `vmbr0` from `nic0` to `nic2`, keeping the IP and MAC, with an automatic 5-minute rollback and a boot-time fallback to `nic0`.
+**2.5G network (since 2026-12-05).** The adapter is a Realtek RTL8156B (`0bda:8156`, driver `r8152`, built into the kernel), named `nic2` by MAC in `/usr/local/lib/systemd/network/50-rhaus-nic2.link` (`nic1` was already reserved by the Proxmox installer for the Wi-Fi). USB power-saving is kept off by `/etc/udev/rules.d/70-rhaus-usb-nic-power.rules`, because these chips drop their link when suspended.
+
+- `/etc/network/interfaces`: `vmbr0` has `bridge-ports nic2` and `hwaddress 50:7b:9d:fa:87:67` (the built-in port's MAC), so the P50 kept its IP and MAC and the eero sees the same device. `nic0` stays as `iface nic0 inet manual`. Backup: `/etc/network/interfaces.bak-before-nic2-switch-20261205`.
+- **Boot fallback:** `rhaus-net-fallback.service` runs `/usr/local/sbin/rhaus-net-fallback.sh` after networking starts. If `nic2` has no link within 90 seconds, it adds `nic0` to `vmbr0` (runtime only, the file is not changed) and logs it: `journalctl -t rhaus-net-fallback`. Not yet tested with a reboot.
+- **Back to the built-in port by hand:** `cp /etc/network/interfaces.bak-before-nic2-switch-20261205 /etc/network/interfaces && ifreload -a`, from the P50's console if the network is down.
+- **Lesson from the swap:** the P50 was unreachable for about 50 minutes (14:41 to 15:32 Eastern) because the built-in port was unplugged before the bridge was moved. The order is: cable the new port, move the bridge (with a timed rollback), and only then unplug the old one.
 
 ## Known gaps
 
@@ -94,6 +100,7 @@ Glances runs on the P50 as `glances.service`, in its own Python folder at `/opt/
 ??? abstract "Dated changes to the server (newest first). Full details are in the [Changelog](changelog.md)."
     | Date | Change |
     | --- | --- |
+    | 2026-12-05 | Network moved to the 2.5G adapter (`nic2`, 2.5 Gb/s); built-in port kept as a boot-time fallback. About 50 minutes offline during the cable swap. |
     | 2026-12-04 | 20 TB joined the pool as `disk3` (USB-A). |
     | 2026-12-02 | Glances installed for the dashboard's Performance tab. |
     | 2026-12-01 | Powered hub on the Thunderbolt port; LaCie and AKIRA moved onto it. 2.5G USB adapter prepared as `nic2` (not in use yet). |

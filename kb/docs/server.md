@@ -75,7 +75,7 @@ Glances runs on the P50 as `glances.service`, in its own Python folder at `/opt/
 | Port | What's on it | Notes |
 | --- | --- | --- |
 | 2.5G USB adapter (`nic2`, Realtek RTL8156B) on a USB-A port | The P50's network since 2026-12-05: the only port of bridge `vmbr0`, 192.168.4.50, 2.5 Gb/s to the 2.5G switch | In use |
-| Built-in 1 GbE (`nic0`, Intel I219-LM) | Spare. Still cabled to the 2.5G switch, not in the bridge | Taken back into `vmbr0` at boot only if `nic2` has no link (see below) |
+| Built-in 1 GbE (`nic0`, Intel I219-LM) | Spare. Still cabled to the 2.5G switch, not in the bridge, and kept down (it has the same MAC as the bridge, so leaving it up confuses the switch) | Taken back into `vmbr0` at boot only if `nic2` has no link (see below) |
 | USB-A (Intel USB 3.0 controller, 5 Gbps shared) | WD My Passport 4 TB, WD Elements 20 TB (`disk3`), the 2.5G network adapter | Every USB-A port shares one 5 Gbps controller |
 | USB-C / Thunderbolt 3 (Intel Alpine Ridge, its own 10 Gbps USB bus) | Powered 7-port hub (Realtek RTS5411): LaCie (`slow2`) and AKIRA (`fast3`) | The controller only appears on the PCI bus while something is plugged in. One harmless PCIe (AER) message when the hub was first plugged in, none since |
 

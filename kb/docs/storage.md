@@ -29,7 +29,7 @@ Click a heading to sort. Type in the box to filter, for example `P50`, `pool` or
 ??? info "Drive details: serials, contents, quirks"
     | Drive | Details |
     | --- | --- |
-    | Samsung 950 PRO NVMe | Serial S2GMNXAH301687F. NTFS, 319 GB used. Its 1,336 unique files (29.9 GB, mostly 335 Pentax raws from 2016-17) are on D: and the P50 copy, checked by SHA-256 on both. Reusing it as pool `fast2` needs Rowan's OK. See the [report](archive/p50-oldwin-nvme-report.md) |
+    | Samsung 950 PRO NVMe | Serial S2GMNXAH301687F. NTFS, 319 GB used. Its 1,336 unique files (29.9 GB, mostly 335 Pentax raws from 2016-17) are on D: and the P50 copy, checked by SHA-256 on both. Wiped 2026-12-06 with Rowan's OK; now SABnzbd's download disk (not on the T7 at the time). See the [report](archive/p50-oldwin-nvme-report.md) |
     | WD My Passport 4 TB | ext4 label `server-data`, mounted by UUID at `/mnt/storage` (the `sdX` letter changes between boots). Its data folder is the hard-drive half of the pool. Backups are at `/mnt/storage/backup`, outside the pool |
     | LaCie Porsche Mobile | Seagate ST2000LM007, serial WDZ4J7DZ. ext4 at `/mnt/disks/slow2`. Its music was copied to the pool and verified before the wipe |
     | AKIRA | Old Mac system drive, about 2014 to 2017. 77,040 unique files (59.6 GB) archived, then formatted ext4 `fast3` |

@@ -19,7 +19,7 @@ Every wipe or config change needs Rowan's OK, and a drive is only wiped once [St
 | `slow2` | LaCie Porsche Mobile (Seagate ST2000LM007, serial WDZ4J7DZ) | 2 TB | Hard drive | Powered hub on the Thunderbolt port | `/mnt/disks/slow2` | In use |
 | `disk3` | WD Elements 20 TB (WD200EDGZ, serial V4G42LYC) | 20 TB | Hard drive | USB-A port (shares the 5 Gbps USB bus with the WD), later the enclosure once shucked | `/mnt/disks/disk3`, branch `/mnt/disks/disk3/data` | In use since 2026-12-04. Burn-in passed (0 bad blocks), short self-test passed. SMART long test skipped (Rowan's choice) |
 | `fast1` | Old Windows SATA SSD | 500 GB | SSD landing | Internal 2.5-inch bay | | Planned (Phase 1) |
-| `fast2` | Samsung 950 PRO NVMe | 512 GB | SSD landing | Internal M.2 | | Planned. Needs Rowan's OK to wipe |
+| `scratch` | Samsung 950 PRO NVMe (old Windows drive) | 512 GB | Not in the pool: SABnzbd download folder | Internal M.2 | `/mnt/disks/scratch` (ext4, label `sabscratch`, UUID `d6989359-898c-4976-8556-d97bc11954e1`) | In use since 2026-12-06, wiped with Rowan's OK. Was planned as `fast2`. See [Media](media.md#unpacking-speed) |
 | parity | Second 20 TB, if bought | 20 TB | SnapRAID parity | Enclosure | | Decision for Rowan |
 | | Micron 2450 NVMe | 512 GB | Not in the pool | Internal M.2 | | Proxmox boot and guest disks |
 
@@ -49,7 +49,6 @@ There are two mergerfs pools, plus a third view for NFS:
 
 ```
 /mnt/disks/fast1/pool   500 GB SATA SSD  ┐  (planned)
-/mnt/disks/fast2/pool   950 PRO NVMe     │  (planned)
 /mnt/disks/fast3/pool   AKIRA            ├─ /mnt/pool   (SSDs first, create=ff)
 /mnt/slow ──────────────────────────────┘
    └─ /mnt/storage/data       WD 4 TB    ┐
@@ -57,6 +56,7 @@ There are two mergerfs pools, plus a third view for NFS:
       /mnt/disks/disk3/data   20 TB      ┘
 
 /mnt/storage/backup   vzdump + host config backups, directly on the WD, not in any pool
+/mnt/disks/scratch    950 PRO NVMe, SABnzbd incomplete downloads only, not in any pool
 ```
 
 Folders inside the pool: `media/movies`, `media/tv`, `media/music`, `usenet/incomplete`, `usenet/complete`. A Radarr or Sonarr import is a rename on the same SSD, so it's instant. SABnzbd is the only download client and its imports are moves, so hardlinks don't matter.
@@ -177,7 +177,7 @@ The data is the `burnin` part of the same `pool-transfers.py` JSON. Every 30 sec
 | --- | --- | --- |
 | 20 TB joins as `disk3` | Burn-in passes | Done 2026-12-04 (0 bad blocks). SMART long test skipped (Rowan's choice, 2026-12-03) |
 | Old Windows SSD into the internal bay as `fast1` | Bracket check (Rowan, at the P50; a 7 mm SATA bracket is a cheap part if it's missing). OK to wipe (already archived) | Waiting |
-| Samsung 950 PRO as `fast2` | Rowan's OK to wipe (archived, second copy on the T7 still pending) | Waiting |
+| Samsung 950 PRO as `fast2` | | Dropped 2026-12-06: it became SABnzbd's download disk instead |
 | Enclosure on the Thunderbolt 3 / USB-C port | Purchase. Keeps the big drives off the USB 3.0 bus the WD uses | Planned |
 | SnapRAID | A second 20 TB as parity | Decision for Rowan |
 | Install `snapraid` | Comes with SnapRAID | Not installed yet |
@@ -245,6 +245,7 @@ The data is the `burnin` part of the same `pool-transfers.py` JSON. Every 30 sec
 ??? abstract "Dated changes to the pool, newest first. Full details are in the [Changelog](changelog.md)."
     | Date | Change |
     | --- | --- |
+    | 2026-12-06 | Samsung 950 PRO NVMe wiped (Rowan's OK) and mounted at `/mnt/disks/scratch` for SABnzbd downloads, outside the pool. |
     | 2026-12-04 | 20 TB burn-in passed (80 h 27 min, 0 bad blocks); added to `/mnt/slow` as `disk3`. Disk check tile removed. |
     | 2026-12-02 | Pool transfers, Pool jobs and disk check tiles moved to the dashboard's Performance tab. Per-guest load added to the `pool-transfers.py` JSON. |
     | 2026-12-01 | 20 TB burn-in started (2026-11-30 19:09 Eastern); disk check tile added. Powered hub on the Thunderbolt port. |

@@ -10,7 +10,7 @@ Prowlarr finds releases, Radarr (movies) and Sonarr (TV) pick them, SABnzbd down
 | App | Address | Notes |
 | --- | --- | --- |
 | Prowlarr | http://192.168.4.27:9696 | Indexers DrunkenSlug and altHUB (Usenet). Apps: Radarr, Sonarr, Lidarr |
-| SABnzbd | http://192.168.4.39:7777 | Only download client (no torrents). LXC 104, 2 cores, 2 GB. Newshosting, SSL, 80 connections. Downloads to `/data/usenet`. Categories: movies, tv, music (for Lidarr). Direct Unpack on, downloads pause while unpacking. See [Unpacking speed](#unpacking-speed) |
+| SABnzbd | http://192.168.4.39:7777 | Only download client (no torrents). LXC 104, 2 cores, 4 GB. Newshosting, SSL, 80 connections. Downloads to `/data/usenet`. Categories: movies, tv, music (for Lidarr). Downloads go to its own NVMe. See [Download and unpacking speed](#unpacking-speed) |
 | Radarr | http://192.168.4.29:7878 | Root `/data/media/movies`. Connect "Jellyfin" tells Jellyfin to refresh after each import, upgrade, rename or delete |
 | Sonarr | http://192.168.4.38:8989 | Root `/data/media/tv`. Connect "Jellyfin" tells Jellyfin to refresh after each import, upgrade, rename or delete |
 | Lidarr | http://192.168.4.59:8686 | Music, LXC 112. Root `/data/media/music/artists`. See [Music](music.md#lidarr). Recyclarr doesn't manage it |
@@ -19,24 +19,24 @@ Prowlarr finds releases, Radarr (movies) and Sonarr (TV) pick them, SABnzbd down
 
 Versions and counts: [Apps (live)](live/apps.md).
 
-## Unpacking speed { #unpacking-speed }
+## Download and unpacking speed { #unpacking-speed }
 
-The limit is the disk, not the CPU. `/data/usenet` (incomplete and complete) lands on `fast3`, the AKIRA SSD on the USB hub, because the pool writes new files to the SSD first. Downloading, the par2 check, unrar and Radarr's import copy all read and write that one disk. It gets no TRIM over its USB bridge, so under steady writes it slows to about 40 MB/s at 99% busy.
+SABnzbd downloads to its own internal NVMe, then unpacks the finished movie into the pool. Since 2026-12-06 downloads peak at 200 to 227 MB/s. Before, everything ran on the USB SSD `fast3` and got 6 to 46 MB/s.
 
-| Setting (SABnzbd) | Value | Why |
+| What | Where or value | Why |
 | --- | --- | --- |
-| Direct Unpack | On (since 2026-12-05) | Unrar runs during the download, so little is left to do after it |
-| Pause downloading during post-processing | On (since 2026-12-05) | Unrar gets the SSD to itself instead of fighting 80 download connections |
-| par2 | par2cmdline-turbo 1.5.0 | Already the fast multi-core build |
-| ionice / nice | Empty | Not needed while downloads pause |
+| Incomplete downloads | Samsung 950 PRO NVMe, host `/mnt/disks/scratch/usenet/incomplete`, mounted in LXC 104 over `/data/usenet/incomplete` (`mp1`, `backup=0`) | Fast internal disk with TRIM. Mounted at the old path because each queued job stores its full folder path |
+| Complete (unpacked) | `/data/usenet/complete` in the pool, so on `fast3` | Radarr, Sonarr and Lidarr paths unchanged |
+| LXC 104 | 2 cores, 4 GB RAM (was 2 GB) | Room for the bigger cache |
+| Article cache | 2 GB (was 512 MB) | Rides over short disk stalls |
+| Direct Unpack | On | Unrar reads from the NVMe and writes to `fast3`, so it no longer competes with downloads. Tested off on 2026-12-06: no faster |
+| Pause downloading during post-processing | On | Kept from 2026-12-05 |
+| par2 | par2cmdline-turbo 1.5.0 | Fast multi-core build |
+| Server | Newshosting, SSL, 80 connections | Speed varies by server and article. Drops to about 50 MB/s with an idle disk come from Newshosting's side |
 
-Measured 2026-12-05: Arrival (13.7 GB) unpacked in 40 minutes (about 6 MB/s) with downloads running. Bourne Identity (17 GB) took 9 minutes (about 32 MB/s) with downloads paused. IO pressure on the P50 fell from about 85% to 40%. About 33 MB/s is still the ceiling, because unrar reads and writes the same USB SSD.
+Limits left: unpacking still writes into `fast3` (USB, no TRIM), so a big unpack can stall it for a minute or two. Radarr copies from `fast3` to the hard drives because they're different disks. The internet and the 2.5G link give about 215 MB/s raw.
 
-Download speed (checked 2026-12-06): the internet and the 2.5G link are not the limit (about 215 MB/s raw from the P50). SABnzbd swings between 6 and 46 MB/s because its 512 MB article cache fills while the USB SSD is busy, and Direct Unpack still writes to the SSD during downloads (the pause setting doesn't cover it). With the SSD quiet, downloads reached 60 to 70 MB/s. One server (Newshosting, 80 connections, SSL), CPU nearly idle.
-
-To undo: set both settings back to off in SABnzbd (Config > Switches). Backup `/root/.sabnzbd/sabnzbd.ini.bak-unpack-20261205` was taken just after the change.
-
-Not done yet (needs Rowan's choice): move SABnzbd's working folder off the USB SSD, either to the spare internal NVMe (old Windows Samsung 950 PRO, still holding an old Windows install) or to a volume on the main NVMe (about 255 GB free in local-lvm). Pointing `complete` at the same hard drive as `media/movies` would also let Radarr move files instead of copying them.
+Backups of the change: `/etc/fstab.bak-scratch-20261206` and `/root/104.conf.bak-nvme-20261206` on the P50, `/root/.sabnzbd/sabnzbd.ini.bak-nvme-20261206` and `sabnzbd.ini.bak-unpack-20261205` in LXC 104.
 
 ## Which profile to pick { #which-profile-to-pick }
 
@@ -85,6 +85,7 @@ Rowan's rule: accept any quality, prefer the best available, and upgrade when so
     | --- | --- |
     | 2026-12-05 | *Propers and Repacks* set to **Do not Prefer** in Radarr and Sonarr through Recyclarr. |
     | 2026-12-05 | Built-in Radarr profile **Ultra-HD** deleted. Seven movies (and the Dune and Bourne collections) moved to UHD Bluray + WEB. Six remux grabs on Ultra-HD (393 GB) cancelled, blocklisted and searched again; all six re-grabbed as 2160p Blu-ray encodes with Dolby Vision (15 to 47 GB). [Which profile to pick](#which-profile-to-pick) added. |
+    | 2026-12-06 | SABnzbd downloads moved to the wiped old-Windows NVMe, RAM 4 GB, cache 2 GB. Downloads now peak at 200+ MB/s. |
     | 2026-12-05 | SABnzbd: Direct Unpack on and downloads pause during unpacking, because every stage was queueing on the USB SSD. See [Unpacking speed](#unpacking-speed). |
     | 2026-11-30 | SABnzbd `music` category added for Lidarr. |
     | 2026-11-29 | Sonarr, Radarr, Prowlarr and SABnzbd no longer ask for a login at home. See [Access](access.md#app-logins-on-the-home-network). Checked: SABnzbd uses 80 connections. |

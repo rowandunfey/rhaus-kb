@@ -133,6 +133,7 @@ Tailnet `rowandunfey@me.com`, MagicDNS suffix `tailb6b73c.ts.net`. On it: the P5
 - **Jellyfin for remote players** (Infuse on the parents' Apple TV): use **`100.79.228.80`, port `8096`, HTTP**, or `p50.tailb6b73c.ts.net:8096`. The P50 forwards that port to Jellyfin (LXC 108, 192.168.4.40) with `tailscale serve --bg --tcp 8096 tcp://192.168.4.40:8096`, which survives reboots. This avoids the subnet route, which can clash when the other house's network is also 192.168.4.x.
 - An HTTP-mode serve (`--http 8096`) answers only to the name, so a bare IP got "404 page not found". Use the TCP form.
 - Check: `tailscale serve status`. Undo: `tailscale serve --tcp=8096 off`.
+- Infuse always plays the original file (no transcoding), so the far end needs more download speed than the file's bitrate: about 20 Mb/s for 4K WEB, 40 to 80 Mb/s for 4K Blu-ray encodes. On 2026-12-06 the Apple TV got only 1 to 3 Mb/s with home upload at about 104 Mb/s.
 - Jellyfin: remote access on, no IP filter, no KnownProxies. All forwarded clients show up as 192.168.4.50 (the P50).
 
 ## History

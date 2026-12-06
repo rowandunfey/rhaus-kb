@@ -17,7 +17,7 @@ A Lenovo P50 at **192.168.4.50** running Proxmox VE: i7-6820HQ, 64 GB RAM. Live 
 | 107 | sonarr | LXC | .38 | TV (:8989) | Pool at `/data` |
 | 108 | jellyfin | LXC | .40 | Media server (:8096) | Pool at `/data` |
 | 109 | recyclarr | LXC | | Syncs TRaSH Guides custom formats into Radarr and Sonarr | See [Media](media.md#quality-profiles) |
-| 110 | rhaus | LXC | .42 | This dashboard (Homepage) and KB, ports 80 and 443 | Starts last. See the [Runbook](runbook.md) |
+| 110 | rhaus | LXC | .42 | This dashboard (Homepage) and KB, ports 80 and 443. LAN speed test (OpenSpeedTest), port 3000 | Starts last. See the [Runbook](runbook.md) |
 | 111 | pihole-backup | LXC | .49 (static) | Backup Pi-hole | Starts first (order 1). See [Updating the Pi-hole safely](pihole-update.md) |
 | 112 | lidarr | LXC | .59 (static) | Music (:8686) | Debian 13, installed by hand. Pool at `/data`. See [Music](music.md#lidarr) |
 

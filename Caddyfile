@@ -57,6 +57,11 @@ http://rhaus.local, https://rhaus.local {
 http://kb.local, https://kb.local {
 	redir {scheme}://rhaus.local/kb{uri} 302
 }
+# LAN speed test: the test itself runs on port 3000 straight from the container (no proxy,
+# which would slow it). This name only redirects there.
+http://speedtest.local, https://speedtest.local {
+	redir http://speedtest.local:3000/ 302
+}
 # Proxmox: proxied over HTTPS so it gets the home cert. Plain HTTP can't work
 # (its login cookie is Secure), so http:// redirects to https://.
 http://proxmox.local {

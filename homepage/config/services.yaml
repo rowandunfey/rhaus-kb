@@ -246,6 +246,11 @@
         proxmoxNode: p50
         proxmoxVMID: 110
         proxmoxType: lxc
+    - Speed test:
+        icon: openspeedtest.png
+        href: http://speedtest.local:3000/
+        description: Speed between this device and the P50 (LAN)
+        siteMonitor: http://192.168.4.42:3000
 
 # ---------- Performance tab ----------
 - Host:

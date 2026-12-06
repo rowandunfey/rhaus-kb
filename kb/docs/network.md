@@ -85,6 +85,7 @@ The RHaus names work over both `https://` and `http://` (no redirect). Use `http
 | --- | --- | --- |
 | `https://rhaus.local` | This dashboard (KB at `/kb/`, certificate page at `http://rhaus.local/cert/`) | RHaus |
 | `https://kb.local` | Redirects to `rhaus.local/kb/` (keeps http or https, whichever you came in on) | RHaus |
+| `http://speedtest.local` | LAN speed test. Redirects to `http://speedtest.local:3000/` (OpenSpeedTest on RHaus, 192.168.4.42:3000), see [LAN speed test](#lan-speed-test) | RHaus. The test page itself is plain HTTP on port 3000 |
 | `http://homeassistant.local` | Home Assistant (192.168.4.15:80) | Home Assistant advertises it itself; RHaus must never publish it. Plain HTTP only |
 | `https://musicassistant.local` | Music Assistant (192.168.4.15:8095) | RHaus |
 | `https://jellyfin.local` | Jellyfin (192.168.4.40:8096) | RHaus |
@@ -104,11 +105,32 @@ The RHaus names work over both `https://` and `http://` (no redirect). Use `http
 !!! note "If the names stop working"
     RHaus is down, or avahi isn't running there. Check with `systemctl status avahi-daemon 'avahi-alias@*'` on LXC 110. The IP addresses always still work.
 
+## LAN speed test
+
+Open `speedtest.local` (or the **Speed test** tile in the dashboard's Network group) on any phone, tablet or computer at home and press Start. It measures download, upload, ping and jitter between that device and the P50, over Wi-Fi or cable. The internet isn't involved.
+{ .kb-lead }
+
+| | |
+| --- | --- |
+| Address | `http://speedtest.local:3000/` (or `http://192.168.4.42:3000/`). `speedtest.local` without the port redirects there |
+| Runs on | OpenSpeedTest container `speedtest` in LXC 110 (`compose.yaml`, image `openspeedtest/latest`), host port 3000 |
+| Path measured | Device > eero (Wi-Fi or wired) > 2.5G switch > P50 (`nic2`, 2.5 Gb/s) |
+| Internet speed | Use the speed test in the eero app instead |
+| Wi-Fi link rate per device | eero app, tap the device |
+
+??? info "Why port 3000 and not through Caddy, and why the P50 and not the eero"
+    The test talks to the container directly. Passing gigabit traffic through Caddy on this 1-core container would add CPU work and lower the result, so Caddy only redirects `speedtest.local` to port 3000. The page is plain HTTP for the same reason (no TLS cost).
+
+    The eero can't host a speed test: it only runs its own internet test in the app. The P50 is wired to the 2.5G switch next to the eero Pro 7 gateway, so a result here is very close to what the device gets to the gateway. On a wired device the most you can see is about 2.3 Gb/s (the P50's 2.5 GbE link). On Wi-Fi the device's link rate (eero app) is the ceiling, and real throughput is usually about half to two thirds of it.
+
+    A test uses LXC 110's single CPU core lightly; the dashboard keeps working during it.
+
 ## History
 
 ??? abstract "Dated changes to the network (newest first). Full details are in the [Changelog](changelog.md)."
     | Date | Change |
     | --- | --- |
+    | 2026-12-06 | LAN speed test added (OpenSpeedTest on RHaus port 3000, `speedtest.local`). |
     | 2026-11-30 | Lidarr at .59 (static, reserved in the eero app by Rowan). `lidarr.local` added. |
     | 2026-11-29 | `.local` names added for all main services. Backup Pi-hole at .49. eero DNS set to .48 primary, .49 secondary (a Windows PC got both after renewing). HTTPS for the `.local` names. Devices identified from Pi-hole and mDNS. Pi-holes at core 6.6, FTL 6.9. Local DNS records checked: none. |
     | 2026-11-28 | HaGeZi TIF list fixed: its URL had a stray `]` and never loaded. Blocked domains went from about 323k to 1.13M. |

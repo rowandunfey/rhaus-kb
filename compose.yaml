@@ -25,3 +25,10 @@ services:
       - ./caddy/data:/data
       - ./caddy/config:/config
     depends_on: [homepage]
+  # Browser LAN speed test (OpenSpeedTest). Published straight on port 3000, NOT through Caddy:
+  # a proxy hop on this 1-core container would cap the result. speedtest.local only redirects here.
+  speedtest:
+    image: openspeedtest/latest
+    container_name: speedtest
+    restart: unless-stopped
+    ports: ["3000:3000"]

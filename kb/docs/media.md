@@ -32,6 +32,8 @@ The limit is the disk, not the CPU. `/data/usenet` (incomplete and complete) lan
 
 Measured 2026-12-05: Arrival (13.7 GB) unpacked in 40 minutes (about 6 MB/s) with downloads running. Bourne Identity (17 GB) took 9 minutes (about 32 MB/s) with downloads paused. IO pressure on the P50 fell from about 85% to 40%. About 33 MB/s is still the ceiling, because unrar reads and writes the same USB SSD.
 
+Download speed (checked 2026-12-06): the internet and the 2.5G link are not the limit (about 215 MB/s raw from the P50). SABnzbd swings between 6 and 46 MB/s because its 512 MB article cache fills while the USB SSD is busy, and Direct Unpack still writes to the SSD during downloads (the pause setting doesn't cover it). With the SSD quiet, downloads reached 60 to 70 MB/s. One server (Newshosting, 80 connections, SSL), CPU nearly idle.
+
 To undo: set both settings back to off in SABnzbd (Config > Switches). Backup `/root/.sabnzbd/sabnzbd.ini.bak-unpack-20261205` was taken just after the change.
 
 Not done yet (needs Rowan's choice): move SABnzbd's working folder off the USB SSD, either to the spare internal NVMe (old Windows Samsung 950 PRO, still holding an old Windows install) or to a volume on the main NVMe (about 255 GB free in local-lvm). Pointing `complete` at the same hard drive as `media/movies` would also let Radarr move files instead of copying them.

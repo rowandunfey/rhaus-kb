@@ -1,6 +1,6 @@
 # Media stack
 
-Prowlarr finds releases, Radarr (movies) and Sonarr (TV) pick them, SABnzbd downloads them, and Jellyfin plays them. Radarr and Sonarr copy finished files into `/data/media` (downloads sit on the SSD and the library on the hard drives, so a hardlink isn't possible).
+Prowlarr finds releases, Radarr (movies) and Sonarr (TV) pick them, SABnzbd downloads them, and Jellyfin plays them. Radarr and Sonarr hardlink finished files into `/data/media` when both land on the pool's NVMe tier (the usual case since 2026-12-06), and copy them otherwise.
 { .kb-lead }
 
 `/data` is the mergerfs storage pool (`/mnt/pool` on the host, SSD first, then the hard drives; see [Storage pool design](storage-pool.md)). It is bind-mounted into LXCs 104, 106, 107 and 112. Jellyfin (108) gets `/data/media` read-only.
@@ -26,7 +26,7 @@ SABnzbd downloads to its own internal NVMe, then unpacks the finished movie into
 | What | Where or value | Why |
 | --- | --- | --- |
 | Incomplete downloads | Samsung 950 PRO NVMe, host `/mnt/disks/scratch/usenet/incomplete`, mounted in LXC 104 over `/data/usenet/incomplete` (`mp1`, `backup=0`) | Fast internal disk with TRIM. Mounted at the old path because each queued job stores its full folder path |
-| Complete (unpacked) | `/data/usenet/complete` in the pool, so on `fast3` | Radarr, Sonarr and Lidarr paths unchanged |
+| Complete (unpacked) | `/data/usenet/complete` in the pool, which now lands on the NVMe first | Same disk as new library files, so Radarr and Sonarr hardlink instead of copying (tested 2026-12-06) |
 | LXC 104 | 2 cores, 4 GB RAM (was 2 GB) | Room for the bigger cache |
 | Article cache | 2 GB (was 512 MB) | Rides over short disk stalls |
 | Direct Unpack | On | Unrar reads from the NVMe and writes to `fast3`, so it no longer competes with downloads. Tested off on 2026-12-06: no faster |
@@ -34,7 +34,7 @@ SABnzbd downloads to its own internal NVMe, then unpacks the finished movie into
 | par2 | par2cmdline-turbo 1.5.0 | Fast multi-core build |
 | Server | Newshosting, SSL, 80 connections | Speed varies by server and article. Drops to about 50 MB/s with an idle disk come from Newshosting's side |
 
-Limits left: unpacking still writes into `fast3` (USB, no TRIM), so a big unpack can stall it for a minute or two. Radarr copies from `fast3` to the hard drives because they're different disks. The internet and the 2.5G link give about 215 MB/s raw.
+Since the NVMe became the pool's first branch (2026-12-06 evening), unpacks and imports stay on the NVMe; the 05:00 mover takes them to the hard drives. If the NVMe drops under 100 GB free, new files fall through to `fast3` and imports become copies again. The internet and the 2.5G link give about 215 MB/s raw.
 
 Backups of the change: `/etc/fstab.bak-scratch-20261206` and `/root/104.conf.bak-nvme-20261206` on the P50, `/root/.sabnzbd/sabnzbd.ini.bak-nvme-20261206` and `sabnzbd.ini.bak-unpack-20261205` in LXC 104.
 

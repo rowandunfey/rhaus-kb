@@ -14,12 +14,12 @@ Every wipe or config change needs Rowan's OK, and a drive is only wiped once [St
 
 | Branch | Drive | Size | Tier | Connection | Mounted at | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `fast3` | AKIRA, Samsung 850 EVO SSD (serial S21HNXAG549296V) | 500 GB | SSD landing | Powered hub on the Thunderbolt port (Sabrent adapter), later the enclosure | `/mnt/disks/fast3` | In use |
+| `fast3` | AKIRA, Samsung 850 EVO SSD (serial S21HNXAG549296V) | 500 GB | Second SSD landing tier | Powered hub on the Thunderbolt port (Sabrent adapter), later the enclosure | `/mnt/disks/fast3` | In use. New files only land here when the NVMe has under 100 GB free |
 | WD | WD My Passport (WD40NMZW, serial WD-WX51D38KU61U) | 4 TB | Hard drive | USB 3.0 for life (port on the drive's board) | `/mnt/storage`, branch `/mnt/storage/data` | In use. Also holds the backups, outside the pool |
 | `slow2` | LaCie Porsche Mobile (Seagate ST2000LM007, serial WDZ4J7DZ) | 2 TB | Hard drive | Powered hub on the Thunderbolt port | `/mnt/disks/slow2` | In use |
 | `disk3` | WD Elements 20 TB (WD200EDGZ, serial V4G42LYC) | 20 TB | Hard drive | USB-A port (shares the 5 Gbps USB bus with the WD), later the enclosure once shucked | `/mnt/disks/disk3`, branch `/mnt/disks/disk3/data` | In use since 2026-12-04. Burn-in passed (0 bad blocks), short self-test passed. SMART long test skipped (Rowan's choice) |
 | `fast1` | Old Windows SATA SSD | 500 GB | SSD landing | Internal 2.5-inch bay | | Planned (Phase 1) |
-| `scratch` | Samsung 950 PRO NVMe (old Windows drive) | 512 GB | Not in the pool: SABnzbd download folder | Internal M.2 | `/mnt/disks/scratch` (ext4, label `sabscratch`, UUID `d6989359-898c-4976-8556-d97bc11954e1`) | In use since 2026-12-06, wiped with Rowan's OK. Was planned as `fast2`. See [Media](media.md#unpacking-speed) |
+| `scratch` | Samsung 950 PRO NVMe (old Windows drive) | 512 GB | First SSD landing tier (branch `/mnt/disks/scratch/pool`), plus SABnzbd's incomplete downloads outside the pool (`/mnt/disks/scratch/usenet`) | Internal M.2 | `/mnt/disks/scratch` (ext4, label `sabscratch`, UUID `d6989359-898c-4976-8556-d97bc11954e1`) | In use since 2026-12-06 (wiped with Rowan's OK), first pool branch since the same evening. TRIM works. See [Media](media.md#unpacking-speed) |
 | parity | Second 20 TB, if bought | 20 TB | SnapRAID parity | Enclosure | | Decision for Rowan |
 | | Micron 2450 NVMe | 512 GB | Not in the pool | Internal M.2 | | Proxmox boot and guest disks |
 
@@ -49,6 +49,7 @@ There are two mergerfs pools, plus a third view for NFS:
 
 ```
 /mnt/disks/fast1/pool   500 GB SATA SSD  ┐  (planned)
+/mnt/disks/scratch/pool 950 PRO NVMe     │  (first, internal)
 /mnt/disks/fast3/pool   AKIRA            ├─ /mnt/pool   (SSDs first, create=ff)
 /mnt/slow ──────────────────────────────┘
    └─ /mnt/storage/data       WD 4 TB    ┐
@@ -68,7 +69,7 @@ Because `/mnt/pool` shows the union of all branches, a file's path never changes
     UUID=e6033773-a290-48be-908a-12a46a70ed57 /mnt/disks/fast3 ext4 defaults,noatime,nofail,x-systemd.device-timeout=10s 0 2
     UUID=0a89b547-3216-497c-a8c4-9ad8f685a4a3 /mnt/disks/slow2 ext4 defaults,noatime,nofail,x-systemd.device-timeout=10s 0 2
     /mnt/storage/data:/mnt/disks/slow2/data /mnt/slow fuse.mergerfs cache.files=off,category.create=mfs,moveonenospc=true,dropcacheonclose=true,fsname=slow,nofail,x-systemd.requires-mounts-for=/mnt/storage,x-systemd.after=mnt-disks-slow2.mount,x-systemd.before=pve-guests.service 0 0
-    /mnt/disks/fast3/pool:/mnt/slow /mnt/pool fuse.mergerfs cache.files=off,category.create=ff,minfreespace=100G,moveonenospc=true,dropcacheonclose=true,fsname=pool,nofail,x-systemd.requires-mounts-for=/mnt/slow,x-systemd.before=pve-guests.service 0 0
+    /mnt/disks/scratch/pool:/mnt/disks/fast3/pool:/mnt/slow /mnt/pool fuse.mergerfs cache.files=off,category.create=ff,minfreespace=100G,moveonenospc=true,dropcacheonclose=true,fsname=pool,nofail,x-systemd.requires-mounts-for=/mnt/slow,x-systemd.before=pve-guests.service 0 0
     ```
     Plus the `/srv/pool-nfs` line, marked "Second view of the pool". Old copies: `/etc/fstab.bak-2026-11-28-*`, `/etc/fstab.bak-lidarr-20261130`, `/etc/fstab.bak-lacie-20261130`.
 
@@ -100,9 +101,9 @@ mergerfs only works over NFS with `noforget,inodecalc=path-hash`. Changing `/mnt
 | --- | --- |
 | Script | `/usr/local/sbin/rhaus-mover.sh` |
 | Runs | Daily at 05:00 by `rhaus-mover.timer`, after the backups (02:15 to about 03:00) and before the KB refresh (05:30). `Persistent=true`, so a missed run happens at the next boot |
-| Moves | Files under `media/`, `usenet/complete/` and `music/` unchanged for 3 days, from each SSD branch (`/mnt/disks/fast*/pool`) to `/mnt/slow`. `rsync -aHX --remove-source-files` at idle I/O priority |
+| Moves | Files under `media/`, `usenet/complete/` and `music/` unchanged for 3 days, from each SSD branch (`/mnt/disks/scratch/pool` and `/mnt/disks/fast*/pool`) to `/mnt/slow`. `rsync -aHX --remove-source-files` at idle I/O priority |
 | When an SSD is full | Over 75% after that, it moves the oldest files until under 60% |
-| Never touches | `usenet/incomplete/`, and files that are open (Jellyfin playing, SABnzbd writing) |
+| Never touches | `usenet/incomplete/` and `/mnt/disks/scratch/usenet` (outside the pool), and files that are open (Jellyfin playing, SABnzbd writing) |
 | Cleanup | Removes empty folders older than an hour |
 | Logs | `journalctl -u rhaus-mover` |
 | Dry run | `rhaus-mover.sh --dry-run`. Override thresholds with `AGE_MIN` (minutes), `HIGH` and `LOW` |
@@ -245,6 +246,7 @@ The data is the `burnin` part of the same `pool-transfers.py` JSON. Every 30 sec
 ??? abstract "Dated changes to the pool, newest first. Full details are in the [Changelog](changelog.md)."
     | Date | Change |
     | --- | --- |
+    | 2026-12-06 | NVMe added as the first pool branch, live through the mergerfs control file (no remount, no guest stops), for `/mnt/pool` and `/srv/pool-nfs`. fstab, mover and pool monitor updated. Radarr can now hardlink new downloads into the library. |
     | 2026-12-06 | Samsung 950 PRO NVMe wiped (Rowan's OK) and mounted at `/mnt/disks/scratch` for SABnzbd downloads, outside the pool. |
     | 2026-12-04 | 20 TB burn-in passed (80 h 27 min, 0 bad blocks); added to `/mnt/slow` as `disk3`. Disk check tile removed. |
     | 2026-12-02 | Pool transfers, Pool jobs and disk check tiles moved to the dashboard's Performance tab. Per-guest load added to the `pool-transfers.py` JSON. |

@@ -15,8 +15,8 @@ Proxmox guest IPs are in [Server (live)](live/server.md). Other devices, identif
 
 | IP | What | Evidence |
 | --- | --- | --- |
-| 192.168.4.1 | eero router / main mesh node | Gateway; eero MAC, mDNS `_eerogw` |
-| 192.168.4.31, .57 | eero mesh satellites | eero MACs, mDNS `_eero` |
+| 192.168.4.1 | eero Pro 7 gateway (main mesh node; two 5 GbE ports). The 2.5G switch connects to it, so that link can run at 2.5 Gb/s | Gateway; eero MAC, mDNS `_eerogw` |
+| 192.168.4.31, .57 | eero Pro 6E mesh satellites (one 2.5 GbE and one 1 GbE port each) | eero MACs, mDNS `_eero` |
 | 192.168.4.25 | Philips Hue Bridge | Philips Lighting MAC |
 | 192.168.4.48 | Pi-hole on a Raspberry Pi Zero W Rev 1.1 | Pi-hole API host info; its network adapter is a Plugable USB adapter (MAC) |
 | 192.168.4.49 | Backup Pi-hole, LXC 111 on the P50 (static IP set in the container) | Proxmox |

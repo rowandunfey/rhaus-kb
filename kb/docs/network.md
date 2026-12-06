@@ -9,6 +9,18 @@ One flat home network behind an eero mesh. Pi-hole does DNS, the eero does DHCP,
 | Gateway, DHCP | **192.168.4.1** (eero). Guest IPs are reserved in the eero app |
 | DNS | **Pi-hole 192.168.4.48**, backup Pi-hole **192.168.4.49** |
 
+## Wired layout
+
+```
+Modem ── eero Pro 7 (gateway, .1)
+            └── 2.5G switch
+                  ├── P50 (2.5G USB adapter nic2; built-in port as spare, kept down)
+                  ├── eero Pro 6E satellite (.31 or .57), wired backhaul on its 2.5 GbE port
+                  └── eero Pro 6E satellite (.31 or .57), wired backhaul on its 2.5 GbE port
+```
+
+Every wired link in this tree can run at 2.5 Gb/s, because the Pro 7's ports are 5 GbE and the switch is 2.5G. Internet speed is limited by the internet plan. Set up 2026-12-05.
+
 ## Devices
 
 Proxmox guest IPs are in [Server (live)](live/server.md). Other devices, identified from Pi-hole's device list (MAC maker) and mDNS on 2026-11-29. Filter by maker or room, or sort by IP.

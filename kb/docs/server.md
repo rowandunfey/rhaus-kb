@@ -38,7 +38,7 @@ A Lenovo P50 at **192.168.4.50** running Proxmox VE: i7-6820HQ, 64 GB RAM. Live 
 | `glances.service` | Always on, port 61208 | Live graphs on the Performance tab | [Performance graphs](#performance-graphs) |
 | NFS server | Always on | Music to VMs 101 and 102, Roon backups to VM 101 | [Music](music.md#where-the-music-lives) |
 
-Tailscale's apt repo is set up on the host.
+Tailscale is installed and running on the host; see [Tailscale](network.md#tailscale).
 
 ## Boot order
 

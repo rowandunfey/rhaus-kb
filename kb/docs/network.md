@@ -125,6 +125,16 @@ Open `speedtest.local` (or the **Speed test** tile in the dashboard's Network gr
 
     A test uses LXC 110's single CPU core lightly; the dashboard keeps working during it.
 
+## Tailscale (remote access) { #tailscale }
+
+Tailnet `rowandunfey@me.com`, MagicDNS suffix `tailb6b73c.ts.net`. On it: the P50 host (`p50`, 100.79.228.80), Roon (`roonserver`), musicworker, the parents' Apple TV (`apple-tv`), the iPhone, Macs and a Windows PC. RD-G16 is not on it.
+
+- The P50 advertises the home subnet `192.168.4.0/22` (approved). Not an exit node.
+- **Jellyfin for remote players** (Infuse on the parents' Apple TV): use **`100.79.228.80`, port `8096`, HTTP**, or `p50.tailb6b73c.ts.net:8096`. The P50 forwards that port to Jellyfin (LXC 108, 192.168.4.40) with `tailscale serve --bg --tcp 8096 tcp://192.168.4.40:8096`, which survives reboots. This avoids the subnet route, which can clash when the other house's network is also 192.168.4.x.
+- An HTTP-mode serve (`--http 8096`) answers only to the name, so a bare IP got "404 page not found". Use the TCP form.
+- Check: `tailscale serve status`. Undo: `tailscale serve --tcp=8096 off`.
+- Jellyfin: remote access on, no IP filter, no KnownProxies. All forwarded clients show up as 192.168.4.50 (the P50).
+
 ## History
 
 ??? abstract "Dated changes to the network (newest first). Full details are in the [Changelog](changelog.md)."

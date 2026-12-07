@@ -105,6 +105,42 @@ The RHaus names work over both `https://` and `http://` (no redirect). Use `http
 !!! note "If the names stop working"
     RHaus is down, or avahi isn't running there. Check with `systemctl status avahi-daemon 'avahi-alias@*'` on LXC 110. The IP addresses always still work.
 
+## .lan names (home and away) { #lan-names }
+
+Every friendly name also has a `.lan` twin, for example `https://jellyfin.lan`. At home it works on any device. Away from home it works on a device with Tailscale on (see [Away from home](#away-from-home)).
+{ .kb-lead }
+
+The `.lan` names are Local DNS records on Pi-hole (192.168.4.48, copied to the backup at .49 by the hourly sync), not mDNS. Caddy answers them on `http://` and `https://` with certificates from the same RHaus Home CA, so a device that trusts it gets a padlock on `.lan` too.
+
+| Name | .local | .lan | Target |
+| --- | --- | --- | --- |
+| RHaus dashboard + KB | `rhaus.local` | `rhaus.lan` | RHaus 192.168.4.42 |
+| KB (redirect) | `kb.local` | `kb.lan` | Redirects to `rhaus.lan/kb/` (or `rhaus.local/kb/`, matching the name you used) |
+| Speed test (redirect) | `speedtest.local` | `speedtest.lan` | Redirects to port 3000 on the same name |
+| Proxmox | `proxmox.local` | `proxmox.lan` | RHaus, proxied to 192.168.4.50:8006. `http://` redirects to `https://` |
+| Jellyfin | `jellyfin.local` | `jellyfin.lan` | RHaus, proxied to .40:8096 |
+| Sonarr | `sonarr.local` | `sonarr.lan` | RHaus, proxied to .38:8989 |
+| Radarr | `radarr.local` | `radarr.lan` | RHaus, proxied to .29:7878 |
+| Prowlarr | `prowlarr.local` | `prowlarr.lan` | RHaus, proxied to .27:9696 |
+| Lidarr | `lidarr.local` | `lidarr.lan` | RHaus, proxied to .59:8686 |
+| SABnzbd | `sabnzbd.local` | `sabnzbd.lan` | RHaus, proxied to .39:7777 |
+| Album Scout | `albumscout.local` | `albumscout.lan` | RHaus, proxied to .21:8484 |
+| slskd | `slskd.local` | `slskd.lan` | RHaus, proxied to .21:5030 |
+| Shelf Lights | `shelves.local` | `shelves.lan` | RHaus, proxied to .51:8787 |
+| Music Assistant | `musicassistant.local` | `musicassistant.lan` | RHaus, proxied to .15:8095 |
+| Backup Pi-hole | `pihole-backup.local` | `pihole-backup.lan` | RHaus, proxied to .49. When .49 answers the lookup, it gives its own address (.49) instead, which opens the same admin page directly |
+| Home Assistant | `homeassistant.local` | `homeassistant.lan` | Straight to 192.168.4.15:80. Plain HTTP only |
+| Pi-hole | `pihole.local` | `pihole.lan` | Straight to 192.168.4.48. Use `http://pihole.lan/admin/`; the bare name gives a 404 |
+
+### Away from home { #away-from-home }
+
+Turn Tailscale on, with **Use Tailscale subnets** on (Windows: tray menu; Mac/iPhone: Settings in the app; Linux: `tailscale up --accept-routes`). The P50 carries the home subnet. The tailnet DNS settings send `lan` lookups to Pi-hole (split DNS: `lan` to 192.168.4.48 and 192.168.4.49). Then the `.lan` names work as at home. The `.local` names never work away from home.
+
+Pi-hole's listening mode is **LOCAL**, which accepts tailnet lookups because the P50 passes them on from its own home address (192.168.4.50).
+
+??? info "Adding a .lan name"
+    Add `http://<name>.lan, https://<name>.lan` to the site's address list in the Caddyfile and reload Caddy. Add a Pi-hole Local DNS record `192.168.4.42 <name>.lan` on .48 (Settings > Local DNS Records, or the `dns.hosts` setting); the hourly sync copies it to .49. Apps with a host check need the name too: SABnzbd `host_whitelist` (set it through the SABnzbd web UI or API, since SABnzbd rewrites its ini), the arrs' `AllowedHosts` in `config.xml` (then restart the app), Homepage `HOMEPAGE_ALLOWED_HOSTS` in `compose.yaml`.
+
 ## LAN speed test
 
 Open `speedtest.local` (or the **Speed test** tile in the dashboard's Network group) on any phone, tablet or computer at home and press Start. It measures download, upload, ping and jitter between that device and the P50, over Wi-Fi or cable. The internet isn't involved.
@@ -130,6 +166,7 @@ Open `speedtest.local` (or the **Speed test** tile in the dashboard's Network gr
 Tailnet `rowandunfey@me.com`, MagicDNS suffix `tailb6b73c.ts.net`. On it: the P50 host (`p50`, 100.79.228.80), Roon (`roonserver`), musicworker, the parents' Apple TV (`apple-tv`), the iPhone, Macs and a Windows PC. RD-G16 is not on it.
 
 - The P50 advertises the home subnet `192.168.4.0/22` (approved). Not an exit node.
+- Service names away from home: use the `.lan` names, see [Away from home](#away-from-home).
 - **Jellyfin for remote players** (Infuse on the parents' Apple TV): use **`100.79.228.80`, port `8096`, HTTP**, or `p50.tailb6b73c.ts.net:8096`. The P50 forwards that port to Jellyfin (LXC 108, 192.168.4.40) with `tailscale serve --bg --tcp 8096 tcp://192.168.4.40:8096`, which survives reboots. This avoids the subnet route, which can clash when the other house's network is also 192.168.4.x.
 - An HTTP-mode serve (`--http 8096`) answers only to the name, so a bare IP got "404 page not found". Use the TCP form.
 - Check: `tailscale serve status`. Undo: `tailscale serve --tcp=8096 off`.
@@ -141,6 +178,7 @@ Tailnet `rowandunfey@me.com`, MagicDNS suffix `tailb6b73c.ts.net`. On it: the P5
 ??? abstract "Dated changes to the network (newest first). Full details are in the [Changelog](changelog.md)."
     | Date | Change |
     | --- | --- |
+    | 2026-12-06 | `.lan` names for every service (Pi-hole Local DNS records + Caddy), for use at home and over Tailscale. |
     | 2026-12-06 | LAN speed test added (OpenSpeedTest on RHaus port 3000, `speedtest.local`). |
     | 2026-11-30 | Lidarr at .59 (static, reserved in the eero app by Rowan). `lidarr.local` added. |
     | 2026-11-29 | `.local` names added for all main services. Backup Pi-hole at .49. eero DNS set to .48 primary, .49 secondary (a Windows PC got both after renewing). HTTPS for the `.local` names. Devices identified from Pi-hole and mDNS. Pi-holes at core 6.6, FTL 6.9. Local DNS records checked: none. |

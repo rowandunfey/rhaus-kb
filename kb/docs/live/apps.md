@@ -1,7 +1,7 @@
 # Apps (live)
 
 !!! info "Generated"
-    This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-12-06 19:00 EST**. Edits here are overwritten; put notes in the other pages.
+    This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-12-06 22:02 EST**. Edits here are overwritten; put notes in the other pages.
 
 9 of 9 apps answered their API; 9 of 10 web endpoints are up.
 
@@ -10,15 +10,15 @@
 
 | App | Address | Version | Detail | Health |
 | --- | --- | --- | --- | --- |
-| Radarr | http://192.168.4.29:7878 | 7.0.3.10918 | 30 movies; root free 20.84 TB | OK |
+| Radarr | http://192.168.4.29:7878 | 7.0.3.10918 | 30 movies; root free 20.83 TB | OK |
 | Sonarr | http://192.168.4.38:8989 | 4.0.20.3014 | 4 series | OK |
 | Lidarr | http://192.168.4.59:8686 | 3.1.6.5079 | 199 artists | OK |
 | Prowlarr | http://192.168.4.27:9696 | 3.1.0.5799 | indexers: altHUB, DrunkenSlug | OK |
-| SABnzbd | http://192.168.4.39:7777 | 5.1.3 | 0 in queue, Idle, 461.16 GB free | OK |
+| SABnzbd | http://192.168.4.39:7777 | 5.1.3 | 0 in queue, Idle, 450.83 GB free | OK |
 | Jellyfin | http://192.168.4.40:8096 | 12.4.0 | 29 movies, 4 series, 132 episodes | OK |
-| Home Assistant | http://192.168.4.15 | 2026.11.2 | 0 automations, 1 lights, 9 media players | 3 warning(s) |
-| Pi-hole | http://192.168.4.48 | v6.6 | 96,369 queries/24h, 29% blocked, 1,098,872 domains on 3 lists | OK |
-| Pi-hole (backup) | http://192.168.4.49 | v6.6 | 4,119 queries/24h, 1% blocked, 1,098,872 domains on 3 lists | OK |
+| Home Assistant | http://192.168.4.15 | 2026.11.2 | 0 automations, 1 lights, 9 media players | 2 warning(s) |
+| Pi-hole | http://192.168.4.48 | v6.6 | 97,111 queries/24h, 25% blocked, 1,098,872 domains on 3 lists | OK |
+| Pi-hole (backup) | http://192.168.4.49 | v6.6 | 4,288 queries/24h, 1% blocked, 1,098,872 domains on 3 lists | OK |
 
 ## Web endpoints
 
@@ -37,6 +37,5 @@
 
 ## Warnings
 
-- **Home Assistant:** light.h6004 is unavailable
 - **Home Assistant:** media_player.rdmbp14 is unavailable
 - **Home Assistant:** media_player.patricks_laptop is unavailable

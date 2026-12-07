@@ -1,14 +1,14 @@
 # Server (live)
 
 !!! info "Generated"
-    This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-12-06 23:26 EST**. Edits here are overwritten; put notes in the other pages.
+    This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-12-06 23:33 EST**. Edits here are overwritten; put notes in the other pages.
 
-**P50** runs Proxmox VE 9.3.1 (kernel 7.0.14-30-pve), up 6d 12h. RAM 23.5 GB of 62.6 GB used, CPU 8%, load 0.61 0.81 0.82. 13 guests, 13 running.
+**P50** runs Proxmox VE 9.3.1 (kernel 7.0.14-30-pve), up 6d 12h. RAM 23.4 GB of 62.6 GB used, CPU 8%, load 0.53 0.68 0.77. 13 guests, 13 running.
 
 
 ## Needs attention
 
-Nothing right now.
+- **Failed service on p50**: rhaus-offsite-backfill.service
 
 The same list is on the dashboard's Needs attention tile, updated every 15 minutes. Thresholds are at the top of `scripts/status.py`.
 
@@ -34,9 +34,9 @@ The same list is on the dashboard's Needs attention tile, updated every 15 minut
 
 | Storage | Type | Used | Total | Use |
 | --- | --- | --- | --- | --- |
+| local-lvm | lvmthin | 81.9 GB | 347.9 GB | 24% |
+| local | dir | 26.2 GB | 93.9 GB | 28% |
 | backup | dir | 2712.0 GB | 3666.4 GB | 74% |
-| local-lvm | lvmthin | 81.8 GB | 347.9 GB | 24% |
-| local | dir | 26.1 GB | 93.9 GB | 28% |
 
 ## Storage pool
 
@@ -91,13 +91,13 @@ Last backup run: **2026-12-06 02:40**, OK.
 
 - Host config: 2026-12-06 02:15
 - Pi-hole export (Sundays): 2026-12-06 02:15
-- Home Assistant (its own daily backup): 21 h ago
+- Home Assistant (its own daily backup): 22 h ago
 - Backup disk: 2712.0 GB used, 954.4 GB free
 
 ### Offsite backup
 
 Status: **uploading**. Last good run: never. Box used: after the first run (of 4 TB). Speed (7-run average): after the first run. Snapshots: ?. Setup and how to manage it: [Offsite copy](../backup-rebuild.md#offsite-copy).
 
-Running now: 75.1% of dumps: 42.3 GB / 56.3 GB, 9.5 MB/s, 27m 32s left.
+Running now: 81.5% of dumps: 45.9 GB / 56.3 GB, 10.7 MB/s, 20m 10s left.
 
 No finished runs yet. The table of runs appears after the first one.

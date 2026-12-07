@@ -1,0 +1,10 @@
+# restic settings for the HostBrr offsite backup. Sourced by rhaus-offsite-*.sh.
+# The FTP login lives in rclone's config (remote "hostbrr"); the repo key in the password file.
+RESTIC_REPOSITORY=rclone:hostbrr:p50-restic
+RESTIC_PASSWORD_FILE=/root/.config/restic/password
+RESTIC_CACHE_DIR=/var/cache/restic
+# Force IPv4: the box's name resolves to IPv6 first and the P50 has no IPv6 route.
+RCLONE_BIND=0.0.0.0
+# 8 parallel uploads (tested 2026-12-07: 6.4 MB/s vs 5.3 MB/s with 4).
+RCLONE_FTP_CONCURRENCY=10
+RESTIC_OPTS=(-o rclone.connections=8)

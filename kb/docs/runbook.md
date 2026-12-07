@@ -38,6 +38,7 @@ LXC **110 "rhaus"** on the P50, **192.168.4.42**, Debian 13, 1 core, 1 GB RAM, 8
 - The nightly refresh (05:30) uses the same data for the Needs attention, Storage pool and Backups sections of the live Server page.
 - If the tiles look stale: `systemctl status rhaus-status.timer` on both the P50 and this container.
 - The dashboard has two tabs. **Home** has the apps and the Status row. **Performance** has the live graphs, Guest load and the pool tiles; see [Performance graphs](server.md#performance-graphs).
+- The **Offsite backup** tile (Status row) reads `http://192.168.4.50:9205/offsite` every 30 seconds, served by the same `pool-transfers.service` from `/var/lib/rhaus/offsite-backup.json`, which `rhaus-offsite-backup.sh` writes. It shows uploading (with progress, speed and time left), idle, cleaning up, failed, interrupted or stale (no good run for 36 hours), and the last good run with the size stored. See [Offsite copy](backup-rebuild.md#offsite-copy).
 - The **Pool transfers** and **Pool jobs** tiles (Performance tab) are different: they read `http://192.168.4.50:9205/status` directly every 5 seconds, served by `pool-transfers.service` on the P50 (source in `host/`). See [Transfer monitoring](storage-pool.md#transfer-monitoring).
 
 ## Keeping the KB current

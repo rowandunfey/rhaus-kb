@@ -1,0 +1,11 @@
+[Unit]
+Description=RHaus offsite backup check (restic, a quarter of the data each week)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/rhaus-offsite-check.sh
+Nice=15
+IOSchedulingClass=idle
+TimeoutStartSec=infinity

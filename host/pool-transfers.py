@@ -3,7 +3,8 @@
 
 Serves live read/write rates for the storage pool disks and the processes
 moving data to or from the pool, as JSON on http://192.168.4.50:9205/status,
-for the "Pool transfers" tiles on the RHaus dashboard. Also per-guest CPU,
+for the "Pool transfers" tiles on the RHaus dashboard. /offsite serves
+the offsite backup status (from /var/lib/rhaus/offsite-backup.json). Also per-guest CPU,
 memory and disk rates from cgroups, for the "Guest load" tile.
 
 Read only: it samples /proc and /sys every 2 s and never writes to the pool.
@@ -26,7 +27,7 @@ LINGER = 10.0           # keep a job listed this long after it goes quiet
 MB = 1e6
 
 # Pool disks: label -> mount point of the branch filesystem
-BRANCHES = {"SSD (fast3)": "/mnt/disks/fast3", "WD 4 TB": "/mnt/storage", "LaCie 2 TB (slow2)": "/mnt/disks/slow2",
+BRANCHES = {"NVMe (scratch)": "/mnt/disks/scratch", "SSD (fast3)": "/mnt/disks/fast3", "WD 4 TB": "/mnt/storage", "LaCie 2 TB (slow2)": "/mnt/disks/slow2",
             "WD 20 TB (disk3)": "/mnt/disks/disk3"}
 # FUSE mounts on top of the branches; files open through them count as pool files
 FUSE = ["/mnt/pool", "/mnt/slow", "/srv/pool-nfs"]
@@ -639,13 +640,67 @@ def sampler():
         time.sleep(max(0.1, INTERVAL - (time.time() - t)))
 
 
+
+# Offsite backup ("Offsite backup" tile, /offsite). rhaus-offsite-backup.sh writes
+# OFFSITE_FILE (live progress every 30 s during a run, results at the end); this only reads it.
+OFFSITE_FILE = "/var/lib/rhaus/offsite-backup.json"
+OFFSITE_STALE = 36 * 3600   # no successful run for this long -> "stale"
+
+
+def _gb(n):
+    if n is None:
+        return "?"
+    return f"{n / 1e12:.2f} TB" if n >= 1e12 else f"{n / 1e9:.1f} GB"
+
+
+def _offsite_running():
+    for pid in os.listdir("/proc"):
+        if pid.isdigit() and any("rhaus-offsite-backup.sh" in a for a in cmdline(pid)):
+            return True
+    return False
+
+
+def offsite_status():
+    try:
+        with open(OFFSITE_FILE) as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        d = {}
+    now = time.time()
+    running = _offsite_running()
+    st = d.get("state") or "never run"
+    last_ok = d.get("last_success")
+    if running:
+        st = {"starting": "starting", "pruning": "cleaning up"}.get(st, "uploading")
+    elif st in ("starting", "uploading", "pruning"):
+        st = "interrupted"
+    elif st == "idle" and last_ok and now - last_ok > OFFSITE_STALE:
+        st = "stale"
+    out = dict(d)
+    out["status"] = st
+    if running and st == "uploading":
+        out["progress"] = f"{d.get('percent', 0):.1f}% of {d.get('phase', '?')}: {_gb(d.get('bytes_done'))} / {_gb(d.get('bytes_total'))}"
+        sp, eta = d.get("speed_bps"), d.get("eta_seconds")
+        out["speed_eta"] = (f"{sp / 1e6:.1f} MB/s" if sp else "measuring") + (f", {fmt_dur(eta)} left" if eta else "")
+    else:
+        out["progress"] = "-"
+        out["speed_eta"] = "-"
+    out["last_ok"] = (_when(last_ok) if last_ok else "never") + (f", {_gb(d.get('stored_bytes'))} stored" if d.get("stored_bytes") else "")
+    out["result"] = d.get("last_result") or "-"
+    return json.dumps(out).encode()
+
+
 class H(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path.split("?")[0] not in ("/status", "/"):
+        path = self.path.split("?")[0]
+        if path == "/offsite":
+            body = offsite_status()
+        elif path in ("/status", "/"):
+            with state["lock"]:
+                body = state["json"]
+        else:
             self.send_error(404)
             return
-        with state["lock"]:
-            body = state["json"]
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))

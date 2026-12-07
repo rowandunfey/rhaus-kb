@@ -32,9 +32,11 @@ A Lenovo P50 at **192.168.4.50** running Proxmox VE: i7-6820HQ, 64 GB RAM. Live 
 | `rhaus-host-backup.timer` | 02:15 nightly | Host config backup (and Pi-hole export on Sundays) | [Backups](backup-rebuild.md) |
 | `rhaus-caddy-ca-backup.timer` | 02:20 nightly | Copies the home HTTPS CA out of LXC 110 | [HTTPS](https.md#how-it-is-backed-up) |
 | `nightly-guests` (Proxmox job) | 02:30 nightly | vzdump of every guest to the WD | [Backups](backup-rebuild.md) |
+| `rhaus-offsite-backup.timer` | 03:00 nightly | Offsite backup to the HostBrr box (restic). Skips if the last run is still going | [Offsite copy](backup-rebuild.md#offsite-copy) |
+| `rhaus-offsite-check.timer` | Sundays 12:00 | Re-reads a quarter of the offsite data | [Offsite copy](backup-rebuild.md#offsite-copy) |
 | Pool mover | 05:00 nightly | Moves older files from the SSD tier to the hard drives | [Storage pool design](storage-pool.md) |
 | `rhaus-status.timer` | Every 15 minutes | Feeds the dashboard's Status tiles | [Runbook](runbook.md#status-tiles) |
-| `pool-transfers.service` | Always on, port 9205 | Read-only JSON for the Pool transfers, disk check and Guest load tiles | [Storage pool design](storage-pool.md#transfer-monitoring) |
+| `pool-transfers.service` | Always on, port 9205 | Read-only JSON for the Pool transfers, disk check and Guest load tiles (`/status`), and the Offsite backup tile (`/offsite`) | [Storage pool design](storage-pool.md#transfer-monitoring) |
 | `glances.service` | Always on, port 61208 | Live graphs on the Performance tab | [Performance graphs](#performance-graphs) |
 | NFS server | Always on | Music to VMs 101 and 102, Roon backups to VM 101 | [Music](music.md#where-the-music-lives) |
 

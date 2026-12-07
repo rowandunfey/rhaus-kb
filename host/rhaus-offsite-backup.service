@@ -1,0 +1,11 @@
+[Unit]
+Description=RHaus offsite backup (restic to HostBrr over FTPS)
+Wants=network-online.target
+After=network-online.target mnt-storage.mount
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/rhaus-offsite-backup.sh
+Nice=15
+IOSchedulingClass=idle
+TimeoutStartSec=infinity

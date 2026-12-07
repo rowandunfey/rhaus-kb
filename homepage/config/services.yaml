@@ -72,6 +72,24 @@
               label: Mover
             - field: incomplete
               label: Incomplete
+    - Offsite backup:
+        icon: mdi-cloud-upload-outline
+        href: https://rhaus.local/kb/backup-rebuild/#offsite-copy
+        target: _self
+        description: Nightly 3:00 AM to the HostBrr box (restic, encrypted)
+        widget:
+          type: customapi
+          url: http://192.168.4.50:9205/offsite
+          refreshInterval: 30000
+          mappings:
+            - field: status
+              label: Status
+            - field: progress
+              label: Progress
+            - field: speed_eta
+              label: Speed
+            - field: last_ok
+              label: Last good
 
 - Server:
     - P50 (Proxmox):

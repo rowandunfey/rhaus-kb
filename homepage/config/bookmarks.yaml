@@ -2,10 +2,10 @@
 - Admin:
     - Proxmox:
         - abbr: PX
-          href: https://proxmox.local/
+          href: https://proxmox.lan/
     - Pi-hole admin:
         - abbr: PH
-          href: http://192.168.4.48/admin/
+          href: http://pihole.lan/admin/
     - Hue Bridge:
         - abbr: HU
           href: http://192.168.4.25/

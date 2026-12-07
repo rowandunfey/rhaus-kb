@@ -1,9 +1,9 @@
 # Server (live)
 
 !!! info "Generated"
-    This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-12-07 05:33 EST**. Edits here are overwritten; put notes in the other pages.
+    This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-12-07 09:29 EST**. Edits here are overwritten; put notes in the other pages.
 
-**P50** runs Proxmox VE 9.3.1 (kernel 7.0.14-30-pve), up 6d 18h. RAM 23.1 GB of 62.6 GB used, CPU 5%, load 0.81 1.10 1.12. 13 guests, 13 running.
+**P50** runs Proxmox VE 9.3.1 (kernel 7.0.14-30-pve), up 6d 22h. RAM 23.4 GB of 62.6 GB used, CPU 8%, load 1.37 1.38 1.24. 13 guests, 13 running.
 
 
 ## Needs attention
@@ -16,26 +16,26 @@ The same list is on the dashboard's Needs attention tile, updated every 15 minut
 
 | ID | Name | Type | Status | IP | Cores | RAM | Disk | Uptime | On boot | Startup |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 100 | homeassistant | VM | running | 192.168.4.15 | 4 | 8.0 GB | 32.0 GB | 6d 18h | yes |  |
-| 101 | roon | VM | running | 192.168.4.20 | 4 | 8.0 GB | 96.0 GB | 6d 8h | yes | order=1,up=60 |
-| 102 | musicworker | VM | running | 192.168.4.21 | 2 | 4.0 GB | 64.0 GB | 6d 8h | yes | order=2 |
-| 103 | shelflights | LXC | running | 192.168.4.51 (static) | 1 | 0.2 GB | 1.9 GB | 6d 18h | yes |  |
-| 104 | sabnzbd | LXC | running | 192.168.4.39 | 2 | 4.0 GB | 4.8 GB | 1d 8h | yes |  |
-| 105 | prowlarr | LXC | running | 192.168.4.27 | 2 | 1.0 GB | 3.9 GB | 6d 18h | yes |  |
-| 106 | radarr | LXC | running | 192.168.4.29 | 2 | 1.0 GB | 3.9 GB | 6d 8h | yes |  |
-| 107 | sonarr | LXC | running | 192.168.4.38 | 2 | 1.0 GB | 3.9 GB | 6d 8h | yes |  |
-| 108 | jellyfin | LXC | running | 192.168.4.40 | 2 | 2.0 GB | 15.6 GB | 6d 8h | yes |  |
-| 109 | recyclarr | LXC | running | 192.168.4.41 | 1 | 0.5 GB | 1.9 GB | 6d 18h | yes |  |
-| 110 | rhaus | LXC | running | 192.168.4.42 | 1 | 1.0 GB | 7.8 GB | 6d 18h | yes | order=9,up=10 |
-| 111 | pihole-backup | LXC | running | 192.168.4.49 (static) | 1 | 0.5 GB | 3.9 GB | 6d 18h | yes | order=1 |
-| 112 | lidarr | LXC | running | 192.168.4.59 (static) | 2 | 1.0 GB | 5.8 GB | 6d 8h | yes |  |
+| 100 | homeassistant | VM | running | 192.168.4.15 | 4 | 8.0 GB | 32.0 GB | 6d 22h | yes |  |
+| 101 | roon | VM | running | 192.168.4.20 | 4 | 8.0 GB | 96.0 GB | 6d 12h | yes | order=1,up=60 |
+| 102 | musicworker | VM | running | 192.168.4.21 | 2 | 4.0 GB | 64.0 GB | 6d 12h | yes | order=2 |
+| 103 | shelflights | LXC | running | 192.168.4.51 (static) | 1 | 0.2 GB | 1.9 GB | 6d 22h | yes |  |
+| 104 | sabnzbd | LXC | running | 192.168.4.39 | 2 | 4.0 GB | 4.8 GB | 1d 12h | yes |  |
+| 105 | prowlarr | LXC | running | 192.168.4.27 | 2 | 1.0 GB | 3.9 GB | 6d 22h | yes |  |
+| 106 | radarr | LXC | running | 192.168.4.29 | 2 | 1.0 GB | 3.9 GB | 6d 12h | yes |  |
+| 107 | sonarr | LXC | running | 192.168.4.38 | 2 | 1.0 GB | 3.9 GB | 6d 12h | yes |  |
+| 108 | jellyfin | LXC | running | 192.168.4.40 | 2 | 2.0 GB | 15.6 GB | 6d 12h | yes |  |
+| 109 | recyclarr | LXC | running | 192.168.4.41 | 1 | 0.5 GB | 1.9 GB | 6d 22h | yes |  |
+| 110 | rhaus | LXC | running | 192.168.4.42 | 1 | 1.0 GB | 7.8 GB | 6d 22h | yes | order=9,up=10 |
+| 111 | pihole-backup | LXC | running | 192.168.4.49 (static) | 1 | 0.5 GB | 3.9 GB | 6d 22h | yes | order=1 |
+| 112 | lidarr | LXC | running | 192.168.4.59 (static) | 2 | 1.0 GB | 5.8 GB | 6d 12h | yes |  |
 
 ## Storage
 
 | Storage | Type | Used | Total | Use |
 | --- | --- | --- | --- | --- |
 | local | dir | 26.2 GB | 93.9 GB | 28% |
-| local-lvm | lvmthin | 81.9 GB | 347.9 GB | 24% |
+| local-lvm | lvmthin | 82.0 GB | 347.9 GB | 24% |
 | backup | dir | 2716.0 GB | 3666.4 GB | 74% |
 
 ## Storage pool
@@ -91,13 +91,13 @@ Last backup run: **2026-12-07 02:39**, OK.
 
 - Host config: 2026-12-07 02:15
 - Pi-hole export (Sundays): 2026-12-06 02:15
-- Home Assistant (its own daily backup): 4 h ago
+- Home Assistant (its own daily backup): 7 h ago
 - Backup disk: 2716.0 GB used, 950.4 GB free
 
 ### Offsite backup
 
 Status: **uploading**. Last good run: never. Box used: after the first run (of 4 TB). Speed (7-run average): after the first run. Snapshots: ?. Setup and how to manage it: [Offsite copy](../backup-rebuild.md#offsite-copy).
 
-Running now: 10.8% of files: 136.9 GB / 1.27 TB, 7.8 MB/s, 77h 20m left.
+Running now: 18.9% of files: 238.8 GB / 1.27 TB, 6.4 MB/s, 35h 38m left.
 
 No finished runs yet. The table of runs appears after the first one.

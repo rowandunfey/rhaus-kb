@@ -33,7 +33,7 @@ The host archives include `/root/.ssh` and Tailscale state, so `/mnt/storage/bac
 
 ## Offsite copy
 
-A restic repository on a 4 TB HostBrr storage box, managed in **Backrest** at [backups.local](https://backups.local/) (see [Backrest](#backrest)). restic encrypts everything before it leaves the P50. The box only offers FTP, so restic talks to it through rclone with explicit TLS (FTPS).
+A restic repository on a 4 TB HostBrr storage box, managed in **Backrest** at [backups.lan](https://backups.lan/) (see [Backrest](#backrest)). restic encrypts everything before it leaves the P50. The box only offers FTP, so restic talks to it through rclone with explicit TLS (FTPS).
 
 | Setting | Value |
 | --- | --- |
@@ -65,7 +65,7 @@ If a run is still going when the next one is due (for example the first upload),
 
 | Setting | Value |
 | --- | --- |
-| Open | [https://backups.local](https://backups.local/) (Caddy on RHaus to `192.168.4.50:9898`). Homepage tile **Backrest** in the Server group |
+| Open | [https://backups.lan](https://backups.lan/) (Caddy on RHaus to `192.168.4.50:9898`). Homepage tile **Backrest** in the Server group |
 | Login | Backrest's own login, kept on because it can delete backups and run commands as root. User `rowan`, password set by Rowan on first visit; save it as `BACKREST_USER` / `BACKREST_PASS` in `secrets.env` |
 | Version | 1.14.1, binary `/usr/local/bin/backrest` (pinned; from the GitHub release, checksum checked) |
 | Service | `backrest.service` (`host/backrest.service` in this repo). Config `/etc/backrest/config.json` (600), data and logs `/var/lib/backrest` |
@@ -98,7 +98,7 @@ All commands run as root on the P50. For `restic` commands, load the settings fi
 
 | To | Where or how |
 | --- | --- |
-| See everything, change settings, browse snapshots, restore | Backrest at [backups.local](https://backups.local/) |
+| See everything, change settings, browse snapshots, restore | Backrest at [backups.lan](https://backups.lan/) |
 | See if it's working | Dashboard, Home tab, **Offsite backup** tile: status, progress, speed and time left during a run, 7-run average speed, box used of 4 TB, last good run |
 | See past runs and speeds | [Server (live)](live/server.md#offsite-backup), *Offsite backup runs*: last 30 runs with duration, uploaded, average speed and result (refreshed nightly at 05:30) |
 | Read the log | `/var/log/rhaus-offsite-backup.log` (backup and weekly check) |
@@ -183,9 +183,9 @@ If the WD disk is lost too, first get the newest guest backups and host config f
     read -rsp 'HostBrr password: ' P; echo; echo "got ${#P} characters"; rclone config create hostbrr ftp host ftpus1.hostypanel.com port 21 user rhausbac explicit_tls true pass "$P" --obscure >/dev/null && echo SAVED; unset P
     ```
     Then put `RESTIC_PASSWORD` into `/root/.config/restic/password` (folder 700, file 600) and copy `host/restic-env.example` to `/root/.config/restic/env` (600). Check with `rclone --bind 0.0.0.0 lsd hostbrr:` and `restic snapshots` (after loading the env file).
-15. **Reinstall Backrest.** Install the v1.14.1 binary to `/usr/local/bin/backrest`, copy `host/backrest.service` to `/etc/systemd/system/`, `host/rhaus-offsite-dumps-stage.sh` and `host/rhaus-offsite-backrest-hook.sh` to `/usr/local/sbin/`, and `host/backrest-config.json` to `/etc/backrest/config.json` (600). Then `systemctl enable --now backrest`, open [backups.local](https://backups.local/) and create the `rowan` user. After the switch-over, set the schedules as in step 4 of the switch-over.
+15. **Reinstall Backrest.** Install the v1.14.1 binary to `/usr/local/bin/backrest`, copy `host/backrest.service` to `/etc/systemd/system/`, `host/rhaus-offsite-dumps-stage.sh` and `host/rhaus-offsite-backrest-hook.sh` to `/usr/local/sbin/`, and `host/backrest-config.json` to `/etc/backrest/config.json` (600). Then `systemctl enable --now backrest`, open [backups.lan](https://backups.lan/) and create the `rowan` user. After the switch-over, set the schedules as in step 4 of the switch-over.
 16. **Reinstall the offsite jobs.** Copy `rhaus-offsite-backup.sh`, `rhaus-offsite-check.sh` and `rhaus-offsite-status.py` from `host/` to `/usr/local/sbin/` (mode 755), and the four `rhaus-offsite-*` units to `/etc/systemd/system/`. Then `systemctl daemon-reload && systemctl enable --now rhaus-offsite-backup.timer rhaus-offsite-check.timer`. The repo already exists on the box; don't run `restic init` again.
-17. **Verify.** Open the dashboard at `https://rhaus.local` (or `http://192.168.4.42`) and check the padlock, then run the refresh so the live pages update. Check the Offsite backup tile after the next 03:00 run.
+17. **Verify.** Open the dashboard at `https://rhaus.lan` (or `http://192.168.4.42`) and check the padlock, then run the refresh so the live pages update. Check the Offsite backup tile after the next 03:00 run.
 
 ## Restore one guest
 

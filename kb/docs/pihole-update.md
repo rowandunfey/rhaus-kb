@@ -6,7 +6,7 @@ The home network has two Pi-holes that block the same things:
 | --- | --- | --- |
 | Runs on | Raspberry Pi Zero W | LXC 111 "pihole-backup" on the P50 |
 | IP | 192.168.4.48 | 192.168.4.49 (static, set in the container) |
-| Admin page | `http://pihole.local/admin/` | `http://pihole-backup.local/admin/` |
+| Admin page | `http://pihole.lan/admin/` | `http://pihole-backup.lan/admin/` |
 | Password (key in `secrets.env`) | `PIHOLE_APP_PASSWORD` (app password) | `PIHOLE_BACKUP_PASSWORD` (web password) |
 
 Make every change (lists, allow/deny domains, groups, upstreams) on the **primary**. Once an hour, at about 20 past, LXC 110 copies them to the backup. Changes made on the backup are overwritten at the next copy.

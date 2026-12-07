@@ -23,14 +23,14 @@ The media apps open without a login prompt from devices on the home network. API
 | App | Login now | How it was done | Backup to revert |
 | --- | --- | --- | --- |
 | Sonarr, Radarr, Prowlarr (LXCs 107, 106, 105) | None from home addresses; outside addresses still get the Forms login (same username and password) | Settings, General, Security: Authentication Required = *Disabled for Local Addresses*. These versions also require **Allowed Hosts** (set to `<app>.local, <ip>, <app>, localhost`) and we set **Trusted Networks** = `192.168.4.0/22` so requests through Caddy count as local. Both take effect only after a restart | `/var/lib/<app>/config.xml.bak-auth-20261129` |
-| Lidarr (LXC 112) | Same as Sonarr: none from home addresses, Forms login from outside | Allowed Hosts `lidarr.local, 192.168.4.59, lidarr, localhost`, Trusted Networks `192.168.4.0/22`. The login user was copied from Sonarr's database, so it's the same username and password | `/var/lib/lidarr/config.xml.bak-lidarr-20261130` |
-| SABnzbd (LXC 104) | None | Username and password cleared in `[misc]` of `/root/.sabnzbd/sabnzbd.ini`. `inet_exposure = 0` keeps it to local addresses; `host_whitelist` still has `sabnzbd.local` | `/root/.sabnzbd/sabnzbd.ini.bak-auth-20261129` |
+| Lidarr (LXC 112) | Same as Sonarr: none from home addresses, Forms login from outside | Allowed Hosts `lidarr.local, lidarr.lan, 192.168.4.59, lidarr, localhost`, Trusted Networks `192.168.4.0/22`. The login user was copied from Sonarr's database, so it's the same username and password | `/var/lib/lidarr/config.xml.bak-lidarr-20261130` |
+| SABnzbd (LXC 104) | None | Username and password cleared in `[misc]` of `/root/.sabnzbd/sabnzbd.ini`. `inet_exposure = 0` keeps it to local addresses; `host_whitelist` has `sabnzbd.local` and `sabnzbd.lan` | `/root/.sabnzbd/sabnzbd.ini.bak-auth-20261129` |
 | slskd (musicworker, VM 102) | None | `web.authentication.disabled: true` in `~/services/slskd/app/slskd.yml`; the Album Scout API key is kept | `~/services/slskd/app/slskd.yml.bak-auth-20261129` |
 | Album Scout | None (it has no login) | Nothing changed | |
-| Homepage (`rhaus.local`) | None (it has no login) | Nothing changed | |
+| Homepage (`rhaus.lan`) | None (it has no login) | Nothing changed | |
 | Pi-hole (.48 and .49) | Still asks for a password | Left alone: nebula-sync and the dashboard use those passwords | |
 | Proxmox, Home Assistant, Jellyfin | Still ask for a login | Left alone on purpose | |
-| Backrest (`backups.local`) | Asks for a login | Kept on: it can delete backups and run commands as root on the P50. User `rowan`, `BACKREST_USER` / `BACKREST_PASS` in `secrets.env` | |
+| Backrest (`backups.lan`) | Asks for a login | Kept on: it can delete backups and run commands as root on the P50. User `rowan`, `BACKREST_USER` / `BACKREST_PASS` in `secrets.env` | |
 
 A new hostname for an arr app (for example a new `.local` alias) must be added to its Allowed Hosts, or the app will refuse requests sent with that name.
 

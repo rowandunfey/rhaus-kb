@@ -1,6 +1,6 @@
 # Network
 
-One flat home network behind an eero mesh. Pi-hole does DNS, the eero does DHCP, and `.local` names reach every app.
+One flat home network behind an eero mesh. Pi-hole does DNS, the eero does DHCP, and `.lan` names reach every app, at home and over Tailscale.
 { .kb-lead }
 
 | | |
@@ -56,7 +56,7 @@ Two Pi-holes, both v6. Live versions are on [Apps (live)](live/apps.md).
 | --- | --- | --- |
 | Runs on | Raspberry Pi Zero W | LXC 111 "pihole-backup" on the P50 (Debian 13, 1 core, 512 MB) |
 | IP | 192.168.4.48 | 192.168.4.49 |
-| Admin | `http://pihole.local/admin/` | `http://pihole-backup.local/admin/` |
+| Admin | `http://pihole.lan/admin/` | `http://pihole-backup.lan/admin/` |
 | Password (key in `secrets.env`) | `PIHOLE_APP_PASSWORD` | `PIHOLE_BACKUP_PASSWORD` |
 
 !!! tip "Make changes on the primary only"
@@ -77,9 +77,9 @@ Live query and list numbers are on [Apps (live)](live/apps.md).
 
 ## Friendly names (.local)
 
-Type these in a browser on the home network (they don't work away from home); no IP or port needed. In Chrome, type the trailing slash (`jellyfin.local/`), otherwise Chrome may treat it as a search.
+Use the `.lan` names as the main address: they work at home and over Tailscale, see [.lan names](#lan-names). The `.local` names below are the older set and work only at home. No IP or port needed. In Chrome, type the trailing slash (`jellyfin.lan/`), otherwise Chrome may treat it as a search.
 
-The RHaus names work over both `https://` and `http://` (no redirect). Use `https://` on devices that have the home certificate installed, see [HTTPS and the home certificate](https.md); install it from `http://rhaus.local/cert/`. They work on Windows, Mac, iPhone/iPad and recent Android, which all look up `.local` names with mDNS (Pi-hole isn't involved).
+The RHaus names work over both `https://` and `http://` (no redirect). Use `https://` on devices that have the home certificate installed, see [HTTPS and the home certificate](https.md); install it from `http://rhaus.lan/cert/`. The `.local` names work on Windows, Mac, iPhone/iPad and recent Android, which all look up `.local` names with mDNS (Pi-hole isn't involved).
 
 | Name | Opens | How |
 | --- | --- | --- |
@@ -124,7 +124,7 @@ The `.lan` names are Local DNS records on Pi-hole (192.168.4.48, copied to the b
 | Radarr | `radarr.local` | `radarr.lan` | RHaus, proxied to .29:7878 |
 | Prowlarr | `prowlarr.local` | `prowlarr.lan` | RHaus, proxied to .27:9696 |
 | Lidarr | `lidarr.local` | `lidarr.lan` | RHaus, proxied to .59:8686 |
-| Backrest | `backups.local` | `backups.lan` (Caddy ready; Pi-hole record not added yet) | RHaus, proxied to .50:9898 |
+| Backrest | `backups.local` | `backups.lan` | RHaus, proxied to .50:9898 |
 | SABnzbd | `sabnzbd.local` | `sabnzbd.lan` | RHaus, proxied to .39:7777 |
 | Album Scout | `albumscout.local` | `albumscout.lan` | RHaus, proxied to .21:8484 |
 | slskd | `slskd.local` | `slskd.lan` | RHaus, proxied to .21:5030 |
@@ -145,19 +145,19 @@ Pi-hole's listening mode is **LOCAL**, which accepts tailnet lookups because the
 
 ## LAN speed test
 
-Open `speedtest.local` (or the **Speed test** tile in the dashboard's Network group) on any phone, tablet or computer at home and press Start. It measures download, upload, ping and jitter between that device and the P50, over Wi-Fi or cable. The internet isn't involved.
+Open `speedtest.lan` (or the **Speed test** tile in the dashboard's Network group) on any phone, tablet or computer at home and press Start. It measures download, upload, ping and jitter between that device and the P50, over Wi-Fi or cable. The internet isn't involved.
 { .kb-lead }
 
 | | |
 | --- | --- |
-| Address | `http://speedtest.local:3000/` (or `http://192.168.4.42:3000/`). `speedtest.local` without the port redirects there |
+| Address | `http://speedtest.lan:3000/` (or `http://192.168.4.42:3000/`). `speedtest.lan` or `speedtest.local` without the port redirects there |
 | Runs on | OpenSpeedTest container `speedtest` in LXC 110 (`compose.yaml`, image `openspeedtest/latest`), host port 3000 |
 | Path measured | Device > eero (Wi-Fi or wired) > 2.5G switch > P50 (`nic2`, 2.5 Gb/s) |
 | Internet speed | Use the speed test in the eero app instead |
 | Wi-Fi link rate per device | eero app, tap the device |
 
 ??? info "Why port 3000 and not through Caddy, and why the P50 and not the eero"
-    The test talks to the container directly. Passing gigabit traffic through Caddy on this 1-core container would add CPU work and lower the result, so Caddy only redirects `speedtest.local` to port 3000. The page is plain HTTP for the same reason (no TLS cost).
+    The test talks to the container directly. Passing gigabit traffic through Caddy on this 1-core container would add CPU work and lower the result, so Caddy only redirects `speedtest.lan` and `speedtest.local` to port 3000. The page is plain HTTP for the same reason (no TLS cost).
 
     The eero can't host a speed test: it only runs its own internet test in the app. The P50 is wired to the 2.5G switch next to the eero Pro 7 gateway, so a result here is very close to what the device gets to the gateway. On a wired device the most you can see is about 2.3 Gb/s (the P50's 2.5 GbE link). On Wi-Fi the device's link rate (eero app) is the ceiling, and real throughput is usually about half to two thirds of it.
 
@@ -180,6 +180,7 @@ Tailnet `rowandunfey@me.com`, MagicDNS suffix `tailb6b73c.ts.net`. On it: the P5
 ??? abstract "Dated changes to the network (newest first). Full details are in the [Changelog](changelog.md)."
     | Date | Change |
     | --- | --- |
+    | 2026-12-07 | Dashboard and KB links switched to `.lan`. `backups.lan` Pi-hole record added. |
     | 2026-12-06 | `.lan` names for every service (Pi-hole Local DNS records + Caddy), for use at home and over Tailscale. |
     | 2026-12-06 | LAN speed test added (OpenSpeedTest on RHaus port 3000, `speedtest.local`). |
     | 2026-11-30 | Lidarr at .59 (static, reserved in the eero app by Rowan). `lidarr.local` added. |

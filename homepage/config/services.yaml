@@ -1,29 +1,29 @@
 - Knowledge base:
     - RHaus KB:
         icon: mdi-book-open-variant
-        href: https://rhaus.local/kb/
+        href: https://rhaus.lan/kb/
         target: _self
         description: Notes on the whole setup, searchable
     - Live status:
         icon: mdi-pulse
-        href: https://rhaus.local/kb/live/server/
+        href: https://rhaus.lan/kb/live/server/
         target: _self
         description: Guests, disks, backups and app health, refreshed nightly
     - Open questions:
         icon: mdi-help-circle-outline
-        href: https://rhaus.local/kb/open-questions/
+        href: https://rhaus.lan/kb/open-questions/
         target: _self
         description: Things still to decide or fix
     - Install certificate:
         icon: mdi-certificate-outline
-        href: http://rhaus.local/cert/
+        href: http://rhaus.lan/cert/
         target: _self
         description: Trust the home HTTPS certificate on a new device
 
 - Status:
     - Needs attention:
         icon: mdi-alert-circle-outline
-        href: https://rhaus.local/kb/live/server/#needs-attention
+        href: https://rhaus.lan/kb/live/server/#needs-attention
         target: _self
         description: Checked every 15 minutes
         widget:
@@ -38,7 +38,7 @@
             limit: 6
     - Backups:
         icon: mdi-backup-restore
-        href: https://rhaus.local/kb/live/server/#backups
+        href: https://rhaus.lan/kb/live/server/#backups
         target: _self
         description: Guests, host, Home Assistant, Roon and Pi-hole. Anything late shows in Needs attention
         widget:
@@ -56,7 +56,7 @@
               label: Roon
     - Storage pool:
         icon: mdi-harddisk
-        href: https://rhaus.local/kb/live/server/#storage-pool
+        href: https://rhaus.lan/kb/live/server/#storage-pool
         target: _self
         description: SSD tier + 3 hard drives, mover 5:00 AM
         widget:
@@ -74,7 +74,7 @@
               label: Incomplete
     - Offsite backup:
         icon: mdi-cloud-upload-outline
-        href: https://rhaus.local/kb/backup-rebuild/#offsite-copy
+        href: https://rhaus.lan/kb/backup-rebuild/#offsite-copy
         target: _self
         description: Nightly 3:00 AM to the 4 TB HostBrr box (restic, encrypted)
         widget:
@@ -98,7 +98,7 @@
 - Server:
     - P50 (Proxmox):
         icon: proxmox.png
-        href: https://proxmox.local/
+        href: https://proxmox.lan/
         description: Proxmox VE host, 192.168.4.50
         widget:
           type: proxmox
@@ -108,7 +108,7 @@
           node: p50
     - Pi-hole:
         icon: pi-hole.png
-        href: http://pihole.local/admin/
+        href: http://pihole.lan/admin/
         description: DNS and ad blocking, 192.168.4.48
         widget:
           type: pihole
@@ -117,7 +117,7 @@
           key: "{{HOMEPAGE_VAR_PIHOLE_APP_PASSWORD}}"
     - Pi-hole (backup):
         icon: pi-hole.png
-        href: https://pihole-backup.local/admin/
+        href: https://pihole-backup.lan/admin/
         description: Fallback DNS, LXC 111, 192.168.4.49. Synced hourly from the Pi
         proxmoxNode: p50
         proxmoxVMID: 111
@@ -129,7 +129,7 @@
           key: "{{HOMEPAGE_VAR_PIHOLE_BACKUP_PASSWORD}}"
     - Backrest:
         icon: backrest.png
-        href: https://backups.local/
+        href: https://backups.lan/
         description: Offsite backup settings, snapshots, restores and run history (P50 host, port 9898)
         siteMonitor: http://192.168.4.50:9898/
     - Recyclarr:
@@ -143,7 +143,7 @@
 - Media:
     - Jellyfin:
         icon: jellyfin.png
-        href: https://jellyfin.local/
+        href: https://jellyfin.lan/
         description: Movies and TV (LXC 108)
         proxmoxNode: p50
         proxmoxVMID: 108
@@ -157,7 +157,7 @@
           enableNowPlaying: true
     - Radarr:
         icon: radarr.png
-        href: https://radarr.local/
+        href: https://radarr.lan/
         description: Movies (LXC 106)
         proxmoxNode: p50
         proxmoxVMID: 106
@@ -168,7 +168,7 @@
           key: "{{HOMEPAGE_VAR_RADARR_API_KEY}}"
     - Sonarr:
         icon: sonarr.png
-        href: https://sonarr.local/
+        href: https://sonarr.lan/
         description: TV (LXC 107)
         proxmoxNode: p50
         proxmoxVMID: 107
@@ -179,7 +179,7 @@
           key: "{{HOMEPAGE_VAR_SONARR_API_KEY}}"
     - Lidarr:
         icon: lidarr.png
-        href: https://lidarr.local/
+        href: https://lidarr.lan/
         description: Music (LXC 112)
         proxmoxNode: p50
         proxmoxVMID: 112
@@ -190,7 +190,7 @@
           key: "{{HOMEPAGE_VAR_LIDARR_API_KEY}}"
     - SABnzbd:
         icon: sabnzbd.png
-        href: https://sabnzbd.local/
+        href: https://sabnzbd.lan/
         description: Usenet downloads (LXC 104)
         proxmoxNode: p50
         proxmoxVMID: 104
@@ -201,7 +201,7 @@
           key: "{{HOMEPAGE_VAR_SABNZBD_API_KEY}}"
     - Prowlarr:
         icon: prowlarr.png
-        href: https://prowlarr.local/
+        href: https://prowlarr.lan/
         description: Indexers (LXC 105)
         proxmoxNode: p50
         proxmoxVMID: 105
@@ -220,26 +220,26 @@
         proxmoxVMID: 101
     - Album Scout:
         icon: mdi-album
-        href: https://albumscout.local/
+        href: https://albumscout.lan/
         description: Album finder (musicworker, VM 102)
         siteMonitor: http://192.168.4.21:8484
         proxmoxNode: p50
         proxmoxVMID: 102
     - slskd:
         icon: slskd.png
-        href: https://slskd.local/
+        href: https://slskd.lan/
         description: Soulseek client (Docker on musicworker)
         siteMonitor: http://192.168.4.21:5030
     - Music Assistant:
         icon: music-assistant.png
-        href: https://musicassistant.local/
+        href: https://musicassistant.lan/
         description: Runs inside Home Assistant
         siteMonitor: http://192.168.4.15:8095
 
 - Smart home:
     - Home Assistant:
         icon: mdi-home-assistant
-        href: http://homeassistant.local/
+        href: http://homeassistant.lan/
         description: VM 100
         proxmoxNode: p50
         proxmoxVMID: 100
@@ -249,7 +249,7 @@
           key: "{{HOMEPAGE_VAR_HA_TOKEN}}"
     - Shelf Lights:
         icon: mdi-lightbulb-group
-        href: https://shelves.local/
+        href: https://shelves.lan/
         description: Govee shelf engine (LXC 103)
         siteMonitor: http://192.168.4.51:8787
         proxmoxNode: p50
@@ -268,14 +268,14 @@
         ping: 192.168.4.1
     - RHaus (this dashboard):
         icon: homepage.png
-        href: https://rhaus.local/kb/
+        href: https://rhaus.lan/kb/
         description: LXC 110, 192.168.4.42
         proxmoxNode: p50
         proxmoxVMID: 110
         proxmoxType: lxc
     - Speed test:
         icon: openspeedtest.png
-        href: http://speedtest.local:3000/
+        href: http://speedtest.lan:3000/
         description: Speed between this device and the P50 (LAN)
         siteMonitor: http://192.168.4.42:3000
 
@@ -377,7 +377,7 @@
 - Guests:
     - Guest load:
         icon: mdi-server-network
-        href: https://rhaus.local/kb/server/#performance-graphs
+        href: https://rhaus.lan/kb/server/#performance-graphs
         target: _self
         description: Busiest VMs and containers right now (CPU is % of the whole P50)
         widget:
@@ -392,7 +392,7 @@
             limit: 13
     - History (Proxmox):
         icon: mdi-chart-timeline-variant
-        href: https://proxmox.local/#v1:0:=node%2Fp50
+        href: https://proxmox.lan/#v1:0:=node%2Fp50
         description: CPU, memory, network and disk graphs for the P50 and each guest, by hour, day, week, month or year. Pick the range at the top right of Summary
     - Full live view (Glances):
         icon: mdi-monitor-dashboard
@@ -402,7 +402,7 @@
 - Pool activity:
     - Pool transfers:
         icon: mdi-swap-vertical-bold
-        href: https://rhaus.local/kb/storage-pool/#transfer-monitoring
+        href: https://rhaus.lan/kb/storage-pool/#transfer-monitoring
         target: _self
         description: Live disk traffic on the pool, every 5 s
         widget:
@@ -420,7 +420,7 @@
               label: Top job
     - Pool jobs:
         icon: mdi-progress-upload
-        href: https://rhaus.local/kb/storage-pool/#transfer-monitoring
+        href: https://rhaus.lan/kb/storage-pool/#transfer-monitoring
         target: _self
         description: Copies and moves on the pool right now
         widget:

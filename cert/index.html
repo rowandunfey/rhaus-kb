@@ -27,7 +27,7 @@
 <body>
 <main>
   <h1>Install the RHaus home certificate</h1>
-  <p class="lead">Install this once on each device so the home <code>.local</code> pages (rhaus.local, jellyfin.local and the rest) open over HTTPS with a padlock and no warnings. Plain <code>http://</code> keeps working on devices without it.</p>
+  <p class="lead">Install this once on each device so the home pages (rhaus.lan, jellyfin.lan and the rest, and their <code>.local</code> names) open over HTTPS with a padlock and no warnings. Plain <code>http://</code> keeps working on devices without it.</p>
 
   <a class="download" href="rhaus-home-ca.crt">Download certificate<small>rhaus-home-ca.crt &middot; RHaus Home Root CA &middot; valid until 7 Oct 2036</small></a>
 
@@ -64,7 +64,7 @@
   <section>
     <h2>iPhone and iPad</h2>
     <ol>
-      <li>Open <b>http://rhaus.local/cert/</b> in <b>Safari</b> and tap <b>Download certificate</b>, then <b>Allow</b>.</li>
+      <li>Open <b>http://rhaus.lan/cert/</b> in <b>Safari</b> and tap <b>Download certificate</b>, then <b>Allow</b>.</li>
       <li>Open <b>Settings</b>. Tap <b>Profile Downloaded</b> at the top (or <b>General</b> &gt; <b>VPN &amp; Device Management</b>) and tap <b>Install</b>.</li>
       <li>Then go to <b>Settings</b> &gt; <b>General</b> &gt; <b>About</b> &gt; <b>Certificate Trust Settings</b> and turn on full trust for <b>RHaus Home Root CA</b>.</li>
     </ol>
@@ -81,7 +81,7 @@
 
   <section>
     <h2>Check it worked</h2>
-    <p style="margin:0">Open <a href="https://rhaus.local/">https://rhaus.local</a>. You should see a padlock and no warning.</p>
+    <p style="margin:0">Open <a href="https://rhaus.lan/">https://rhaus.lan</a>. You should see a padlock and no warning.</p>
   </section>
 </main>
 </body>

@@ -50,6 +50,20 @@ PROBES = [
     ("Pi-hole (backup)", "http://192.168.4.49/admin/"),
 ]
 
+# Clickable .lan address per app (work at home and over Tailscale). Checks above still use the IPs.
+LAN = {
+    "Radarr": "https://radarr.lan/", "Sonarr": "https://sonarr.lan/", "Lidarr": "https://lidarr.lan/",
+    "Prowlarr": "https://prowlarr.lan/", "SABnzbd": "https://sabnzbd.lan/", "Jellyfin": "https://jellyfin.lan/",
+    "Home Assistant": "http://homeassistant.lan/", "Pi-hole": "http://pihole.lan/admin/",
+    "Pi-hole (backup)": "https://pihole-backup.lan/admin/", "Album Scout": "https://albumscout.lan/",
+    "slskd": "https://slskd.lan/", "Shelf Lights": "https://shelves.lan/", "Music Assistant": "https://musicassistant.lan/",
+}
+
+
+def lan_link(name):
+    u = LAN.get(name)
+    return f"[{u.split('/')[2]}]({u})" if u else ""
+
 
 def load_secrets():
     s = {}
@@ -342,8 +356,8 @@ def apps_page():
         up = list(ex.map(lambda p: (p[0], p[1], probe(p[1])), PROBES))
     lead = f"{sum(1 for r in rows if r[3] != 'unreachable')} of {len(rows)} apps answered their API; {sum(1 for u in up if u[2] == 'up')} of {len(up)} web endpoints are up."
     parts = [header("Apps (live)", lead),
-             "## App status\n\n" + table(["App", "Address", "Version", "Detail", "Health"], rows),
-             "## Web endpoints\n\n" + table(["Service", "URL", "State"], up)]
+             "## App status\n\n" + table(["App", "Open", "Checked at", "Version", "Detail", "Health"], [[r[0], lan_link(r[0])] + r[1:] for r in rows]),
+             "## Web endpoints\n\n" + table(["Service", "Open", "Checked at", "State"], [[u[0], lan_link(u[0])] + list(u[1:]) for u in up])]
     if issues:
         parts.append("## Warnings\n\n" + "\n".join(f"- {i}" for i in issues))
     return "\n\n".join(parts) + "\n"

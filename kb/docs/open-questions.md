@@ -16,7 +16,7 @@ Things still to decide or find out, and the ones already settled. Filter for `Op
 | Open | Network | Which TP-Link products are .23 and .35 (plugs, switches, something else)? | Known: TP-Link Matter devices. See [Network](network.md#devices) |
 | Open | Network | What is .24? | AMPAK Wi-Fi chip, no open ports |
 | Open | Network | Govee .26 and .37/.45: which is the Floor Lamp, and what is the other? | .30 and .32 are the shelf strips |
-| Open | Network | Add a Pi-hole local DNS name like `rhaus.lan` for the dashboard? | Pi-hole has no local DNS records yet. The `.local` names cover the home network |
+| Done | Network | Add a Pi-hole local DNS name like `rhaus.lan` for the dashboard? | Yes, 2026-12-06: every service has a `.lan` name, at home and over Tailscale. See [.lan names](network.md#lan-names) |
 | Done | Media | Should repacks override custom format scores? | No. *Propers and Repacks* set to Do not Prefer in Radarr and Sonarr through Recyclarr (Rowan, 2026-12-05) |
 | Done | Backups | Are backups set up? | Yes, 2026-11-28: local, on the WD disk. See [Backups and rebuild](backup-rebuild.md) |
 | Done | Backups | Does the Pi-hole Teleporter export work? | Yes, after turning on `app_sudo` (2026-11-28) |

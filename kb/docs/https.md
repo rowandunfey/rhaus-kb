@@ -1,17 +1,17 @@
 # HTTPS and the home certificate
 
-The home `.local` names (`rhaus.local`, `jellyfin.local` and the rest, see [Network](network.md#friendly-names-local)) open over HTTPS with a padlock on any device that trusts the **RHaus Home Root CA**. Install it once per device from the certificate page:
+The home names (`rhaus.lan`, `jellyfin.lan` and the rest, plus their `.local` twins, see [Network](network.md#lan-names)) open over HTTPS with a padlock on any device that trusts the **RHaus Home Root CA**. Install it once per device from the certificate page:
 
-**[http://rhaus.local/cert/](http://rhaus.local/cert/)** (also the "Install certificate" tile at the top of the dashboard)
+**[http://rhaus.lan/cert/](http://rhaus.lan/cert/)** (also the "Install certificate" tile at the top of the dashboard)
 { .kb-lead }
 
 ## How it works
 
-- Caddy on LXC 110 (`/opt/rhaus/Caddyfile`) runs its own small certificate authority (global options `local_certs` and `pki { ca local {...} }`). It signs a short-lived certificate (12 hours, renewed automatically) for each `https://<name>.local` site through a 7-day intermediate that it also renews by itself.
+- Caddy on LXC 110 (`/opt/rhaus/Caddyfile`) runs its own small certificate authority (global options `local_certs` and `pki { ca local {...} }`). It signs a short-lived certificate (12 hours, renewed automatically) for each `https://<name>.lan` and `https://<name>.local` site through a 7-day intermediate that it also renews by itself.
 - Devices only need to trust the **root** certificate, which is valid for 10 years. Nothing has to be redone on devices when the short-lived certificates renew.
 - Every name answers on **both** `http://` and `https://`, with no redirect. A device without the certificate keeps working over plain HTTP, and gets a warning only if it follows an `https://` link (the dashboard tiles use `https://`).
-- Exception: `proxmox.local`. Caddy proxies it to `https://192.168.4.50:8006` (Proxmox's own certificate is skipped on that hop), so it gets the home certificate. Its `http://` address redirects to `https://`, because Proxmox's login cookie only works over HTTPS. The noVNC console works through the proxy.
-- Not covered: `homeassistant.local` and `pihole.local`. Those devices publish their own names and serve their own pages, so they stay plain `http://`. Plain IP access (`http://192.168.4.42`) also stays HTTP.
+- Exception: `proxmox.lan` (and `proxmox.local`). Caddy proxies it to `https://192.168.4.50:8006` (Proxmox's own certificate is skipped on that hop), so it gets the home certificate. Its `http://` address redirects to `https://`, because Proxmox's login cookie only works over HTTPS. The noVNC console works through the proxy.
+- Not covered: `homeassistant.lan` and `pihole.lan` (and their `.local` names). Those names go straight to the devices, which serve their own pages, so they stay plain `http://`. Plain IP access (`http://192.168.4.42`) also stays HTTP.
 - The certificate page itself must stay plain `http://`, because a new device can't open `https://` without a warning until the certificate is installed. Caddy serves it from `/opt/rhaus/cert/` (in git: the public `rhaus-home-ca.crt` and `index.html`) with type `application/x-x509-ca-cert`, which makes iPhones offer to install it as a profile.
 
 ## The root certificate
@@ -30,9 +30,9 @@ The certificate page has the same steps. In short:
 
 - **Windows:** double-click the file > Install Certificate > Current User (or Local Machine) > "Place all certificates in the following store" > Trusted Root Certification Authorities > Finish > Yes. Restart Chrome or Edge.
 - **Mac:** double-click to open in Keychain Access (login or System keychain) > find "RHaus Home Root CA" > double-click > Trust > When using this certificate: Always Trust > close and enter your password. Restart the browser.
-- **iPhone/iPad:** open `http://rhaus.local/cert/` in Safari > tap Download > Allow > Settings > Profile Downloaded (or General > VPN & Device Management) > Install. Then Settings > General > About > Certificate Trust Settings > turn on full trust for RHaus Home Root CA.
+- **iPhone/iPad:** open `http://rhaus.lan/cert/` in Safari > tap Download > Allow > Settings > Profile Downloaded (or General > VPN & Device Management) > Install. Then Settings > General > About > Certificate Trust Settings > turn on full trust for RHaus Home Root CA.
 - **Firefox (any OS):** Settings > Privacy & Security > Certificates > View Certificates > Authorities > Import > tick "Trust this CA to identify websites". Or set `security.enterprise_roots.enabled` to `true` in `about:config` if the OS already trusts it.
-- **Check:** open `https://rhaus.local`; there should be a padlock and no warning.
+- **Check:** open `https://rhaus.lan`; there should be a padlock and no warning.
 - **Command line (curl on Windows):** curl's Windows TLS checks revocation and the home CA has no revocation list, so add `--ssl-no-revoke`.
 
 | Device | Installed |

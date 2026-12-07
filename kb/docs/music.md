@@ -11,10 +11,10 @@ Roon plays the library. Album Scout and slskd find new albums. Lidarr watches fo
 | App | Runs on | Open | What it does |
 | --- | --- | --- | --- |
 | Roon Server | VM 101, 192.168.4.20 | Roon app | Library and playback. 8,127 tracks, 636 albums, 232 artists |
-| Album Scout | VM 102 musicworker, 192.168.4.21 | [albumscout.local](https://albumscout.local/) (:8484) | Rowan's app. Searches MusicBrainz and Soulseek |
-| slskd | VM 102 musicworker, 192.168.4.21 | [slskd.local](https://slskd.local/) (:5030) | Soulseek client used by Album Scout |
-| Lidarr | LXC 112, 192.168.4.59 | [lidarr.local](https://lidarr.local/) (:8686) | Upgrades lossy albums to lossless |
-| Music Assistant | Inside Home Assistant, 192.168.4.15 | [musicassistant.local](https://musicassistant.local/) (:8095) | Music player inside Home Assistant. Reads the library through Roon's SMB share |
+| Album Scout | VM 102 musicworker, 192.168.4.21 | [albumscout.lan](https://albumscout.lan/) (:8484) | Rowan's app. Searches MusicBrainz and Soulseek |
+| slskd | VM 102 musicworker, 192.168.4.21 | [slskd.lan](https://slskd.lan/) (:5030) | Soulseek client used by Album Scout |
+| Lidarr | LXC 112, 192.168.4.59 | [lidarr.lan](https://lidarr.lan/) (:8686) | Upgrades lossy albums to lossless |
+| Music Assistant | Inside Home Assistant, 192.168.4.15 | [musicassistant.lan](https://musicassistant.lan/) (:8095) | Music player inside Home Assistant. Reads the library through Roon's SMB share |
 
 ## Where the music lives
 

@@ -1,7 +1,7 @@
 # Apps (live)
 
 !!! info "Generated"
-    This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-12-06 23:33 EST**. Edits here are overwritten; put notes in the other pages.
+    This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-12-07 05:33 EST**. Edits here are overwritten; put notes in the other pages.
 
 9 of 9 apps answered their API; 9 of 10 web endpoints are up.
 
@@ -17,8 +17,8 @@
 | SABnzbd | http://192.168.4.39:7777 | 5.1.3 | 0 in queue, Idle, 450.83 GB free | OK |
 | Jellyfin | http://192.168.4.40:8096 | 12.4.0 | 29 movies, 4 series, 132 episodes | OK |
 | Home Assistant | http://192.168.4.15 | 2026.11.2 | 0 automations, 1 lights, 9 media players | 2 warning(s) |
-| Pi-hole | http://192.168.4.48 | v6.6 | 100,436 queries/24h, 23% blocked, 1,098,872 domains on 3 lists | OK |
-| Pi-hole (backup) | http://192.168.4.49 | v6.6 | 4,348 queries/24h, 0% blocked, 1,098,872 domains on 3 lists | OK |
+| Pi-hole | http://192.168.4.48 | v6.6 | 123,992 queries/24h, 18% blocked, 1,093,587 domains on 3 lists | OK |
+| Pi-hole (backup) | http://192.168.4.49 | v6.6 | 4,216 queries/24h, 0% blocked, 1,093,587 domains on 3 lists | OK |
 
 ## Web endpoints
 

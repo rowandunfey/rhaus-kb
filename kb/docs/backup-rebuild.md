@@ -33,7 +33,7 @@ The host archives include `/root/.ssh` and Tailscale state, so `/mnt/storage/bac
 
 ## Offsite copy
 
-A restic repository on a 3 TB HostBrr storage box. restic encrypts everything before it leaves the P50. The box only offers FTP, so restic talks to it through rclone with explicit TLS (FTPS).
+A restic repository on a 4 TB HostBrr storage box. restic encrypts everything before it leaves the P50. The box only offers FTP, so restic talks to it through rclone with explicit TLS (FTPS).
 
 | Setting | Value |
 | --- | --- |
@@ -46,7 +46,7 @@ A restic repository on a 3 TB HostBrr storage box. restic encrypts everything be
 | Check | `/usr/local/sbin/rhaus-offsite-check.sh`, `rhaus-offsite-check.timer` Sundays 12:00. Re-downloads a quarter of the data each week (`--read-data-subset`, ISO week mod 4), so all of it is re-read monthly. This matters because the P50 has had RAM bit flips |
 | Settings | `/root/.config/restic/env` (no secrets; copy in `host/restic-env.example`): repo, password file, cache `/var/cache/restic`, 8 connections, `RCLONE_BIND=0.0.0.0` |
 | Secrets | restic password: `/root/.config/restic/password` (600) and `RESTIC_PASSWORD` in `secrets.env`. FTP login: rclone remote `hostbrr` in `/root/.config/rclone/rclone.conf` (600) and `HOSTBRR_*` in `secrets.env` |
-| Status | `/var/lib/rhaus/offsite-backup.json` (live progress every 30 s during a run), served at `http://192.168.4.50:9205/offsite` for the **Offsite backup** tile |
+| Status | `/var/lib/rhaus/offsite-backup.json` (live progress every 30 s during a run) and `/var/lib/rhaus/offsite-runs.jsonl` (one line per finished run), served at `http://192.168.4.50:9205/offsite` for the **Offsite backup** tile and the live Server page |
 | Log | `/var/log/rhaus-offsite-backup.log` (backup and check) |
 | Speed | About 5 to 10 MB/s upload. The first full upload (about 1.3 TB) takes 2 to 3 days. A normal night is mostly the newest guest backups (about 40 to 55 GB) |
 
@@ -58,6 +58,26 @@ If a run is still going when the next one is due (for example the first upload),
 | `530 Login incorrect` | The FTP password in rclone's config is wrong | Re-enter it (rebuild step 14) |
 | `repository is already locked` | A run was killed | Check none is running (`systemctl status rhaus-offsite-backup`), then `restic unlock` |
 | Tile says **interrupted** | The run stopped without finishing | Read the log, then `systemctl start rhaus-offsite-backup` |
+
+### Managing the offsite backup
+
+All commands run as root on the P50. For `restic` commands, load the settings first: `set -a; . /root/.config/restic/env; set +a`.
+
+| To | Where or how |
+| --- | --- |
+| See if it's working | Dashboard, Home tab, **Offsite backup** tile: status, progress, speed and time left during a run, 7-run average speed, box used of 4 TB, last good run |
+| See past runs and speeds | [Server (live)](live/server.md#offsite-backup), *Offsite backup runs*: last 30 runs with duration, uploaded, average speed and result (refreshed nightly at 05:30) |
+| Read the log | `/var/log/rhaus-offsite-backup.log` (backup and weekly check) |
+| Check free space on the box | The tile's **Box used**, or the HostBrr panel (DirectAdmin, `https://ftpus1.hostypanel.com:2222`) |
+| Run a backup now | `systemctl start --no-block rhaus-offsite-backup` (skips if one is running) |
+| Run the check now | `systemctl start --no-block rhaus-offsite-check` |
+| Pause the nightly backup | `systemctl disable --now rhaus-offsite-backup.timer`. Resume with `systemctl enable --now rhaus-offsite-backup.timer` |
+| Stop a running backup | `systemctl stop rhaus-offsite-backup`. The next run picks up where it left off; uploaded data is kept |
+| Change what's included | Edit `FILES_PATHS` near the top of `/usr/local/sbin/rhaus-offsite-backup.sh` (and the copy in `host/`). Back each folder up from one path only |
+| Change retention | The two `forget` lines in the same script (`--keep-daily 7 --keep-weekly 4 --keep-monthly 12` for files, `--keep-last 7` for dumps) |
+| Change the schedule | `OnCalendar=` in `/etc/systemd/system/rhaus-offsite-backup.timer` (and `rhaus-offsite-check.timer`), then `systemctl daemon-reload` |
+| List snapshots | `restic -o rclone.connections=8 snapshots` |
+| Change the FTP password | Re-run the line in rebuild step 14, and update `HOSTBRR_PASS` in `secrets.env` |
 
 ## Restore from offsite
 

@@ -219,6 +219,7 @@ def server_page():
         backups += (f"\n\n### Other backups\n\n- Host config: {when(hb.get('config'))}\n- Pi-hole export (Sundays): {when(hb.get('pihole'))}"
                     f"\n- Home Assistant (its own daily backup): {summary.get('last_ha_backup', '?')}"
                     f"\n- Backup disk: {gb(sp.get('backup', {}).get('used', 0))} used, {gb(sp.get('backup', {}).get('free', 0))} free")
+    backups += "\n\n" + offsite_section()
     return "\n\n".join([
         header("Server (live)", lead),
         "## Needs attention\n\n" + attention,
@@ -228,6 +229,36 @@ def server_page():
         "## Disks\n\n" + table(["Device", "Model", "Size", "Type", "SMART", "Wear"], drows),
         "## Backups\n\n" + backups,
     ]) + "\n"
+
+
+def offsite_section():
+    """Offsite backup (restic to the HostBrr box): status and the last 30 runs, from the P50's /offsite route."""
+    d = safe("offsite status", lambda: get("http://192.168.4.50:9205/offsite"), None)
+    if not d:
+        return "### Offsite backup\n\nNo offsite status available (`http://192.168.4.50:9205/offsite`)."
+    snaps = d.get("snapshots")
+    lines = [f"### Offsite backup\n\nStatus: **{d.get('status')}**. Last good run: {d.get('last_ok')}. "
+             f"Box used: {d.get('box_used')}. Speed (7-run average): {d.get('avg7')}. "
+             f"Snapshots: {snaps if snaps is not None else '?'}. "
+             "Setup and how to manage it: [Offsite copy](../backup-rebuild.md#offsite-copy)."]
+    if d.get("status") == "uploading":
+        lines.append(f"Running now: {d.get('progress')}, {d.get('speed_eta')}.")
+    runs = list(reversed(d.get("runs") or []))
+
+    def dur(sec):
+        h, m = divmod(int(sec) // 60, 60)
+        return f"{h}h {m:02d}m" if h < 48 else f"{h // 24}d {h % 24}h"
+
+    if runs:
+        lines.append("#### Offsite backup runs\n\nLast 30 runs, newest first. Uploaded is after compression.\n\n" + table(
+            ["Started", "Duration", "Uploaded", "Avg speed", "Files new or changed", "Result"],
+            [[when(r.get("start")), dur(r.get("duration", 0)), gb(r.get("bytes_added", 0)),
+              f"{r.get('avg_mbps', 0):.1f} MB/s",
+              r.get("files_changed") if r.get("files_changed") is not None else "?",
+              r.get("result")] for r in runs]))
+    else:
+        lines.append("No finished runs yet. The table of runs appears after the first one.")
+    return "\n\n".join(lines)
 
 
 # ---------------------------------------------------------------- apps

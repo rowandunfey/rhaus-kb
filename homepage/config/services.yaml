@@ -76,7 +76,7 @@
         icon: mdi-cloud-upload-outline
         href: https://rhaus.local/kb/backup-rebuild/#offsite-copy
         target: _self
-        description: Nightly 3:00 AM to the HostBrr box (restic, encrypted)
+        description: Nightly 3:00 AM to the 4 TB HostBrr box (restic, encrypted)
         widget:
           type: customapi
           url: http://192.168.4.50:9205/offsite
@@ -88,6 +88,10 @@
               label: Progress
             - field: speed_eta
               label: Speed
+            - field: avg7
+              label: Speed (7-run avg)
+            - field: box_used
+              label: Box used
             - field: last_ok
               label: Last good
 

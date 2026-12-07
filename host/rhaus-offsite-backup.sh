@@ -45,12 +45,15 @@ log() { echo "$(date -Is) $*"; }
 fail() { log "FAILED: $*"; RESULT="failed: $*"; }
 r() { restic "${RESTIC_OPTS[@]}" "$@"; }
 added() { python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("data_added_packed", d.get("data_added", 0)))' "$1"; }
+changed() { python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("files_new", 0) + d.get("files_changed", 0))' "$1"; }
+CHANGED=0
 
 # backup <tag> <restic args...>: runs restic with live progress, adds uploaded bytes to ADDED
 backup() {
   local tag=$1; shift
   if r backup --tag "$tag" --host p50 --json "$@" | "$ST" progress "$tag" >"$TMP/$tag.json"; then
-    local a; a=$(added "$TMP/$tag.json"); ADDED=$((ADDED + a)); log "$tag ok, added $a bytes"
+    local a c; a=$(added "$TMP/$tag.json"); c=$(changed "$TMP/$tag.json")
+    ADDED=$((ADDED + a)); CHANGED=$((CHANGED + c)); log "$tag ok, added $a bytes, $c new or changed files"
   else fail "$tag backup"; fi
 }
 
@@ -88,5 +91,6 @@ if [ "$RESULT" = ok ]; then
 else
   "$ST" set state=failed "last_result=$RESULT" last_end="$END" bytes_added="$ADDED" snapshots="$COUNT" stored_bytes="$STORED" speed_bps= eta_seconds=
 fi
-log "end: $RESULT, added $ADDED bytes, $COUNT snapshots, $STORED bytes stored"
+"$ST" run-end start="$START" end="$END" bytes_added="$ADDED" files_changed="$CHANGED" "result=$RESULT"
+log "end: $RESULT, added $ADDED bytes, $CHANGED files, $COUNT snapshots, $STORED bytes stored"
 [ "$RESULT" = ok ]

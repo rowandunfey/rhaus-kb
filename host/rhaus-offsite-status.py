@@ -2,6 +2,9 @@
 """Status file helper for rhaus-offsite-backup.sh.
 
   rhaus-offsite-status.py set key=value ...     merge values into the status file
+  rhaus-offsite-status.py run-end start=.. end=.. bytes_added=.. files_changed=.. result=..
+      append one run to /var/lib/rhaus/offsite-runs.jsonl (speed history)
+  rhaus-offsite-status.py backfill              record the last finished run from the status file
   restic backup --json ... | rhaus-offsite-status.py progress <phase>
       writes live progress every 30 s, prints the summary JSON line at the end
 
@@ -86,9 +89,43 @@ def cmd_progress(phase):
     return 1
 
 
+def add_run(start, end, added, files_changed, result):
+    """Append one run to RUNS (speed history for the tile and the live KB page)."""
+    dur = max(1, end - start)
+    rec = {"start": start, "end": end, "duration": dur, "bytes_added": added,
+           "avg_mbps": round(added / dur / 1e6, 2), "files_changed": files_changed, "result": result}
+    with open(RUNS, "a") as f:
+        f.write(json.dumps(rec) + "\n")
+
+
+def cmd_run_end(args):
+    a = dict(x.partition("=")[::2] for x in args)
+    add_run(int(a["start"]), int(a["end"]), int(a.get("bytes_added") or 0),
+            conv(a.get("files_changed", "")), a.get("result", "?"))
+
+
+def cmd_backfill():
+    """Record a run finished by an older script version that didn't write RUNS itself."""
+    d = load()
+    if not d.get("last_end") or not d.get("started"):
+        sys.exit("no finished run in the status file")
+    try:
+        if any(json.loads(l).get("end") == d["last_end"] for l in open(RUNS)):
+            return
+    except OSError:
+        pass
+    add_run(d["started"], d["last_end"], d.get("bytes_added") or 0, None, d.get("last_result", "?"))
+
+
+RUNS = "/var/lib/rhaus/offsite-runs.jsonl"
+
 if __name__ == "__main__":
     if len(sys.argv) >= 2 and sys.argv[1] == "set":
         cmd_set(sys.argv[2:])
+    elif len(sys.argv) >= 2 and sys.argv[1] == "run-end":
+        cmd_run_end(sys.argv[2:])
+    elif len(sys.argv) == 2 and sys.argv[1] == "backfill":
+        cmd_backfill()
     elif len(sys.argv) == 3 and sys.argv[1] == "progress":
         sys.exit(cmd_progress(sys.argv[2]))
     else:

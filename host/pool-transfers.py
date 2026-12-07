@@ -645,6 +645,8 @@ def sampler():
 # OFFSITE_FILE (live progress every 30 s during a run, results at the end); this only reads it.
 OFFSITE_FILE = "/var/lib/rhaus/offsite-backup.json"
 OFFSITE_STALE = 36 * 3600   # no successful run for this long -> "stale"
+OFFSITE_RUNS = "/var/lib/rhaus/offsite-runs.jsonl"   # one line per finished run (speed history)
+OFFSITE_QUOTA = 4e12        # HostBrr storage box: 4 TB
 
 
 def _gb(n):
@@ -687,6 +689,26 @@ def offsite_status():
         out["speed_eta"] = "-"
     out["last_ok"] = (_when(last_ok) if last_ok else "never") + (f", {_gb(d.get('stored_bytes'))} stored" if d.get("stored_bytes") else "")
     out["result"] = d.get("last_result") or "-"
+    runs = []
+    try:
+        with open(OFFSITE_RUNS) as f:
+            runs = [json.loads(l) for l in f if l.strip()]
+    except (OSError, ValueError):
+        pass
+    ok = [r for r in runs if r.get("result") == "ok"]
+    last = runs[-1] if runs else None
+    out["last_run_mbps"] = last["avg_mbps"] if last else None
+    out["avg7_mbps"] = round(sum(r["avg_mbps"] for r in ok[-7:]) / len(ok[-7:]), 2) if ok else None
+    out["avg7"] = (f"{out['avg7_mbps']:.1f} MB/s over {len(ok[-7:])} run{'s' if len(ok[-7:]) != 1 else ''}"
+                   if ok else "after the first run")
+    if not (running and st == "uploading"):
+        out["speed_eta"] = f"last run {last['avg_mbps']:.1f} MB/s" if last else "-"
+    used = d.get("stored_bytes")
+    out["quota_bytes"] = int(OFFSITE_QUOTA)
+    out["free_bytes"] = int(OFFSITE_QUOTA - used) if used else None
+    out["box_used"] = (f"{used / 1e12:.2f} / {OFFSITE_QUOTA / 1e12:.0f} TB ({100 * used / OFFSITE_QUOTA:.0f}%)"
+                       if used else f"after the first run (of {OFFSITE_QUOTA / 1e12:.0f} TB)")
+    out["runs"] = runs[-30:]
     return json.dumps(out).encode()
 
 

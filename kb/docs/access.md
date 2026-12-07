@@ -30,6 +30,7 @@ The media apps open without a login prompt from devices on the home network. API
 | Homepage (`rhaus.local`) | None (it has no login) | Nothing changed | |
 | Pi-hole (.48 and .49) | Still asks for a password | Left alone: nebula-sync and the dashboard use those passwords | |
 | Proxmox, Home Assistant, Jellyfin | Still ask for a login | Left alone on purpose | |
+| Backrest (`backups.local`) | Asks for a login | Kept on: it can delete backups and run commands as root on the P50. User `rowan`, `BACKREST_USER` / `BACKREST_PASS` in `secrets.env` | |
 
 A new hostname for an arr app (for example a new `.local` alias) must be added to its Allowed Hosts, or the app will refuse requests sent with that name.
 

@@ -89,11 +89,13 @@ def cmd_progress(phase):
     return 1
 
 
-def add_run(start, end, added, files_changed, result):
-    """Append one run to RUNS (speed history for the tile and the live KB page)."""
+def add_run(start, end, added, files_changed, result, plan="all"):
+    """Append one run to RUNS (speed history for the tile and the live KB page).
+    plan: "all" for a script run (dumps + files), or the Backrest plan id."""
     dur = max(1, end - start)
     rec = {"start": start, "end": end, "duration": dur, "bytes_added": added,
-           "avg_mbps": round(added / dur / 1e6, 2), "files_changed": files_changed, "result": result}
+           "avg_mbps": round(added / dur / 1e6, 2), "files_changed": files_changed, "result": result,
+           "plan": plan}
     with open(RUNS, "a") as f:
         f.write(json.dumps(rec) + "\n")
 
@@ -101,7 +103,7 @@ def add_run(start, end, added, files_changed, result):
 def cmd_run_end(args):
     a = dict(x.partition("=")[::2] for x in args)
     add_run(int(a["start"]), int(a["end"]), int(a.get("bytes_added") or 0),
-            conv(a.get("files_changed", "")), a.get("result", "?"))
+            conv(a.get("files_changed", "")), a.get("result", "?"), a.get("plan", "all"))
 
 
 def cmd_backfill():

@@ -1,0 +1,18 @@
+[Unit]
+Description=Backrest (web UI for the restic offsite backup, https://backups.local)
+Wants=network-online.target
+After=network-online.target mnt-storage.mount
+
+[Service]
+Type=simple
+Environment=BACKREST_PORT=192.168.4.50:9898
+Environment=BACKREST_CONFIG=/etc/backrest/config.json
+Environment=BACKREST_DATA=/var/lib/backrest
+Environment=BACKREST_RESTIC_COMMAND=/usr/bin/restic
+Environment=XDG_CACHE_HOME=/var/cache
+ExecStart=/usr/local/bin/backrest
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

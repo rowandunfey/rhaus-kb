@@ -86,6 +86,10 @@ http://jellyfin.local, https://jellyfin.local, http://jellyfin.lan, https://jell
 http://sonarr.local, https://sonarr.local, http://sonarr.lan, https://sonarr.lan {
 	reverse_proxy 192.168.4.38:8989
 }
+# Backrest (restic web UI for the offsite backup) on the P50 host. Has its own login.
+http://backups.local, https://backups.local, http://backups.lan, https://backups.lan {
+	reverse_proxy 192.168.4.50:9898
+}
 http://lidarr.local, https://lidarr.local, http://lidarr.lan, https://lidarr.lan {
 	reverse_proxy 192.168.4.59:8686
 }

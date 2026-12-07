@@ -250,9 +250,9 @@ def offsite_section():
         return f"{h}h {m:02d}m" if h < 48 else f"{h // 24}d {h % 24}h"
 
     if runs:
-        lines.append("#### Offsite backup runs\n\nLast 30 runs, newest first. Uploaded is after compression.\n\n" + table(
-            ["Started", "Duration", "Uploaded", "Avg speed", "Files new or changed", "Result"],
-            [[when(r.get("start")), dur(r.get("duration", 0)), gb(r.get("bytes_added", 0)),
+        lines.append("#### Offsite backup runs\n\nLast 30 runs, newest first. Plan "all" is a run of the nightly script (dumps and files together); Backrest runs are listed per plan. Uploaded is after compression for script runs and before compression for Backrest runs.\n\n" + table(
+            ["Started", "Plan", "Duration", "Uploaded", "Avg speed", "Files new or changed", "Result"],
+            [[when(r.get("start")), r.get("plan", "all"), dur(r.get("duration", 0)), gb(r.get("bytes_added", 0)),
               f"{r.get('avg_mbps', 0):.1f} MB/s",
               r.get("files_changed") if r.get("files_changed") is not None else "?",
               r.get("result")] for r in runs]))

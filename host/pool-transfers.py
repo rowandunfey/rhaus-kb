@@ -657,7 +657,12 @@ def _gb(n):
 
 def _offsite_running():
     for pid in os.listdir("/proc"):
-        if pid.isdigit() and any("rhaus-offsite-backup.sh" in a for a in cmdline(pid)):
+        if not pid.isdigit():
+            continue
+        args = cmdline(pid)
+        # the nightly script, or a backup Backrest started (restic backup ... --tag plan:<id>)
+        if any("rhaus-offsite-backup.sh" in a for a in args) or (
+                args and args[0].endswith("restic") and "backup" in args and any(a.startswith("plan:") for a in args)):
             return True
     return False
 
@@ -672,7 +677,9 @@ def offsite_status():
     running = _offsite_running()
     st = d.get("state") or "never run"
     last_ok = d.get("last_success")
-    if running:
+    if running and st not in ("starting", "uploading", "pruning"):
+        st = "uploading (Backrest)"   # a run started by Backrest; live progress is shown in Backrest
+    elif running:
         st = {"starting": "starting", "pruning": "cleaning up"}.get(st, "uploading")
     elif st in ("starting", "uploading", "pruning"):
         st = "interrupted"

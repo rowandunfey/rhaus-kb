@@ -1,0 +1,108 @@
+{
+  "modno": 2,
+  "version": 6,
+  "instance": "p50",
+  "repos": [
+    {
+      "id": "hostbrr",
+      "uri": "rclone:hostbrr:p50-restic",
+      "guid": "e9818edaf778ccfb4dd17f0c47f5c881d0bb589e0e95a930f5f1cec89dc1849b",
+      "env": [
+        "RCLONE_BIND=0.0.0.0",
+        "RCLONE_FTP_CONCURRENCY=10",
+        "RESTIC_CACHE_DIR=/var/cache/restic",
+        "RESTIC_PASSWORD_FILE=/root/.config/restic/password"
+      ],
+      "flags": [
+        "-o rclone.connections=8"
+      ],
+      "prunePolicy": {
+        "schedule": {
+          "disabled": true
+        },
+        "maxUnusedPercent": 10
+      },
+      "checkPolicy": {
+        "schedule": {
+          "disabled": true
+        },
+        "readDataSubsetPercent": 25
+      },
+      "commandPrefix": {
+        "ioNice": "IO_IDLE",
+        "cpuNice": "CPU_LOW"
+      }
+    }
+  ],
+  "plans": [
+    {
+      "id": "dumps",
+      "repo": "hostbrr",
+      "paths": [
+        "/mnt/storage/backup/offsite-dumps"
+      ],
+      "schedule": {
+        "disabled": true
+      },
+      "retention": {
+        "policyKeepLastN": 7
+      },
+      "hooks": [
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_START"
+          ],
+          "onError": "ON_ERROR_CANCEL",
+          "actionCommand": {
+            "command": "/usr/local/sbin/rhaus-offsite-dumps-stage.sh"
+          }
+        },
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_END"
+          ],
+          "actionCommand": {
+            "command": "/usr/local/sbin/rhaus-offsite-backrest-hook.sh {{ .Plan.Id }} {{ .Duration.Seconds }} {{ if .SnapshotStats }}{{ .SnapshotStats.DataAdded }} {{ .SnapshotStats.FilesNew }} {{ .SnapshotStats.FilesChanged }}{{ else }}0 0 0{{ end }} {{ if .Error }}1{{ else }}0{{ end }}"
+          }
+        }
+      ],
+      "backup_flags": [
+        "--host p50"
+      ]
+    },
+    {
+      "id": "files",
+      "repo": "hostbrr",
+      "paths": [
+        "/mnt/slow/archive",
+        "/mnt/storage/backup/caddy-ca",
+        "/mnt/storage/backup/hdd-archive-records",
+        "/mnt/storage/backup/host",
+        "/mnt/storage/backup/roon"
+      ],
+      "schedule": {
+        "disabled": true
+      },
+      "retention": {
+        "policyTimeBucketed": {
+          "daily": 7,
+          "weekly": 4,
+          "monthly": 12
+        }
+      },
+      "hooks": [
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_END"
+          ],
+          "actionCommand": {
+            "command": "/usr/local/sbin/rhaus-offsite-backrest-hook.sh {{ .Plan.Id }} {{ .Duration.Seconds }} {{ if .SnapshotStats }}{{ .SnapshotStats.DataAdded }} {{ .SnapshotStats.FilesNew }} {{ .SnapshotStats.FilesChanged }}{{ else }}0 0 0{{ end }} {{ if .Error }}1{{ else }}0{{ end }}"
+          }
+        }
+      ],
+      "backup_flags": [
+        "--host p50"
+      ]
+    }
+  ]
+}

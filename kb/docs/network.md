@@ -91,6 +91,7 @@ The RHaus names work over both `https://` and `http://` (no redirect). Use `http
 | `https://jellyfin.local` | Jellyfin (192.168.4.40:8096) | RHaus |
 | `https://sonarr.local`, `radarr.local`, `prowlarr.local`, `sabnzbd.local` | Sonarr .38:8989, Radarr .29:7878, Prowlarr .27:9696, SABnzbd .39:7777 | RHaus |
 | `https://lidarr.local` | Lidarr (192.168.4.59:8686) | RHaus |
+| `https://backups.local` | Backrest, the offsite backup UI (P50 host, 192.168.4.50:9898) | RHaus |
 | `https://albumscout.local`, `slskd.local` | Album Scout .21:8484 and slskd .21:5030 (musicworker) | RHaus |
 | `https://shelves.local` | Shelf Lights (192.168.4.51:8787) | RHaus |
 | `https://proxmox.local` | Proxmox (Caddy proxies to `https://192.168.4.50:8006`) | RHaus. `http://proxmox.local` redirects to `https://`, because Proxmox sets its login cookie Secure. The console works through the proxy |
@@ -123,6 +124,7 @@ The `.lan` names are Local DNS records on Pi-hole (192.168.4.48, copied to the b
 | Radarr | `radarr.local` | `radarr.lan` | RHaus, proxied to .29:7878 |
 | Prowlarr | `prowlarr.local` | `prowlarr.lan` | RHaus, proxied to .27:9696 |
 | Lidarr | `lidarr.local` | `lidarr.lan` | RHaus, proxied to .59:8686 |
+| Backrest | `backups.local` | `backups.lan` (Caddy ready; Pi-hole record not added yet) | RHaus, proxied to .50:9898 |
 | SABnzbd | `sabnzbd.local` | `sabnzbd.lan` | RHaus, proxied to .39:7777 |
 | Album Scout | `albumscout.local` | `albumscout.lan` | RHaus, proxied to .21:8484 |
 | slskd | `slskd.local` | `slskd.lan` | RHaus, proxied to .21:5030 |

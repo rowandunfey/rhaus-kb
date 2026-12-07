@@ -127,6 +127,11 @@
           url: http://192.168.4.49
           version: 6
           key: "{{HOMEPAGE_VAR_PIHOLE_BACKUP_PASSWORD}}"
+    - Backrest:
+        icon: backrest.png
+        href: https://backups.local/
+        description: Offsite backup settings, snapshots, restores and run history (P50 host, port 9898)
+        siteMonitor: http://192.168.4.50:9898/
     - Recyclarr:
         icon: recyclarr.png
         description: TRaSH profile sync (LXC 109, no web UI)

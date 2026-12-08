@@ -79,8 +79,8 @@ Glances runs on the P50 as `glances.service`, in its own Python folder at `/opt/
 | --- | --- | --- |
 | 2.5G USB adapter (`nic2`, Realtek RTL8156B) on a USB-A port | The P50's network since 2026-12-05: the only port of bridge `vmbr0`, 192.168.4.50, 2.5 Gb/s to the 2.5G switch | In use |
 | Built-in 1 GbE (`nic0`, Intel I219-LM) | Spare. Still cabled to the 2.5G switch, not in the bridge, and kept down (it has the same MAC as the bridge, so leaving it up confuses the switch) | Taken back into `vmbr0` at boot only if `nic2` has no link (see below) |
-| USB-A (Intel USB 3.0 controller, 5 Gbps shared) | WD My Passport 4 TB, WD Elements 20 TB (`disk3`), the 2.5G network adapter | Every USB-A port shares one 5 Gbps controller |
-| USB-C / Thunderbolt 3 (Intel Alpine Ridge, its own 10 Gbps USB bus) | Powered 7-port hub (Realtek RTS5411): LaCie (`slow2`) and AKIRA (`fast3`) | The controller only appears on the PCI bus while something is plugged in. One harmless PCIe (AER) message when the hub was first plugged in, none since |
+| USB-A (Intel USB 3.0 controller in the chipset) | WD My Passport 4 TB, WD Elements 20 TB (`disk3`), the 2.5G network adapter. One port free | Each port has its own 5 Gbps link (measured 2026-12-08: no slowdown with two drives reading at once). See [Drive connections plan](drive-connections.md) |
+| USB-C / Thunderbolt 3 (Intel Alpine Ridge, its own 10 Gbps USB bus) | Powered 7-port hub (Realtek RTS5411, 5 Gbps uplink shared by both drives): LaCie (`slow2`) and AKIRA (`fast3`) | The controller only appears on the PCI bus while something is plugged in. One harmless PCIe (AER) message when the hub was first plugged in, none since |
 
 **2.5G network (since 2026-12-05).** The adapter is a Realtek RTL8156B (`0bda:8156`, driver `r8152`, built into the kernel), named `nic2` by MAC in `/usr/local/lib/systemd/network/50-rhaus-nic2.link` (`nic1` was already reserved by the Proxmox installer for the Wi-Fi). USB power-saving is kept off by `/etc/udev/rules.d/70-rhaus-usb-nic-power.rules`, because these chips drop their link when suspended.
 

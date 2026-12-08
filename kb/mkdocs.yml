@@ -38,6 +38,7 @@ nav:
       - Smart home: smart-home.md
       - Storage and archive: storage.md
       - Storage pool design: storage-pool.md
+      - Drive connections plan: drive-connections.md
       - Storage archive:
           - Archive plan: archive/Archive-Plan.md
           - Drive consolidation plan: archive/Drive-Consolidation-Plan.md

@@ -14,12 +14,8 @@ quicklaunch:
   hideInternetSearch: false
   showSearchSuggestions: true
 # Two tabs: Home (apps and health) and Performance (live graphs, guest load, pool activity).
+# Groups show in this order within each tab; Knowledge base is kept last so it sits at the bottom of Home.
 layout:
-  Knowledge base:
-    icon: mdi-book-open-variant
-    tab: Home
-    style: row
-    columns: 4
   Status:
     icon: mdi-heart-pulse
     tab: Home
@@ -72,6 +68,11 @@ layout:
     columns: 3
   Admin:
     icon: mdi-tools
+    tab: Home
+    style: row
+    columns: 4
+  Knowledge base:
+    icon: mdi-book-open-variant
     tab: Home
     style: row
     columns: 4

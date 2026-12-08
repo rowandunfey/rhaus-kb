@@ -6,7 +6,7 @@ Every port and slot on the P50, what feeds it, what each pool drive really reads
 !!! warning "What limits the pool today"
     - **Most hard drives are slow on their own.** The WD 4 TB reads at 68 MB/s and the LaCie at 116 MB/s. No port change makes them faster.
     - **mergerfs does not stripe.** One file is read from one drive, so a file's speed is that drive's speed.
-    - **The USB-C port's hub is the one real port bottleneck.** AKIRA and the LaCie share its 5 Gbps uplink: AKIRA drops from 441 to 230 MB/s when both are busy.
+    - **The hub on the USB-C port was the one real port bottleneck.** Fixed 2026-12-08 by moving the LaCie to a USB-A port: AKIRA now keeps 440 MB/s with both busy.
     - **Clients get at most about 280 MB/s** over the 2.5 GbE link. New files on the NVMe (2.4 GB/s) already fill it. Faster connections mostly help the mover, SnapRAID, and several jobs running at once.
 
 ## Where everything connects
@@ -18,8 +18,8 @@ All the storage and USB hangs off the CM236 chipset (PCH). The chipset reaches t
 | M.2 slot 1 | PCH root port #17 (`00:1b.0`) | PCIe 3.0 x4 | About 3.5 GB/s | Micron 2450 NVMe (Proxmox, guests), reads 2.5 GB/s |
 | M.2 slot 2 | PCH root port #9 (`00:1d.0`) | PCIe 3.0 x4 | About 3.5 GB/s | Samsung 950 PRO NVMe (`scratch`, first pool branch), reads 2.4 GB/s |
 | 2.5-inch bay (7 mm) | PCH SATA (`00:17.0`, AHCI) | SATA 6 Gb/s | About 550 MB/s | Empty. Needs the P50 caddy and cable. The kernel reports "0/2 ports implemented" now, likely because the bay was empty at boot: confirm the port appears once a drive is fitted |
-| USB-A ports (4, one always-on) | PCH USB 3.0 controller (`00:14.0`), bus 2 | 5 Gbps **per port** | About 450 MB/s per port | Port 1: WD 4 TB. Port 2: 2.5G network adapter. Port 5: WD 20 TB (`disk3`). One port looks free |
-| USB-C / Thunderbolt 3 | Alpine Ridge DSL6340 (2-port chip, one port wired) on PCH root port #5 (`00:1c.4`) | PCIe 3.0 x4 to the chip | Thunderbolt: about 2.7 GB/s. USB mode: 10 Gbps, about 1 GB/s | Powered hub (5 Gbps uplink): AKIRA (`fast3`) and LaCie (`slow2`) |
+| USB-A ports (4, one always-on) | PCH USB 3.0 controller (`00:14.0`), bus 2 | 5 Gbps **per port** | About 450 MB/s per port | WD 4 TB, 2.5G network adapter, WD 20 TB (`disk3`), LaCie (`slow2`, moved here 2026-12-08). All four in use |
+| USB-C / Thunderbolt 3 | Alpine Ridge DSL6340 (2-port chip, one port wired) on PCH root port #5 (`00:1c.4`) | PCIe 3.0 x4 to the chip | Thunderbolt: about 2.7 GB/s. USB mode: 10 Gbps, about 1 GB/s | Powered hub (5 Gbps uplink): AKIRA (`fast3`) only |
 | ExpressCard/34 (if fitted) | PCH root port #1 (`00:1c.0`, empty hot-plug x1) plus USB 2.0 | PCIe x1 | About 200 to 400 MB/s, depending on the card | Empty. Rowan confirmed the slot is there (2026-12-08), even though the firmware's slot list doesn't show it |
 | SD card reader | Realtek RTS525A on PCH root port #13 | PCIe x1 | Card speed | Empty |
 | Docking connector (underside) | PCH USB and display | USB 3.0 through the dock's hub | One 5 Gbps uplink | No dock |
@@ -57,7 +57,7 @@ Hard drives go on the USB-C / Thunderbolt port in one enclosure. SSDs stay on th
 
 | Step | What | Cost | Gain |
 | --- | --- | --- | --- |
-| 1 | Move the LaCie off the hub to the free USB-A port | $0 | AKIRA gets the hub's 5 Gbps to itself (441 MB/s again); the LaCie keeps its 116 MB/s |
+| 1 | **Done 2026-12-08.** Move the LaCie off the hub to the free USB-A port. Measured after: LaCie 132 MB/s and AKIRA 440 MB/s at the same time | $0 | AKIRA gets the hub's 5 Gbps to itself (441 MB/s again); the LaCie keeps its 116 MB/s |
 | 2 | Take AKIRA out of its Sabrent enclosure and fit it in the 2.5-inch bay. It keeps its data and UUID, so `fast3` mounts as before. This replaces the old plan to put the ex-Windows SSD there | About $27 for caddy and cable | About 550 MB/s native SATA, real TRIM and SMART, one less USB device, and the USB-C port is free for the enclosure |
 | 3 | Buy a 4-bay enclosure for the USB-C / Thunderbolt port. Shuck the 20 TB into it. Add the second 20 TB (parity) when bought | $150 to $400, see below | Hard drives are fine one per USB-A port, but after step 1 all four ports are taken. The enclosure gives room for parity and more drives, and gets the 20 TB off its `usb-storage` enclosure |
 | 4 | Move the powered hub to a USB-A port, or onto the Brydge dock (portable drives only) | $0 | Keeps the hub without blocking the Thunderbolt port |
@@ -65,6 +65,9 @@ Hard drives go on the USB-C / Thunderbolt port in one enclosure. SSDs stay on th
 | 6 | Put the LaCie's 2 TB drive in the enclosure's spare bay, or retire it | $0 | Optional. It's a small, slow drive |
 
 ### Which enclosure
+
+Put the enclosure on the USB-C port (about 1 GB/s), not a USB-A port. On 5 Gbps USB-A (about 440 MB/s shared) day-to-day use is the same, but SnapRAID sync and scrub, which read every drive at once, take about twice as long. Hardware RAID in the enclosure is not worth it: clients are capped near 280 MB/s by 2.5 GbE, and RAID would hide SMART, need same-size drives, and tie the data to the enclosure model.
+
 
 | Option | Connection | Price | Good | Watch out |
 | --- | --- | --- | --- | --- |

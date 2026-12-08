@@ -5,6 +5,8 @@ Things still to decide or find out, and the ones already settled. Filter for `Op
 
 | Status | Area | Question | Answer or next step |
 | --- | --- | --- | --- |
+| Answered | Storage | Which Brydge dock? ExpressCard slot? 2.5-inch caddy? | Thunderbolt Brydge Stone Pro (TB3 or TB4), ExpressCard/34 present, caddy and cable on hand (Rowan, 2026-12-08). See [Drive connections plan](drive-connections.md) |
+| Open | Storage | USB 10 Gbps or Thunderbolt 4-bay enclosure for the hard drives? | Recommendation: TerraMaster D4-320. See [Drive connections plan](drive-connections.md#which-enclosure) |
 | Open | Storage | Run the SMART long test on `disk3`? | Planned after the burn-in but not run. About 35 h; safe while the disk is in use |
 | Open | Music | Delete the old `Roon Database Backups` folder in `media/music`? | Backups moved to `/mnt/storage/backup/roon` on 2026-12-02; the old copy is still there (2026-12-05) |
 | Open | Backups | Off-site copy of the backups and the photo archive | Backblaze B2. Rowan to set up the account |

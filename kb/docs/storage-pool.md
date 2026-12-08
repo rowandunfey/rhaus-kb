@@ -14,10 +14,10 @@ Every wipe or config change needs Rowan's OK, and a drive is only wiped once [St
 
 | Branch | Drive | Size | Tier | Connection | Mounted at | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `fast3` | AKIRA, Samsung 850 EVO SSD (serial S21HNXAG549296V) | 500 GB | Second SSD landing tier | Powered hub on the Thunderbolt port (Sabrent adapter), later the enclosure | `/mnt/disks/fast3` | In use. New files only land here when the NVMe has under 100 GB free |
+| `fast3` | AKIRA, Samsung 850 EVO SSD (serial S21HNXAG549296V) | 500 GB | Second SSD landing tier | Powered hub on the Thunderbolt port (Sabrent adapter), alone on the hub. Planned: internal 2.5-inch bay | `/mnt/disks/fast3` | In use. New files only land here when the NVMe has under 100 GB free |
 | WD | WD My Passport (WD40NMZW, serial WD-WX51D38KU61U) | 4 TB | Hard drive | USB 3.0 for life (port on the drive's board) | `/mnt/storage`, branch `/mnt/storage/data` | In use. Also holds the backups, outside the pool |
-| `slow2` | LaCie Porsche Mobile (Seagate ST2000LM007, serial WDZ4J7DZ) | 2 TB | Hard drive | Powered hub on the Thunderbolt port | `/mnt/disks/slow2` | In use |
-| `disk3` | WD Elements 20 TB (WD200EDGZ, serial V4G42LYC) | 20 TB | Hard drive | USB-A port (shares the 5 Gbps USB bus with the WD), later the enclosure once shucked | `/mnt/disks/disk3`, branch `/mnt/disks/disk3/data` | In use since 2026-12-04. Burn-in passed (0 bad blocks), short self-test passed. SMART long test skipped (Rowan's choice) |
+| `slow2` | LaCie Porsche Mobile (Seagate ST2000LM007, serial WDZ4J7DZ) | 2 TB | Hard drive | USB-A port (own 5 Gbps link) | `/mnt/disks/slow2` | In use |
+| `disk3` | WD Elements 20 TB (WD200EDGZ, serial V4G42LYC) | 20 TB | Hard drive | USB-A port (own 5 Gbps link), later the enclosure once shucked. See [Drive connections plan](drive-connections.md) | `/mnt/disks/disk3`, branch `/mnt/disks/disk3/data` | In use since 2026-12-04. Burn-in passed (0 bad blocks), short self-test passed. SMART long test skipped (Rowan's choice) |
 | `fast1` | Old Windows SATA SSD | 500 GB | SSD landing | Internal 2.5-inch bay | | Planned (Phase 1) |
 | `scratch` | Samsung 950 PRO NVMe (old Windows drive) | 512 GB | First SSD landing tier (branch `/mnt/disks/scratch/pool`), plus SABnzbd's incomplete downloads outside the pool (`/mnt/disks/scratch/usenet`) | Internal M.2 | `/mnt/disks/scratch` (ext4, label `sabscratch`, UUID `d6989359-898c-4976-8556-d97bc11954e1`) | In use since 2026-12-06 (wiped with Rowan's OK), first pool branch since the same evening. TRIM works. See [Media](media.md#unpacking-speed) |
 | parity | Second 20 TB, if bought | 20 TB | SnapRAID parity | Enclosure | | Decision for Rowan |
@@ -177,9 +177,9 @@ The data is the `burnin` part of the same `pool-transfers.py` JSON. Every 30 sec
 | Step | Needs | Status |
 | --- | --- | --- |
 | 20 TB joins as `disk3` | Burn-in passes | Done 2026-12-04 (0 bad blocks). SMART long test skipped (Rowan's choice, 2026-12-03) |
-| Old Windows SSD into the internal bay as `fast1` | Bracket check (Rowan, at the P50; a 7 mm SATA bracket is a cheap part if it's missing). OK to wipe (already archived) | Waiting |
+| AKIRA (`fast3`) out of its USB enclosure into the internal bay (replaces the old plan to fit the ex-Windows SSD as `fast1`) | Bracket and cable check (Rowan, at the P50). No wipe needed | Proposed 2026-12-08, see [Drive connections plan](drive-connections.md) |
 | Samsung 950 PRO as `fast2` | | Dropped 2026-12-06: it became SABnzbd's download disk instead |
-| Enclosure on the Thunderbolt 3 / USB-C port | Purchase. Keeps the big drives off the USB 3.0 bus the WD uses | Planned |
+| Enclosure on the Thunderbolt 3 / USB-C port | Purchase. Options and prices in [Drive connections plan](drive-connections.md) | Planned |
 | SnapRAID | A second 20 TB as parity | Decision for Rowan |
 | Install `snapraid` | Comes with SnapRAID | Not installed yet |
 
@@ -219,7 +219,7 @@ The data is the `burnin` part of the same `pool-transfers.py` JSON. Every 30 sec
     | --- | --- |
     | WD My Passport 4 TB | 985 GB used on 2026-11-29: movies 116 GB, TV 740 GB, backups 130 GB, `usenet` under 1 MB (the SSD tier held another 55 GB of TV). SMART passed, 0 reallocated or pending sectors. SMR drive with the USB port on its board, so it can't go in an enclosure |
     | LaCie | Was passed through whole to the Roon VM (USB ID 059f:1070), exFAT "EversoloHDD", 294 GB used. Inside: LaCie P9223 enclosure |
-    | USB | One USB 3.0 controller (5 Gbps) shared by every USB-A port. Since 2026-12-01 the WD 4 TB, the 20 TB and the 2.5G network adapter are on it; the LaCie and AKIRA moved to the hub on the Thunderbolt port |
+    | USB | One USB 3.0 controller in the chipset; each USB-A port has its own 5 Gbps link (corrected 2026-12-08, see [Drive connections plan](drive-connections.md)). Since 2026-12-01 the WD 4 TB, the 20 TB and the 2.5G network adapter are on it; the LaCie and AKIRA moved to the hub on the Thunderbolt port |
     | SATA | Intel AHCI, two ports (`ata1`, `ata2`), both empty. One feeds the 2.5-inch bay |
     | Thunderbolt 3 | One TB3/USB-C port on its own controller (Intel Alpine Ridge DSL6340). It appears on the PCI bus only when something is plugged in, then gives its own 10 Gbps USB 3.1 bus. A powered 7-port hub sits on it for the portable drives (confirmed 2026-12-01) |
     | Micron 2450 NVMe | 348 GB thin pool, 30.4% used. Guest disks have plenty of room |

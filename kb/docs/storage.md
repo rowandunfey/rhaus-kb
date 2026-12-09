@@ -16,12 +16,12 @@ Click a heading to sort. Type in the box to filter, for example `P50`, `pool` or
 | Micron 2450 NVMe | 512 GB | P50, internal | Proxmox boot and `local-lvm` (guest disks) | Not needed | n/a |
 | Samsung 950 PRO NVMe | 512 GB | P50, internal | Nothing. Old Windows install, not mounted | Yes, but not on the T7 Shield yet | No |
 | WD My Passport | 4 TB | P50, USB | Pool hard-drive tier (`/mnt/slow`), backups, P50 archive copy | Not needed | No |
-| LaCie Porsche Mobile | 2 TB | P50, USB | Pool hard-drive tier `slow2` | Yes (music moved to the pool) | Yes |
-| AKIRA, Samsung 850 EVO SSD | 500 GB | P50, USB (Sabrent adapter) | Pool SSD tier `fast3` | Yes | Yes |
+| LaCie Porsche Mobile | 2 TB | P50, USB-A | Pool hard-drive tier `slow2` | Yes (music moved to the pool) | Yes |
+| AKIRA, Samsung 850 EVO SSD | 500 GB | P50, Thunderbolt/USB-C (Sabrent enclosure) | Pool SSD tier `fast3` | Yes | Yes |
 | SK hynix NVMe, `D:` | 2 TB | Windows PC | Archive master copy `D:\Archive` | Is the archive | No |
 | Samsung T7 Shield | 2 TB | Windows PC, USB | Archive second copy `G:\Archive` | Is the archive | No |
 | Samsung T7 | 2 TB | Windows PC, USB | 2026 Fuji and Capture One work | Not yet | No |
-| Old Windows SATA SSD (Sabrent enclosure), `E:` | 500 GB | Windows PC, USB | Nothing. Ready to clear for the pool | Yes | No |
+| Old Windows SATA SSD (serial S21HNXAG549614M) | 500 GB | P50, internal SATA bay (since 2026-12-08) | Nothing yet. Still NTFS; planned pool branch `fast1` | Yes | No |
 | Silicon Power USB HDD "2TB RD Backup Drive", `E:` | 2 TB | Windows PC, USB | Nothing. Ready to clear for the pool | Yes | No |
 | Samsung 990 PRO, `C:` | 4 TB | Windows PC, internal | Windows system drive | Not part of the archive | n/a |
 | Old WD My Passport | | Nowhere | Failed. Destroy before disposal | | No |

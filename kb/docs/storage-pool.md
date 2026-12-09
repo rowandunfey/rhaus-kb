@@ -14,12 +14,12 @@ Every wipe or config change needs Rowan's OK, and a drive is only wiped once [St
 
 | Branch | Drive | Size | Tier | Connection | Mounted at | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `fast3` | AKIRA, Samsung 850 EVO SSD (serial S21HNXAG549296V) | 500 GB | Second SSD landing tier | Powered hub on the Thunderbolt port (Sabrent adapter), later the enclosure | `/mnt/disks/fast3` | In use. New files only land here when the NVMe has under 100 GB free |
+| `fast3` | AKIRA, Samsung 850 EVO SSD (serial S21HNXAG549296V) | 500 GB | Second SSD landing tier | Sabrent SATA enclosure plugged straight into the Thunderbolt/USB-C port (no hub since 2026-12-08) | `/mnt/disks/fast3` | In use. New files only land here when the NVMe has under 100 GB free |
 | WD | WD My Passport (WD40NMZW, serial WD-WX51D38KU61U) | 4 TB | Hard drive | USB 3.0 for life (port on the drive's board) | `/mnt/storage`, branch `/mnt/storage/data` | In use. Also holds the backups, outside the pool |
-| `slow2` | LaCie Porsche Mobile (Seagate ST2000LM007, serial WDZ4J7DZ) | 2 TB | Hard drive | Powered hub on the Thunderbolt port | `/mnt/disks/slow2` | In use |
+| `slow2` | LaCie Porsche Mobile (Seagate ST2000LM007, serial WDZ4J7DZ) | 2 TB | Hard drive | USB-A port (2-5) since 2026-12-08, before that the powered hub | `/mnt/disks/slow2` | In use |
 | `disk3` | WD Elements 20 TB (WD200EDGZ, serial V4G42LYC) | 20 TB | Hard drive | USB-A port (shares the 5 Gbps USB bus with the WD), later the enclosure once shucked | `/mnt/disks/disk3`, branch `/mnt/disks/disk3/data` | In use since 2026-12-04. Burn-in passed (0 bad blocks), short self-test passed. SMART long test skipped (Rowan's choice) |
-| `fast1` | Old Windows SATA SSD | 500 GB | SSD landing | Internal 2.5-inch bay | | Planned (Phase 1) |
-| `scratch` | Samsung 950 PRO NVMe (old Windows drive) | 512 GB | First SSD landing tier (branch `/mnt/disks/scratch/pool`), plus SABnzbd's incomplete downloads outside the pool (`/mnt/disks/scratch/usenet`) | Internal M.2 | `/mnt/disks/scratch` (ext4, label `sabscratch`, UUID `d6989359-898c-4976-8556-d97bc11954e1`) | In use. TRIM works. See [Media](media.md#unpacking-speed) |
+| `fast1` | Old Windows SATA SSD, Samsung 850 EVO (serial S21HNXAG549614M) | 500 GB | SSD landing | Internal 2.5-inch bay (SATA `ata4`) | | Installed 2026-12-08, seen as `/dev/sda` (SATA 6 Gb/s, SMART fine: 7,837 hours, 0 reallocated). Still NTFS, not mounted. Formatting it as `fast1` waits for Rowan's OK |
+| `scratch` | Samsung 950 PRO NVMe (old Windows drive) | 512 GB | First SSD landing tier (branch `/mnt/disks/scratch/pool`), plus SABnzbd's incomplete downloads outside the pool (`/mnt/disks/scratch/usenet`) | Internal M.2 | `/mnt/disks/scratch` (ext4, label `sabscratch`, UUID `d6989359-898c-4976-8556-d97bc11954e1`) | In use since 2026-12-06 (wiped with Rowan's OK), first pool branch since the same evening. TRIM works. See [Media](media.md#unpacking-speed) |
 | parity | Second 20 TB, if bought | 20 TB | SnapRAID parity | Enclosure | | Decision for Rowan |
 | | Micron 2450 NVMe | 512 GB | Not in the pool | Internal M.2 | | Proxmox boot and guest disks |
 

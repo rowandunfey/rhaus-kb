@@ -19,7 +19,7 @@ Every wipe or config change needs Rowan's OK, and a drive is only wiped once [St
 | `slow2` | LaCie Porsche Mobile (Seagate ST2000LM007, serial WDZ4J7DZ) | 2 TB | Hard drive | Powered hub on the Thunderbolt port | `/mnt/disks/slow2` | In use |
 | `disk3` | WD Elements 20 TB (WD200EDGZ, serial V4G42LYC) | 20 TB | Hard drive | USB-A port (shares the 5 Gbps USB bus with the WD), later the enclosure once shucked | `/mnt/disks/disk3`, branch `/mnt/disks/disk3/data` | In use since 2026-12-04. Burn-in passed (0 bad blocks), short self-test passed. SMART long test skipped (Rowan's choice) |
 | `fast1` | Old Windows SATA SSD | 500 GB | SSD landing | Internal 2.5-inch bay | | Planned (Phase 1) |
-| `scratch` | Samsung 950 PRO NVMe (old Windows drive) | 512 GB | First SSD landing tier (branch `/mnt/disks/scratch/pool`), plus SABnzbd's incomplete downloads outside the pool (`/mnt/disks/scratch/usenet`) | Internal M.2 | `/mnt/disks/scratch` (ext4, label `sabscratch`, UUID `d6989359-898c-4976-8556-d97bc11954e1`) | In use since 2026-12-06 (wiped with Rowan's OK), first pool branch since the same evening. TRIM works. See [Media](media.md#unpacking-speed) |
+| `scratch` | Samsung 950 PRO NVMe (old Windows drive) | 512 GB | First SSD landing tier (branch `/mnt/disks/scratch/pool`), plus SABnzbd's incomplete downloads outside the pool (`/mnt/disks/scratch/usenet`) | Internal M.2 | `/mnt/disks/scratch` (ext4, label `sabscratch`, UUID `d6989359-898c-4976-8556-d97bc11954e1`) | In use. TRIM works. See [Media](media.md#unpacking-speed) |
 | parity | Second 20 TB, if bought | 20 TB | SnapRAID parity | Enclosure | | Decision for Rowan |
 | | Micron 2450 NVMe | 512 GB | Not in the pool | Internal M.2 | | Proxmox boot and guest disks |
 

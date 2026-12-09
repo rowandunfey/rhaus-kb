@@ -21,20 +21,21 @@ Versions and counts: [Apps (live)](live/apps.md).
 
 ## Download and unpacking speed { #unpacking-speed }
 
-SABnzbd downloads to its own internal NVMe, then unpacks the finished movie into the pool. Since 2026-12-06 downloads peak at 200 to 227 MB/s. Before, everything ran on the USB SSD `fast3` and got 6 to 46 MB/s.
+SABnzbd downloads to the internal NVMe, which is also the pool's first SSD, and unpacks there. Downloads peak at 200 to 227 MB/s.
+{ .kb-lead }
 
 | What | Where or value | Why |
 | --- | --- | --- |
 | Incomplete downloads | Samsung 950 PRO NVMe, host `/mnt/disks/scratch/usenet/incomplete`, mounted in LXC 104 over `/data/usenet/incomplete` (`mp1`, `backup=0`) | Fast internal disk with TRIM. Mounted at the old path because each queued job stores its full folder path |
-| Complete (unpacked) | `/data/usenet/complete` in the pool, which now lands on the NVMe first | Same disk as new library files, so Radarr and Sonarr hardlink instead of copying (tested 2026-12-06) |
-| LXC 104 | 2 cores, 4 GB RAM (was 2 GB) | Room for the bigger cache |
-| Article cache | 2 GB (was 512 MB) | Rides over short disk stalls |
-| Direct Unpack | On | Unrar reads from the NVMe and writes to `fast3`, so it no longer competes with downloads. Tested off on 2026-12-06: no faster |
-| Pause downloading during post-processing | On | Kept from 2026-12-05 |
+| Complete (unpacked) | `/data/usenet/complete` in the pool, which lands on the NVMe first | Same disk as new library files, so Radarr and Sonarr hardlink instead of copying |
+| LXC 104 | 2 cores, 4 GB RAM | Room for the bigger cache |
+| Article cache | 2 GB | Rides over short disk stalls |
+| Direct Unpack | On | Unpacks run during the download. Turning it off made downloads no faster |
+| Pause downloading during post-processing | On | Unpacks get the disk to themselves |
 | par2 | par2cmdline-turbo 1.5.0 | Fast multi-core build |
 | Server | Newshosting, SSL, 80 connections | Speed varies by server and article. Drops to about 50 MB/s with an idle disk come from Newshosting's side |
 
-Since the NVMe became the pool's first branch (2026-12-06 evening), unpacks and imports stay on the NVMe; the 05:00 mover takes them to the hard drives. If the NVMe drops under 100 GB free, new files fall through to `fast3` and imports become copies again. The internet and the 2.5G link give about 215 MB/s raw.
+Unpacks and imports stay on the NVMe; the 05:00 mover takes them to the hard drives. If the NVMe drops under 100 GB free, new files fall through to `fast3` and imports become copies again. The internet and the 2.5G link give about 215 MB/s raw.
 
 Backups of the change: `/etc/fstab.bak-scratch-20261206` and `/root/104.conf.bak-nvme-20261206` on the P50, `/root/.sabnzbd/sabnzbd.ini.bak-nvme-20261206` and `sabnzbd.ini.bak-unpack-20261205` in LXC 104.
 

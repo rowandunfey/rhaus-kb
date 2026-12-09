@@ -21,7 +21,7 @@ Click a heading to sort. Type in the box to filter, for example `P50`, `pool` or
 | SK hynix NVMe, `D:` | 2 TB | Windows PC | Archive master copy `D:\Archive` | Is the archive | No |
 | Samsung T7 Shield | 2 TB | Windows PC, USB | Archive second copy `G:\Archive` | Is the archive | No |
 | Samsung T7 | 2 TB | Windows PC, USB | 2026 Fuji and Capture One work | Not yet | No |
-| Old Windows SATA SSD (serial S21HNXAG549614M) | 500 GB | P50, internal SATA bay (since 2026-12-08) | Nothing yet. Still NTFS; planned pool branch `fast1` | Yes | No |
+| Old Windows SATA SSD (serial S21HNXAG549614M) | 500 GB | P50, internal SATA bay (since 2026-12-08) | Pool SSD tier `fast1` | Yes | Yes |
 | Silicon Power USB HDD "2TB RD Backup Drive", `E:` | 2 TB | Windows PC, USB | Nothing. Ready to clear for the pool | Yes | No |
 | Samsung 990 PRO, `C:` | 4 TB | Windows PC, internal | Windows system drive | Not part of the archive | n/a |
 | Old WD My Passport | | Nowhere | Failed. Destroy before disposal | | No |

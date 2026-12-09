@@ -333,14 +333,24 @@
           metric: disk:nvme0n1
           chart: true
           refreshInterval: 5000
-    - SSD tier (fast3):
+    - SSD tier (fast1):
         icon: mdi-harddisk
-        description: Samsung 850 EVO over USB. sdX names can change after a reboot
+        description: Samsung 850 EVO in the internal SATA bay, first pool SSD since 2026-12-08
         widget:
           type: glances
           url: http://192.168.4.50:61208
           version: 4
           metric: disk:sda
+          chart: true
+          refreshInterval: 5000
+    - SSD tier (fast3):
+        icon: mdi-harddisk
+        description: AKIRA, Samsung 850 EVO on the Thunderbolt port. sdX names can change after a reboot or port change
+        widget:
+          type: glances
+          url: http://192.168.4.50:61208
+          version: 4
+          metric: disk:sdb
           chart: true
           refreshInterval: 5000
     - WD 4 TB:
@@ -350,7 +360,7 @@
           type: glances
           url: http://192.168.4.50:61208
           version: 4
-          metric: disk:sdc
+          metric: disk:sdd
           chart: true
           refreshInterval: 5000
     - LaCie 2 TB (slow2):
@@ -360,7 +370,7 @@
           type: glances
           url: http://192.168.4.50:61208
           version: 4
-          metric: disk:sdb
+          metric: disk:sdc
           chart: true
           refreshInterval: 5000
     - WD 20 TB (disk3):
@@ -370,7 +380,7 @@
           type: glances
           url: http://192.168.4.50:61208
           version: 4
-          metric: disk:sdd
+          metric: disk:sde
           chart: true
           refreshInterval: 5000
 

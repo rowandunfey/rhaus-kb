@@ -4,6 +4,7 @@ Every change to the setup, newest first. Sort by a column or filter, for example
 
 | Date | Area | Change |
 | --- | --- | --- |
+| 2026-12-08 | Storage | KB wording fixed: pool branch order is now `fast1` (internal 850 EVO), then the NVMe (`scratch`), then AKIRA (`fast3`). Earlier entries calling the NVMe the first branch describe 2026-12-06 to 2026-12-08 |
 | 2026-12-08 | Storage | Old Windows SATA SSD (internal bay) wiped and added to the pool as `fast1`, the first SSD branch of `/mnt/pool` and `/srv/pool-nfs`, with Rowan's OK. Transfer monitor and Homepage disk tiles updated (the tiles' `sdX` names had shifted after the reboot). SABnzbd resumed and the offsite backup restarted |
 | 2026-12-08 | Storage | P50 shut down and rebooted by Rowan. Hub removed: AKIRA (`fast3`) now in the Sabrent enclosure straight on the Thunderbolt port, LaCie on a USB-A port. Old Windows SATA SSD (S21HNXAG549614M) installed in the internal bay, not formatted yet. Boot was clean: fsck recovered the WD 4 TB's journal, every branch mounted by UUID, all guests up, network on `nic2` (fallback ran and wasn't needed). Port-by-port layout in [Ports and connections](server.md#ports-and-connections) |
 | 2026-12-08 | Backups | First offsite upload to HostBrr finished 20:31. Before a planned P50 shutdown, stopped the follow-on nightly run (dumps stage) at 20:38 and cleared its stale restic lock; next run is the 03:00 timer (Persistent). SABnzbd queue and post-processing paused (99 items, 386 GB left); resume after boot. |

@@ -19,7 +19,7 @@ Every wipe or config change needs Rowan's OK, and a drive is only wiped once [St
 | `slow2` | LaCie Porsche Mobile (Seagate ST2000LM007, serial WDZ4J7DZ) | 2 TB | Hard drive | USB-A port (2-5) since 2026-12-08, before that the powered hub | `/mnt/disks/slow2` | In use |
 | `disk3` | WD Elements 20 TB (WD200EDGZ, serial V4G42LYC) | 20 TB | Hard drive | USB-A port (shares the 5 Gbps USB bus with the WD), later the enclosure once shucked | `/mnt/disks/disk3`, branch `/mnt/disks/disk3/data` | In use since 2026-12-04. Burn-in passed (0 bad blocks), short self-test passed. SMART long test skipped (Rowan's choice) |
 | `fast1` | Old Windows SATA SSD, Samsung 850 EVO (serial S21HNXAG549614M) | 500 GB | First SSD landing tier (branch `/mnt/disks/fast1/pool`) | Internal 2.5-inch bay (SATA `ata4`) | `/mnt/disks/fast1` (ext4, label `fast1`, UUID `f34b8e18-3c1f-4d20-8656-354ee9b4be4f`) | In use since 2026-12-08 with Rowan's OK. Wiped and formatted, added live to `/mnt/pool` and `/srv/pool-nfs` as the first branch (fstab backup `/etc/fstab.bak-fast1-20261208`). A 50 MB test write through `/mnt/pool` landed on it with the same MD5 |
-| `scratch` | Samsung 950 PRO NVMe (old Windows drive) | 512 GB | First SSD landing tier (branch `/mnt/disks/scratch/pool`), plus SABnzbd's incomplete downloads outside the pool (`/mnt/disks/scratch/usenet`) | Internal M.2 | `/mnt/disks/scratch` (ext4, label `sabscratch`, UUID `d6989359-898c-4976-8556-d97bc11954e1`) | In use since 2026-12-06 (wiped with Rowan's OK), first pool branch since the same evening. TRIM works. See [Media](media.md#unpacking-speed) |
+| `scratch` | Samsung 950 PRO NVMe (old Windows drive) | 512 GB | Second SSD landing tier, after `fast1` (branch `/mnt/disks/scratch/pool`), plus SABnzbd's incomplete downloads outside the pool (`/mnt/disks/scratch/usenet`) | Internal M.2 | `/mnt/disks/scratch` (ext4, label `sabscratch`, UUID `d6989359-898c-4976-8556-d97bc11954e1`) | In use since 2026-12-06 (wiped with Rowan's OK), first pool branch since the same evening. TRIM works. See [Media](media.md#unpacking-speed) |
 | parity | Second 20 TB, if bought | 20 TB | SnapRAID parity | Enclosure | | Decision for Rowan |
 | | Micron 2450 NVMe | 512 GB | Not in the pool | Internal M.2 | | Proxmox boot and guest disks |
 
@@ -177,9 +177,9 @@ The data is the `burnin` part of the same `pool-transfers.py` JSON. Every 30 sec
 | Step | Needs | Status |
 | --- | --- | --- |
 | 20 TB joins as `disk3` | Burn-in passes | Done 2026-12-04 (0 bad blocks). SMART long test skipped (Rowan's choice, 2026-12-03) |
-| Old Windows SSD into the internal bay as `fast1` | Bracket check (Rowan, at the P50; a 7 mm SATA bracket is a cheap part if it's missing). OK to wipe (already archived) | Waiting |
+| Old Windows SSD into the internal bay as `fast1` | Bracket check, OK to wipe (already archived) | Done 2026-12-08: live as the first pool branch, ahead of the NVMe and `fast3` |
 | Samsung 950 PRO as `fast2` | | Dropped 2026-12-06: it became SABnzbd's download disk instead |
-| Enclosure on the Thunderbolt 3 / USB-C port | Purchase. Keeps the big drives off the USB 3.0 bus the WD uses | Planned |
+| Enclosure on the Thunderbolt 3 / USB-C port | Purchase. Keeps the big drives off the USB 3.0 bus the WD uses | Planned. Since 2026-12-08 the port holds only AKIRA in its Sabrent enclosure (hub removed); it logs correctable PCIe errors (BadDLLP), so try another cable |
 | SnapRAID | A second 20 TB as parity | Decision for Rowan |
 | Install `snapraid` | Comes with SnapRAID | Not installed yet |
 

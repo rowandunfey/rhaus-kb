@@ -27,15 +27,15 @@ SABnzbd downloads to the internal NVMe, which is also the pool's first SSD, and 
 | What | Where or value | Why |
 | --- | --- | --- |
 | Incomplete downloads | Samsung 950 PRO NVMe, host `/mnt/disks/scratch/usenet/incomplete`, mounted in LXC 104 over `/data/usenet/incomplete` (`mp1`, `backup=0`) | Fast internal disk with TRIM. Mounted at the old path because each queued job stores its full folder path |
-| Complete (unpacked) | `/data/usenet/complete` in the pool, which lands on the NVMe first | Same disk as new library files, so Radarr and Sonarr hardlink instead of copying |
-| LXC 104 | 2 cores, 4 GB RAM | Room for the bigger cache |
-| Article cache | 2 GB | Rides over short disk stalls |
-| Direct Unpack | On | Unpacks run during the download. Turning it off made downloads no faster |
-| Pause downloading during post-processing | On | Unpacks get the disk to themselves |
+| Complete (unpacked) | `/data/usenet/complete` in the pool, which lands on the first pool SSD with 100 GB free: `fast1` (internal SATA), then the NVMe, then `fast3` | Same disk as new library files, so Radarr and Sonarr hardlink instead of copying (tested 2026-12-06) |
+| LXC 104 | 2 cores, 4 GB RAM (was 2 GB) | Room for the bigger cache |
+| Article cache | 2 GB (was 512 MB) | Rides over short disk stalls |
+| Direct Unpack | On | Unrar reads from the NVMe and writes to `fast3`, so it no longer competes with downloads. Tested off on 2026-12-06: no faster |
+| Pause downloading during post-processing | On | Kept from 2026-12-05 |
 | par2 | par2cmdline-turbo 1.5.0 | Fast multi-core build |
 | Server | Newshosting, SSL, 80 connections | Speed varies by server and article. Drops to about 50 MB/s with an idle disk come from Newshosting's side |
 
-Unpacks and imports stay on the NVMe; the 05:00 mover takes them to the hard drives. If the NVMe drops under 100 GB free, new files fall through to `fast3` and imports become copies again. The internet and the 2.5G link give about 215 MB/s raw.
+Since 2026-12-08 the pool's branch order is `fast1` (internal SATA SSD), then the NVMe, then `fast3`. Unpacks and imports land on the first of those with 100 GB free and stay there (imports are renames on the same disk); the 05:00 mover takes them to the hard drives. When all three SSDs are under 100 GB free, new files fall through to the hard drives. The internet and the 2.5G link give about 215 MB/s raw.
 
 Backups of the change: `/etc/fstab.bak-scratch-20261206` and `/root/104.conf.bak-nvme-20261206` on the P50, `/root/.sabnzbd/sabnzbd.ini.bak-nvme-20261206` and `sabnzbd.ini.bak-unpack-20261205` in LXC 104.
 

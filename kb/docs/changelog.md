@@ -4,6 +4,7 @@ Every change to the setup, newest first. Sort by a column or filter, for example
 
 | Date | Area | Change |
 | --- | --- | --- |
+| 2026-12-08 | Backups | First offsite upload to HostBrr finished 20:31. Before a planned P50 shutdown, stopped the follow-on nightly run (dumps stage) at 20:38 and cleared its stale restic lock; next run is the 03:00 timer (Persistent). SABnzbd queue and post-processing paused (99 items, 386 GB left); resume after boot. |
 | 2026-12-08 | Dashboard | Needs attention tile is hidden when there is nothing to report and returns when something is listed (`homepage/config/custom.js`). Knowledge base group moved to the bottom of the Home tab. See [Status tiles](runbook.md#status-tiles) |
 | 2026-12-07 | Network | Dashboard and KB links switched to .lan names (work at home and over Tailscale). `backups.lan` added to Pi-hole. See [.lan names](network.md#lan-names) |
 | 2026-12-07 | Backups | **Backrest 1.14.1** (restic web UI) on the P50 host at [backups.local](https://backups.local/) (`backrest.service`, port 9898, Caddy + mDNS alias on RHaus). Uses the existing repo with the system restic 0.18.0. Plans `dumps` (newest night, staged by a hardlink hook) and `files` match the nightly script; their schedules stay off until the first upload finishes, then the switch-over steps move the nightly run to Backrest. Login kept on. New **Backrest** tile in the Server group. See [Backrest](backup-rebuild.md#backrest) |

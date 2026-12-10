@@ -32,8 +32,7 @@ A Lenovo P50 at **192.168.4.50** running Proxmox VE: i7-6820HQ, 64 GB RAM. Live 
 | `rhaus-host-backup.timer` | 02:15 nightly | Host config backup (and Pi-hole export on Sundays) | [Backups](backup-rebuild.md) |
 | `rhaus-caddy-ca-backup.timer` | 02:20 nightly | Copies the home HTTPS CA out of LXC 110 | [HTTPS](https.md#how-it-is-backed-up) |
 | `nightly-guests` (Proxmox job) | 02:30 nightly | vzdump of every guest to the WD | [Backups](backup-rebuild.md) |
-| `rhaus-offsite-backup.timer` | 03:00 nightly | Offsite backup to the HostBrr box (restic). Skips if the last run is still going | [Offsite copy](backup-rebuild.md#offsite-copy) |
-| `rhaus-offsite-check.timer` | Sundays 12:00 | Re-reads a quarter of the offsite data | [Offsite copy](backup-rebuild.md#offsite-copy) |
+| Backrest plans `dumps` / `files` | 03:00 / 03:30 nightly | Offsite backup to the HostBrr box (restic). Prune Sundays 06:00, check Sundays 12:00. The old `rhaus-offsite-*` timers are disabled | [Offsite copy](backup-rebuild.md#offsite-copy) |
 | Pool mover | 05:00 nightly | Moves older files from the SSD tier to the hard drives | [Storage pool design](storage-pool.md) |
 | `rhaus-status.timer` | Every 15 minutes | Feeds the dashboard's Status tiles | [Runbook](runbook.md#status-tiles) |
 | `pool-transfers.service` | Always on, port 9205 | Read-only JSON for the Pool transfers, disk check and Guest load tiles (`/status`), and the Offsite backup tile (`/offsite`) | [Storage pool design](storage-pool.md#transfer-monitoring) |
@@ -97,7 +96,7 @@ Glances runs on the P50 as `glances.service`, in its own Python folder at `/opt/
 | One bad RAM cell | The boot option `memtest=17` tests memory on every boot and reserves the bad cell. Boots take about 1.5 minutes longer | Optional: find and replace the stick. See [Storage pool design](storage-pool.md#bit-flips-seen-2026-11-30) |
 | VM 101's shutdown can hang at the very end | On 2026-12-01 its guest agent shutdown timed out after the guest had finished shutting down (disks already unmounted), so it was stopped with `qm stop` | Watch at the next shutdown; stop it once the console shows local filesystems stopped |
 | No QEMU guest agent on VM 102 | Its config has no `agent` line, so the status check can't see its failed services | Add the agent |
-| All backups are on the WD inside the P50 | They don't cover losing the whole machine | Backblaze B2 offsite copy |
+| Offsite copy depends on one storage box | HostBrr outage or account loss | The photo archive also has copies on RD-G16 (with Backblaze) and the T7; guest backups would need a new box |
 
 ## History
 

@@ -1,5 +1,5 @@
 {
-  "modno": 2,
+  "modno": 4,
   "version": 6,
   "instance": "p50",
   "repos": [
@@ -18,13 +18,15 @@
       ],
       "prunePolicy": {
         "schedule": {
-          "disabled": true
+          "cron": "0 6 * * 0",
+          "clock": "CLOCK_LOCAL"
         },
         "maxUnusedPercent": 10
       },
       "checkPolicy": {
         "schedule": {
-          "disabled": true
+          "cron": "0 12 * * 0",
+          "clock": "CLOCK_LOCAL"
         },
         "readDataSubsetPercent": 25
       },
@@ -42,7 +44,8 @@
         "/mnt/storage/backup/offsite-dumps"
       ],
       "schedule": {
-        "disabled": true
+        "cron": "0 3 * * *",
+        "clock": "CLOCK_LOCAL"
       },
       "retention": {
         "policyKeepLastN": 7
@@ -81,7 +84,8 @@
         "/mnt/storage/backup/roon"
       ],
       "schedule": {
-        "disabled": true
+        "cron": "30 3 * * *",
+        "clock": "CLOCK_LOCAL"
       },
       "retention": {
         "policyTimeBucketed": {
@@ -101,7 +105,8 @@
         }
       ],
       "backup_flags": [
-        "--host p50"
+        "--host p50",
+        "--ignore-inode"
       ]
     }
   ]

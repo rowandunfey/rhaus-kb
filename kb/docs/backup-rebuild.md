@@ -20,7 +20,7 @@ No secrets belong on this page or anywhere in this repo. Where a key or password
 | All 13 guests (VMs 100-102, LXCs 103-112) | Proxmox job `nightly-guests`: vzdump, snapshot mode, zstd | Proxmox storage `backup` = `/mnt/storage/backup/dump/`. The newest night also goes offsite | Nightly 02:30 |
 | Photo archive | Third copy on the P50 (`/mnt/slow/archive`, on the WD disk). Master is `D:\Archive` on RD-G16, second copy on the T7. See [Storage and archive](storage.md) | P50, offsite, and Backblaze from RD-G16 | Offsite nightly |
 | Archive records (drive consolidation manifests) | One-off copy, refreshed by hand | `/mnt/storage/backup/hdd-archive-records/`, and offsite | Nightly offsite |
-| Offsite copy | restic over rclone (encrypted FTP) to the HostBrr box. See [Offsite copy](#offsite-copy) | HostBrr `ftpus1.hostypanel.com`, repo `p50-restic` | Nightly 03:00 |
+| Offsite copy | Backrest (restic over rclone, encrypted FTP) to the HostBrr box. See [Offsite copy](#offsite-copy) | HostBrr `ftpus1.hostypanel.com`, repo `p50-restic` | Nightly 03:00 and 03:30 |
 | RD-G16 (Windows PC), incl. `D:\Archive` | Backblaze Computer Backup, continuous. Covers `C:` and `D:`. Backblaze skips some file types by default (`exe`, `dll`, `iso`, `log`, `vmdk` and others) | Backblaze | Continuous |
 | This KB and dashboard | Git, `rowandunfey/rhaus-kb` | GitHub | Nightly 05:30 push |
 | Secrets (`C:\Users\rowan\.rhaus`) | *To do: encrypted archive* | | |
@@ -33,31 +33,29 @@ The host archives include `/root/.ssh` and Tailscale state, so `/mnt/storage/bac
 
 ## Offsite copy
 
-A restic repository on a 4 TB HostBrr storage box, managed in **Backrest** at [backups.lan](https://backups.lan/) (see [Backrest](#backrest)). restic encrypts everything before it leaves the P50. The box only offers FTP, so restic talks to it through rclone with explicit TLS (FTPS).
+A restic repository on a 4 TB HostBrr storage box, run and managed by **Backrest** at [backups.lan](https://backups.lan/) (see [Backrest](#backrest)). restic encrypts everything before it leaves the P50. The box only offers FTP, so restic talks to it through rclone with explicit TLS (FTPS).
 
 | Setting | Value |
 | --- | --- |
 | Box | HostBrr storage, DirectAdmin account `rhausbac` on `ftpus1.hostypanel.com`, FTPS port 21. Web panel on port 2222 |
-| Repo | `rclone:hostbrr:p50-restic` (restic repo format 2, compressed) |
-| Script | `/usr/local/sbin/rhaus-offsite-backup.sh`, run by `rhaus-offsite-backup.timer` at 03:00 (Persistent) |
-| Set "dumps" | Newest vzdump set only (files in `/mnt/storage/backup/dump` from the last 22 hours). Keeps the last 7 |
-| Set "files" | `/mnt/slow/archive`, `/mnt/storage/backup/roon`, `host`, `caddy-ca`, `hdd-archive-records`. Keeps 7 daily, 4 weekly, 12 monthly |
-| Order | Waits for vzdump to finish, then dumps, then files, then `forget` and `prune` |
-| Check | `/usr/local/sbin/rhaus-offsite-check.sh`, `rhaus-offsite-check.timer` Sundays 12:00. Re-downloads a quarter of the data each week (`--read-data-subset`, ISO week mod 4), so all of it is re-read monthly. This matters because the P50 has had RAM bit flips |
-| Settings | `/root/.config/restic/env` (no secrets; copy in `host/restic-env.example`): repo, password file, cache `/var/cache/restic`, 8 connections, `RCLONE_BIND=0.0.0.0` |
-| Secrets | restic password: `/root/.config/restic/password` (600) and `RESTIC_PASSWORD` in `secrets.env`. FTP login: rclone remote `hostbrr` in `/root/.config/rclone/rclone.conf` (600) and `HOSTBRR_*` in `secrets.env` |
-| Status | `/var/lib/rhaus/offsite-backup.json` (live progress every 30 s during a run) and `/var/lib/rhaus/offsite-runs.jsonl` (one line per finished run), served at `http://192.168.4.50:9205/offsite` for the **Offsite backup** tile and the live Server page |
-| Log | `/var/log/rhaus-offsite-backup.log` (backup and check) |
-| Speed | About 5 to 10 MB/s upload. The first full upload (about 1.3 TB) takes 2 to 3 days. A normal night is mostly the newest guest backups (about 40 to 55 GB) |
+| Repo | `rclone:hostbrr:p50-restic` (restic repo format 2, compressed). About 1.2 TB of 4 TB used after the first upload |
+| Plan `dumps` | Backrest, nightly 03:00. Newest night of vzdumps only, keeps the last 7 |
+| Plan `files` | Backrest, nightly 03:30. `/mnt/slow/archive`, `/mnt/storage/backup/roon`, `host`, `caddy-ca`, `hdd-archive-records`. Keeps 7 daily, 4 weekly, 12 monthly |
+| Prune | Backrest, Sundays 06:00 (when more than 10% of the data is unused) |
+| Check | Backrest, Sundays 12:00, re-downloads 25% of the data at random. This matters because the P50 has had RAM bit flips |
+| Settings | `/root/.config/restic/env` (no secrets; copy in `host/restic-env.example`) for restic by hand: repo, password file, cache `/var/cache/restic`, 8 connections, `RCLONE_BIND=0.0.0.0`. Backrest has the same values in its repo settings |
+| Secrets | restic password: `/root/.config/restic/password` (600) and `RESTIC_PASSWORD` in `secrets.env`. FTP login: rclone remote `hostbrr` in `/root/.config/rclone/rclone.conf` (600) and `HOSTBRR_*` in `secrets.env`. Backrest login: `BACKREST_USER` / `BACKREST_PASS` |
+| Status | `/var/lib/rhaus/offsite-backup.json` and `/var/lib/rhaus/offsite-runs.jsonl` (one line per finished run), written by Backrest's hook and served at `http://192.168.4.50:9205/offsite` for the **Offsite backup** tile and the live Server page |
+| Speed | About 6 to 7 MB/s upload. The first full upload (1.15 TiB of archive plus 52 GiB of guest backups) took 46.5 hours, 6.9 MB/s on average. A normal night is the newest guest backups (about 40 to 55 GB, under 2 hours) plus new archive files |
 
-If a run is still going when the next one is due (for example the first upload), the new run and the weekly check skip and log it. The tile shows **stale** if there has been no good run for 36 hours.
+The tile shows **stale** if there has been no good `files` run for 36 hours, and **uploading (Backrest)** while Backrest is running a backup (the live progress is in Backrest).
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
-| `Network is unreachable` | The box's name resolves to IPv6 first and the P50 has no IPv6 route | Keep `RCLONE_BIND=0.0.0.0` in the env file, or add `--bind 0.0.0.0` to rclone by hand |
+| `Network is unreachable` | The box's name resolves to IPv6 first and the P50 has no IPv6 route | Keep `RCLONE_BIND=0.0.0.0` in the repo's env (Backrest) and the env file, or add `--bind 0.0.0.0` to rclone by hand |
 | `530 Login incorrect` | The FTP password in rclone's config is wrong | Re-enter it (rebuild step 14) |
-| `repository is already locked` | A run was killed | Check none is running (`systemctl status rhaus-offsite-backup`), then `restic unlock` |
-| Tile says **interrupted** | The run stopped without finishing | Read the log, then `systemctl start rhaus-offsite-backup` |
+| `repository is already locked` | A run was killed (for example by a reboot) | Check nothing is running in Backrest, then Backrest's **Unlock** on the repo, or `restic unlock` |
+| A `files` run re-reads every file | The parent snapshot wasn't found, or inode numbers changed | The plan uses `--ignore-inode`, because mergerfs can give files new inode numbers after a remount |
 
 ### Backrest
 
@@ -66,31 +64,17 @@ If a run is still going when the next one is due (for example the first upload),
 | Setting | Value |
 | --- | --- |
 | Open | [https://backups.lan](https://backups.lan/) (Caddy on RHaus to `192.168.4.50:9898`). Homepage tile **Backrest** in the Server group |
-| Login | Backrest's own login, kept on because it can delete backups and run commands as root. User `rowan`, password set by Rowan on first visit; save it as `BACKREST_USER` / `BACKREST_PASS` in `secrets.env` |
+| Login | Backrest's own login, kept on because it can delete backups and run commands as root. User `rowan`; `BACKREST_USER` / `BACKREST_PASS` in `secrets.env` |
 | Version | 1.14.1, binary `/usr/local/bin/backrest` (pinned; from the GitHub release, checksum checked) |
 | Service | `backrest.service` (`host/backrest.service` in this repo). Config `/etc/backrest/config.json` (600), data and logs `/var/lib/backrest` |
-| restic | The system restic 0.18.0 (`BACKREST_RESTIC_COMMAND=/usr/bin/restic`). Backrest 1.14.1 asks for 0.19.1 and logs a warning; listing and reading the repo work |
-| Repo | `hostbrr` = `rclone:hostbrr:p50-restic`, same password file and rclone settings as the script (`RCLONE_BIND`, 8 connections), idle I/O and low CPU priority |
-| Plan `dumps` | `/mnt/storage/backup/offsite-dumps`, keep last 7. A start hook (`/usr/local/sbin/rhaus-offsite-dumps-stage.sh`) waits for vzdump, then hardlinks the newest night of guest backups into that folder (no extra space while the originals exist) |
-| Plan `files` | `/mnt/slow/archive`, `/mnt/storage/backup/roon`, `host`, `caddy-ca`, `hdd-archive-records`. Keep 7 daily, 4 weekly, 12 monthly |
+| restic | The system restic 0.18.0 (`BACKREST_RESTIC_COMMAND=/usr/bin/restic`). Backrest 1.14.1 asks for 0.19.1 and logs a warning; it works |
+| Repo | `hostbrr` = `rclone:hostbrr:p50-restic`, password file and rclone settings as in the env file, idle I/O and low CPU priority |
+| Plan `dumps` | `/mnt/storage/backup/offsite-dumps`. A start hook (`/usr/local/sbin/rhaus-offsite-dumps-stage.sh`) waits for vzdump, then hardlinks the newest night of guest backups into that folder (no extra space while the originals exist; one night's worth stays until the next run) |
+| Plan `files` | The archive and the small backup folders, with `--ignore-inode` |
 | Hooks | After each plan's backup, `/usr/local/sbin/rhaus-offsite-backrest-hook.sh` updates the dashboard tile and the run history |
-| Schedules | **Off for now.** The nightly script still runs the backups until the switch-over below |
+| Tags | Backrest only manages snapshots tagged `plan:<id>` and `created-by:p50`. The first upload's snapshots got those tags at the switch-over, so retention and the parent snapshot carry on from them |
 
-Backrest tags its snapshots `plan:<id>` and `created-by:p50` and only manages snapshots with those tags. The script's snapshots (tags `files` and `dumps`) get the same tags at the switch-over, so retention and the parent snapshot carry across and nothing is uploaded or rescanned twice.
-
-??? info "Switch-over from the script to Backrest (after the first upload)"
-    1. Check the first upload has finished: the Offsite backup tile shows **idle** with a Last good date, and `systemctl is-active rhaus-offsite-backup` says `inactive`.
-    2. Stop the script's timers: `systemctl disable --now rhaus-offsite-backup.timer rhaus-offsite-check.timer`.
-    3. Give the script's snapshots Backrest's tags, and drop the speed-test snapshots:
-       ```
-       set -a; . /root/.config/restic/env; set +a
-       restic -o rclone.connections=8 tag --tag files --add plan:files,created-by:p50
-       restic -o rclone.connections=8 tag --tag dumps --add plan:dumps,created-by:p50
-       restic -o rclone.connections=8 forget --tag test
-       ```
-    4. In Backrest (Repo `hostbrr`, then each plan), set the schedules: plan `dumps` cron `0 3 * * *`, plan `files` cron `30 3 * * *`, repo prune cron `0 6 * * 0` (max unused 10%), repo check cron `0 12 * * 0` (read 25% of the data).
-    5. In Backrest, open the repo and press **Index snapshots**, then check both plans list their old snapshots.
-    6. The next night, check the Backrest operation list, the Offsite backup tile (Last good) and the run history on the live Server page.
+The old nightly script (`rhaus-offsite-backup.sh`, `rhaus-offsite-check.sh` and their timers) is kept installed but its timers are **disabled**. Don't enable them while Backrest's schedules are on, or two uploads run at once.
 
 ### Managing the offsite backup
 
@@ -99,18 +83,15 @@ All commands run as root on the P50. For `restic` commands, load the settings fi
 | To | Where or how |
 | --- | --- |
 | See everything, change settings, browse snapshots, restore | Backrest at [backups.lan](https://backups.lan/) |
-| See if it's working | Dashboard, Home tab, **Offsite backup** tile: status, progress, speed and time left during a run, 7-run average speed, box used of 4 TB, last good run |
-| See past runs and speeds | [Server (live)](live/server.md#offsite-backup), *Offsite backup runs*: last 30 runs with duration, uploaded, average speed and result (refreshed nightly at 05:30) |
-| Read the log | `/var/log/rhaus-offsite-backup.log` (backup and weekly check) |
+| See if it's working | Dashboard, Home tab, **Offsite backup** tile: status, last run and 7-run average speed, box used of 4 TB, last good run |
+| See past runs and speeds | Backrest's operation list per plan, or [Server (live)](live/server.md#offsite-backup), *Offsite backup runs* (last 30 runs, refreshed nightly at 05:30) |
 | Check free space on the box | The tile's **Box used**, or the HostBrr panel (DirectAdmin, `https://ftpus1.hostypanel.com:2222`) |
-| Run a backup now | `systemctl start --no-block rhaus-offsite-backup` (skips if one is running) |
-| Run the check now | `systemctl start --no-block rhaus-offsite-check` |
-| Pause the nightly backup | `systemctl disable --now rhaus-offsite-backup.timer`. Resume with `systemctl enable --now rhaus-offsite-backup.timer` |
-| Stop a running backup | `systemctl stop rhaus-offsite-backup`. The next run picks up where it left off; uploaded data is kept |
-| Change what's included | Edit `FILES_PATHS` near the top of `/usr/local/sbin/rhaus-offsite-backup.sh` (and the copy in `host/`). Back each folder up from one path only |
-| Change retention | The two `forget` lines in the same script (`--keep-daily 7 --keep-weekly 4 --keep-monthly 12` for files, `--keep-last 7` for dumps) |
-| Change the schedule | `OnCalendar=` in `/etc/systemd/system/rhaus-offsite-backup.timer` (and `rhaus-offsite-check.timer`), then `systemctl daemon-reload` |
-| List snapshots | `restic -o rclone.connections=8 snapshots` |
+| Run a backup now | Backrest, the plan, **Backup now** |
+| Run a check or prune now | Backrest, the repo, **Check now** / **Prune now** |
+| Pause the nightly backup | Backrest, the plan, set the schedule to Disabled. Set it back to the cron afterwards |
+| Change what's included, retention or schedule | Backrest, the plan (paths, retention, schedule). Back each folder up from one path only |
+| Logs | Backrest's operation list (click an operation for its log). The old script and the switch-over wrote to `/var/log/rhaus-offsite-backup.log` |
+| List snapshots | Backrest, the repo, or `restic -o rclone.connections=8 snapshots` |
 | Change the FTP password | Re-run the line in rebuild step 14, and update `HOSTBRR_PASS` in `secrets.env` |
 
 ## Restore from offsite
@@ -183,8 +164,8 @@ If the WD disk is lost too, first get the newest guest backups and host config f
     read -rsp 'HostBrr password: ' P; echo; echo "got ${#P} characters"; rclone config create hostbrr ftp host ftpus1.hostypanel.com port 21 user rhausbac explicit_tls true pass "$P" --obscure >/dev/null && echo SAVED; unset P
     ```
     Then put `RESTIC_PASSWORD` into `/root/.config/restic/password` (folder 700, file 600) and copy `host/restic-env.example` to `/root/.config/restic/env` (600). Check with `rclone --bind 0.0.0.0 lsd hostbrr:` and `restic snapshots` (after loading the env file).
-15. **Reinstall Backrest.** Install the v1.14.1 binary to `/usr/local/bin/backrest`, copy `host/backrest.service` to `/etc/systemd/system/`, `host/rhaus-offsite-dumps-stage.sh` and `host/rhaus-offsite-backrest-hook.sh` to `/usr/local/sbin/`, and `host/backrest-config.json` to `/etc/backrest/config.json` (600). Then `systemctl enable --now backrest`, open [backups.lan](https://backups.lan/) and create the `rowan` user. After the switch-over, set the schedules as in step 4 of the switch-over.
-16. **Reinstall the offsite jobs.** Copy `rhaus-offsite-backup.sh`, `rhaus-offsite-check.sh` and `rhaus-offsite-status.py` from `host/` to `/usr/local/sbin/` (mode 755), and the four `rhaus-offsite-*` units to `/etc/systemd/system/`. Then `systemctl daemon-reload && systemctl enable --now rhaus-offsite-backup.timer rhaus-offsite-check.timer`. The repo already exists on the box; don't run `restic init` again.
+15. **Reinstall Backrest.** Install the v1.14.1 binary to `/usr/local/bin/backrest`, copy `host/backrest.service` to `/etc/systemd/system/`, `host/rhaus-offsite-dumps-stage.sh`, `host/rhaus-offsite-backrest-hook.sh` and `host/rhaus-offsite-status.py` to `/usr/local/sbin/`, and `host/backrest-config.json` to `/etc/backrest/config.json` (600). Then `systemctl enable --now backrest`, open [backups.lan](https://backups.lan/) and create the `rowan` user. The config already has the schedules; the repo already exists on the box, so don't initialise it again.
+16. **Old offsite script (optional fallback).** `host/rhaus-offsite-backup.sh`, `rhaus-offsite-check.sh` and the four `rhaus-offsite-*` units can be installed as before, but leave their timers disabled while Backrest's schedules are on.
 17. **Verify.** Open the dashboard at `https://rhaus.lan` (or `http://192.168.4.42`) and check the padlock, then run the refresh so the live pages update. Check the Offsite backup tile after the next 03:00 run.
 
 ## Restore one guest
@@ -212,6 +193,7 @@ The backup Pi-hole (LXC 111) is in the nightly guest backup. Restoring it is rar
 
     | Date | Change |
     | --- | --- |
+    | 2026-12-09 | First offsite upload finished (46.5 h). Switched the nightly offsite backup from the script to Backrest |
     | 2026-12-07 | Offsite copy to a HostBrr storage box with restic (archive, Roon backups, host config, CA, records, newest guest backups). Weekly check. Offsite backup tile. Backblaze Computer Backup on RD-G16 |
     | 2026-12-02 | Roon backups moved to their own NFS share |
     | 2026-11-28 | Local backups set up: vzdump job, host config, Pi-hole, Home CA |

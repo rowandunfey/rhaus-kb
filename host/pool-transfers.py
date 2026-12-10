@@ -27,7 +27,7 @@ LINGER = 10.0           # keep a job listed this long after it goes quiet
 MB = 1e6
 
 # Pool disks: label -> mount point of the branch filesystem
-BRANCHES = {"NVMe (scratch)": "/mnt/disks/scratch", "SSD (fast3)": "/mnt/disks/fast3", "WD 4 TB": "/mnt/storage", "LaCie 2 TB (slow2)": "/mnt/disks/slow2",
+BRANCHES = {"SSD (fast1, internal)": "/mnt/disks/fast1", "NVMe (scratch)": "/mnt/disks/scratch", "SSD (fast3)": "/mnt/disks/fast3", "WD 4 TB": "/mnt/storage", "LaCie 2 TB (slow2)": "/mnt/disks/slow2",
             "WD 20 TB (disk3)": "/mnt/disks/disk3"}
 # FUSE mounts on top of the branches; files open through them count as pool files
 FUSE = ["/mnt/pool", "/mnt/slow", "/srv/pool-nfs"]
@@ -702,11 +702,12 @@ def offsite_status():
             runs = [json.loads(l) for l in f if l.strip()]
     except (OSError, ValueError):
         pass
-    ok = [r for r in runs if r.get("result") == "ok"]
-    last = runs[-1] if runs else None
+    # Speed only means something for runs that uploaded a fair amount; small runs are mostly scanning time.
+    ok = [r for r in runs if r.get("result") == "ok" and (r.get("bytes_added") or 0) >= 1e9]
+    last = ok[-1] if ok else None
     out["last_run_mbps"] = last["avg_mbps"] if last else None
     out["avg7_mbps"] = round(sum(r["avg_mbps"] for r in ok[-7:]) / len(ok[-7:]), 2) if ok else None
-    out["avg7"] = (f"{out['avg7_mbps']:.1f} MB/s over {len(ok[-7:])} run{'s' if len(ok[-7:]) != 1 else ''}"
+    out["avg7"] = (f"{out['avg7_mbps']:.1f} MB/s over {len(ok[-7:])} upload{'s' if len(ok[-7:]) != 1 else ''}"
                    if ok else "after the first run")
     if not (running and st == "uploading"):
         out["speed_eta"] = f"last run {last['avg_mbps']:.1f} MB/s" if last else "-"

@@ -83,7 +83,7 @@ All commands run as root on the P50. For `restic` commands, load the settings fi
 | To | Where or how |
 | --- | --- |
 | See everything, change settings, browse snapshots, restore | Backrest at [backups.lan](https://backups.lan/) |
-| See if it's working | Dashboard, Home tab, **Offsite backup** tile: status, last run and 7-run average speed, box used of 4 TB, last good run |
+| See if it's working | Dashboard, Home tab, **Offsite backup** tile: status, speed of the last upload and the average of the last 7 (only runs that uploaded at least 1 GB count, since small runs are mostly scanning), box used of 4 TB, last good run |
 | See past runs and speeds | Backrest's operation list per plan, or [Server (live)](live/server.md#offsite-backup), *Offsite backup runs* (last 30 runs, refreshed nightly at 05:30) |
 | Check free space on the box | The tile's **Box used**, or the HostBrr panel (DirectAdmin, `https://ftpus1.hostypanel.com:2222`) |
 | Run a backup now | Backrest, the plan, **Backup now** |

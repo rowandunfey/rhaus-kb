@@ -20,7 +20,7 @@ A Lenovo P50 at **192.168.4.50** running Proxmox VE: i7-6820HQ, 64 GB RAM. Live 
 | 110 | rhaus | LXC | .42 | This dashboard (Homepage) and KB, ports 80 and 443. LAN speed test (OpenSpeedTest), port 3000 | Starts last. See the [Runbook](runbook.md) |
 | 111 | pihole-backup | LXC | .49 (static) | Backup Pi-hole | Starts first (order 1). See [Updating the Pi-hole safely](pihole-update.md) |
 | 112 | lidarr | LXC | .59 (static) | Music (:8686) | Debian 13, installed by hand. Pool at `/data`. See [Music](music.md#lidarr) |
-| 113 | immich | LXC | .100 (static) | Immich photos (Docker, :2283) | Debian 13, 4 cores, 8 GB. Photos at `/data/immich` (pool), archive read-only at `/mnt/archive`. See [Photos (Immich)](media.md#photos-immich) |
+| 113 | immich | LXC | .100 (static) | Immich photos (Docker, :2283) | Debian 13, 6 cores during the first photo import (normally 4), 8 GB. Photos at `/data/immich` (pool), archive read-only at `/mnt/archive`. See [Photos (Immich)](media.md#photos-immich) |
 
 - LXCs 103 to 109 came from the community-scripts (tteck) installers.
 - Guest disks live on `local-lvm`, a thin pool on the Micron NVMe.

@@ -93,10 +93,10 @@ Immich is the home photo library: the iPhone app backs up new photos and videos 
 | Users | `Rowan` (admin), created by Rowan |
 | API key | `IMMICH_API_KEY` in `secrets.env` (all permissions, made by Rowan). Homepage uses it as `HOMEPAGE_VAR_IMMICH_KEY` in `/opt/rhaus/secrets.env` (widget `version: 2`) |
 | External Library | "New External Library", import path `/mnt/archive` (the archive, read-only), exclusion patterns below |
-| Job concurrency | Lowered so the 4 cores don't starve other guests: thumbnails 2, smart search 1, face detection 1, video conversion 1 (metadata stays at 5). Administration > Settings > Job settings |
+| Job concurrency | Thumbnails 4, metadata 5, smart search 1, face detection 1, video conversion 1 (Administration > Settings > Job settings). **During the first archive import only:** 6 cores and 4 thumbnail jobs. Once the queues are empty (Administration > Job Queues), go back to 4 cores (`pct set 113 -cores 4`) and 2 thumbnail jobs, so Immich doesn't starve other guests |
 | Phone app | Server URL `https://immich.lan` (needs the home certificate on the phone, see [HTTPS](https.md)) or `http://192.168.4.100:2283`. Away from home, with Tailscale on |
 | Version | v3.4.2, pinned with `IMMICH_VERSION` in `/opt/immich/.env` |
-| Guest | LXC 113 `immich`, Debian 13, unprivileged, nesting and keyctl, 4 cores, 8 GB RAM, 2 GB swap, 48 GB root disk on `local-lvm` |
+| Guest | LXC 113 `immich`, Debian 13, unprivileged, nesting and keyctl, 6 cores during the first import (normally 4), 8 GB RAM, 2 GB swap, 48 GB root disk on `local-lvm` |
 | Install | Docker CE from Docker's apt repo. `/opt/immich` (root only): the release's `docker-compose.yml` (one change: the archive mount), `.env`, and the release's `example.env` and `hwaccel.transcoding.yml` for reference. `docker-compose.yml.orig` is the unchanged file |
 | Database | Postgres on the container's own disk, `/opt/immich/postgres`, never on the pool. Password `IMMICH_DB_PASSWORD` in `secrets.env` (also in `/opt/immich/.env`) |
 | Machine learning | On the CPU (faces, smart search, OCR). Model cache in the Docker volume `immich_model-cache` |

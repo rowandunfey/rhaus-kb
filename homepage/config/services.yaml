@@ -196,6 +196,11 @@
         proxmoxVMID: 113
         proxmoxType: lxc
         siteMonitor: http://192.168.4.100:2283/
+        widget:
+          type: immich
+          url: http://192.168.4.100:2283
+          key: "{{HOMEPAGE_VAR_IMMICH_KEY}}"
+          version: 2
     - SABnzbd:
         icon: sabnzbd.png
         href: https://sabnzbd.lan/

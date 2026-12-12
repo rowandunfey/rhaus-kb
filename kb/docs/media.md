@@ -85,14 +85,15 @@ Immich is the home photo library: the iPhone app backs up new photos and videos 
 { .kb-lead }
 
 !!! warning "Still to do"
-    - **Admin account:** Rowan creates it on Immich's first-run page at [immich.lan](https://immich.lan/). Nobody else has one yet.
-    - **Archive as External Library** (needs the admin login): import path `/mnt/archive`, with the exclusion patterns below.
     - **Reserve .100 in the eero app** for LXC 113 (MAC `BC:24:11:5E:6B:28`), like Lidarr's .59.
-    - **Homepage widget** needs an Immich API key; the tile has only a status dot for now.
 
 | Setting | Value |
 | --- | --- |
-| Open | [https://immich.lan](https://immich.lan/) or `immich.local` (Caddy on RHaus to `192.168.4.100:2283`). Homepage tile **Immich** in the Media group |
+| Open | [https://immich.lan](https://immich.lan/) or `immich.local` (Caddy on RHaus to `192.168.4.100:2283`). Homepage tile **Immich** in the Media group, with photo and video counts |
+| Users | `Rowan` (admin), created by Rowan |
+| API key | `IMMICH_API_KEY` in `secrets.env` (all permissions, made by Rowan). Homepage uses it as `HOMEPAGE_VAR_IMMICH_KEY` in `/opt/rhaus/secrets.env` (widget `version: 2`) |
+| External Library | "New External Library", import path `/mnt/archive` (the archive, read-only), exclusion patterns below |
+| Job concurrency | Lowered so the 4 cores don't starve other guests: thumbnails 2, smart search 1, face detection 1, video conversion 1 (metadata stays at 5). Administration > Settings > Job settings |
 | Phone app | Server URL `https://immich.lan` (needs the home certificate on the phone, see [HTTPS](https.md)) or `http://192.168.4.100:2283`. Away from home, with Tailscale on |
 | Version | v3.4.2, pinned with `IMMICH_VERSION` in `/opt/immich/.env` |
 | Guest | LXC 113 `immich`, Debian 13, unprivileged, nesting and keyctl, 4 cores, 8 GB RAM, 2 GB swap, 48 GB root disk on `local-lvm` |
@@ -135,7 +136,7 @@ None for now. Video transcoding and machine learning run on the CPU.
 
 ### Archive exclusion patterns
 
-For the External Library on `/mnt/archive`, from a look at the archive's folders (2026-12-11). The archive also holds whole Mac and PC drive copies under `Other/`, with app icons, mail attachments and library caches.
+Set on the External Library (Administration > External Libraries > the library > Exclusion patterns), with Immich's own defaults (`**/@eaDir/**`, `**/._*`, `**/#recycle/**`, `**/#snapshot/**`, `**/.stversions/**`, `**/.stfolder/**`). Chosen from a look at the archive's folders (2026-12-11). The archive also holds whole Mac and PC drive copies under `Other/`, with app icons, mail attachments and library caches.
 
 | Pattern | Skips |
 | --- | --- |
@@ -150,13 +151,22 @@ For the External Library on `/mnt/archive`, from a look at the archive's folders
 | `**/Adobe Premiere Pro Auto-Save/**`, `**/Media Cache Files/**`, `**/Media Cache/**` | Premiere auto-saves and caches |
 | `**/_Catalog/**` | The archive's own file lists |
 
-Maybe, Rowan's call: `Other/NASA Photo Archive`, the music folders (`Other/Music (VR PC)` and the Music folders in the drive copies, which add album covers), and `Other/rowandunfey.com` (website images).
+Also excluded by default, because they aren't Rowan's photos. Remove the pattern in Administration > External Libraries to bring one back, then scan the library:
+
+| Pattern | Skips |
+| --- | --- |
+| `**/Other/NASA Photo Archive/**` | The NASA photo collection |
+| `**/Other/rowandunfey.com/**` | Website images |
+| `**/Other/Music (VR PC)/**`, `**/Other/*/Music/**`, `**/Other/*/*/Music/**` | Album covers in the music folders of the drive copies (AKIRA Mac, P50 Windows NVMe, VR PC SATA SSD, RD Backup Drive, Rescued from failed WD Passport). Immich doesn't import audio, so the DJ sets aren't affected |
+
+Files that match a pattern after they were imported are taken out of Immich at the next scan; the archive itself is never changed.
 
 ## History
 
 ??? abstract "Dated changes to the media stack (newest first). Full details are in the [Changelog](changelog.md)."
     | Date | Change |
     | --- | --- |
+    | 2026-12-11 | Archive added as an External Library with exclusion patterns; Homepage widget; job concurrency lowered. |
     | 2026-12-11 | Immich v3.4.2 on LXC 113 for photos (phone uploads, archive read-only). See [Photos (Immich)](#photos-immich). |
     | 2026-12-05 | *Propers and Repacks* set to **Do not Prefer** in Radarr and Sonarr through Recyclarr. |
     | 2026-12-05 | Built-in Radarr profile **Ultra-HD** deleted. Seven movies (and the Dune and Bourne collections) moved to UHD Bluray + WEB. Six remux grabs on Ultra-HD (393 GB) cancelled, blocklisted and searched again; all six re-grabbed as 2160p Blu-ray encodes with Dolby Vision (15 to 47 GB). [Which profile to pick](#which-profile-to-pick) added. |

@@ -79,11 +79,85 @@ Rowan's rule: accept any quality, prefer the best available, and upgrade when so
 - Episodes: `{Series Title} - S00E00 - {Episode Title} {Quality Full}`.
 - Neither app has a recycle bin set.
 
+## Photos (Immich) { #photos-immich }
+
+Immich is the home photo library: the iPhone app backs up new photos and videos to it, and it will also show the photo archive read-only as an External Library. It runs in Docker on LXC 113 at [immich.lan](https://immich.lan/). iCloud stays as it is; Immich is a second copy at home.
+{ .kb-lead }
+
+!!! warning "Still to do"
+    - **Admin account:** Rowan creates it on Immich's first-run page at [immich.lan](https://immich.lan/). Nobody else has one yet.
+    - **Archive as External Library** (needs the admin login): import path `/mnt/archive`, with the exclusion patterns below.
+    - **Reserve .100 in the eero app** for LXC 113 (MAC `BC:24:11:5E:6B:28`), like Lidarr's .59.
+    - **Homepage widget** needs an Immich API key; the tile has only a status dot for now.
+
+| Setting | Value |
+| --- | --- |
+| Open | [https://immich.lan](https://immich.lan/) or `immich.local` (Caddy on RHaus to `192.168.4.100:2283`). Homepage tile **Immich** in the Media group |
+| Phone app | Server URL `https://immich.lan` (needs the home certificate on the phone, see [HTTPS](https.md)) or `http://192.168.4.100:2283`. Away from home, with Tailscale on |
+| Version | v3.4.2, pinned with `IMMICH_VERSION` in `/opt/immich/.env` |
+| Guest | LXC 113 `immich`, Debian 13, unprivileged, nesting and keyctl, 4 cores, 8 GB RAM, 2 GB swap, 48 GB root disk on `local-lvm` |
+| Install | Docker CE from Docker's apt repo. `/opt/immich` (root only): the release's `docker-compose.yml` (one change: the archive mount), `.env`, and the release's `example.env` and `hwaccel.transcoding.yml` for reference. `docker-compose.yml.orig` is the unchanged file |
+| Database | Postgres on the container's own disk, `/opt/immich/postgres`, never on the pool. Password `IMMICH_DB_PASSWORD` in `secrets.env` (also in `/opt/immich/.env`) |
+| Machine learning | On the CPU (faces, smart search, OCR). Model cache in the Docker volume `immich_model-cache` |
+| Video transcoding | On the CPU. No GPU is passed in; see below |
+
+### Storage
+
+| Path in Immich | Path in LXC 113 | P50 path | What | Offsite backup |
+| --- | --- | --- | --- | --- |
+| `/data/library`, `/data/upload` | `/data/immich/...` | `/mnt/pool/photos/immich/...` | Original photos and videos from the phones | Yes |
+| `/data/profile` | same | same | Profile pictures | Yes |
+| `/data/backups` | same | same | Immich's nightly database dump (02:00, keeps 14) | Yes |
+| `/data/thumbs`, `/data/encoded-video` | same | same | Thumbnails and phone-friendly video copies. Immich can rebuild them | No |
+| `/mnt/archive` | `/mnt/archive` (read-only, `mp1` `ro=1`) | `/mnt/slow/archive` | The photo archive, read-only twice (Proxmox mount and Docker mount) | Already in plan `files` |
+| Postgres | `/opt/immich/postgres` | LXC 113 root disk | Database | In the nightly vzdump |
+
+The photos folder is owned 100000:100000 (root in the unprivileged container), like the other pool folders. The pool mover only moves `media/`, `usenet/complete/` and `music/`, so photos that land on a pool SSD stay there until the mover is told about `photos/`.
+
+### Backups
+
+| What | How |
+| --- | --- |
+| LXC 113 (system, Docker, Postgres) | Nightly vzdump `nightly-guests` (all guests). Bind mounts are not in it |
+| Originals, profile pictures, database dumps | Backrest plan `files`, nightly 03:30 to HostBrr: `/mnt/pool/photos/immich/library`, `upload`, `profile`, `backups` |
+| Thumbnails, encoded video | Not backed up on purpose |
+
+To rebuild: restore LXC 113 from its vzdump (or install it again from the table above with the same `.env`), make sure `/mnt/pool/photos/immich` is back, then `cd /opt/immich && docker compose up -d`. If only the database is lost, restore the newest dump from `/data/backups` with Immich's restore steps.
+
+### Hardware acceleration
+
+None for now. Video transcoding and machine learning run on the CPU.
+
+??? info "Why the NVIDIA card isn't used, and what the Intel GPU needs"
+    The P50's NVIDIA Quadro M2000M is a Maxwell card. Immich's CUDA machine learning needs a newer generation, so faces and search would stay on the CPU anyway. It could encode video (NVENC), but the NVIDIA driver in a container needs host and container drivers to match and tends to break on Proxmox kernel updates. Not worth it.
+
+    The plan was the Intel GPU (Quick Sync) instead, but the host doesn't see it: `lspci` shows only the NVIDIA card, and `/dev/dri/renderD128` belongs to the NVIDIA card (`nouveau`). The BIOS is most likely set to *Discrete Graphics*. To use Quick Sync: set *Hybrid Graphics* in the BIOS (Config > Display) at the next planned reboot, check that `/dev/dri` gets a second render node driven by `i915`, pass that node into LXC 113 (`dev0` with the `render` group), and add `extends: file: hwaccel.transcoding.yml, service: quicksync` to `immich-server`.
+
+### Archive exclusion patterns
+
+For the External Library on `/mnt/archive`, from a look at the archive's folders (2026-12-11). The archive also holds whole Mac and PC drive copies under `Other/`, with app icons, mail attachments and library caches.
+
+| Pattern | Skips |
+| --- | --- |
+| `**/.DS_Store`, `**/._*`, `**/Thumbs.db`, `**/desktop.ini` | Mac and Windows system files |
+| `**/@eaDir/**`, `**/#recycle/**`, `**/.Trashes/**`, `**/.Spotlight-V100/**`, `**/.fseventsd/**`, `**/$RECYCLE.BIN/**`, `**/System Volume Information/**` | NAS thumbnails, trash and drive system folders |
+| `**/*.photoslibrary/resources/**`, `**/*.photoslibrary/Thumbnails/**`, `**/*.photoslibrary/database/**`, `**/*.photoslibrary/private/**` | Apple Photos thumbnails and previews (its `Masters` stay in) |
+| `**/*.aplibrary/Previews/**`, `**/*.aplibrary/Thumbnails/**`, `**/*.aplibrary/Database/**` | Aperture previews (Masters stay in) |
+| `**/iPhoto Library*/Data/**`, `**/iPhoto Library*/Thumbnails/**`, `**/iPhoto Library*/Previews/**` | iPhoto caches (none found, kept for safety) |
+| `**/*.lrdata/**` | Lightroom previews and smart previews |
+| `**/*.app/**`, `**/*.framework/**`, `**/*.kext/**`, `**/*.mpkg/**`, `**/*.lpdf/**` | Icons inside Mac apps and installers |
+| `**/Library/Mail/**`, `**/Library/Caches/**`, `**/Library/Application Support/**` | Mail attachments and app caches in the copied Mac home folders |
+| `**/Adobe Premiere Pro Auto-Save/**`, `**/Media Cache Files/**`, `**/Media Cache/**` | Premiere auto-saves and caches |
+| `**/_Catalog/**` | The archive's own file lists |
+
+Maybe, Rowan's call: `Other/NASA Photo Archive`, the music folders (`Other/Music (VR PC)` and the Music folders in the drive copies, which add album covers), and `Other/rowandunfey.com` (website images).
+
 ## History
 
 ??? abstract "Dated changes to the media stack (newest first). Full details are in the [Changelog](changelog.md)."
     | Date | Change |
     | --- | --- |
+    | 2026-12-11 | Immich v3.4.2 on LXC 113 for photos (phone uploads, archive read-only). See [Photos (Immich)](#photos-immich). |
     | 2026-12-05 | *Propers and Repacks* set to **Do not Prefer** in Radarr and Sonarr through Recyclarr. |
     | 2026-12-05 | Built-in Radarr profile **Ultra-HD** deleted. Seven movies (and the Dune and Bourne collections) moved to UHD Bluray + WEB. Six remux grabs on Ultra-HD (393 GB) cancelled, blocklisted and searched again; all six re-grabbed as 2160p Blu-ray encodes with Dolby Vision (15 to 47 GB). [Which profile to pick](#which-profile-to-pick) added. |
     | 2026-12-06 | SABnzbd downloads moved to the wiped old-Windows NVMe, RAM 4 GB, cache 2 GB. Downloads now peak at 200+ MB/s. |

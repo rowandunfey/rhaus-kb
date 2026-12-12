@@ -188,6 +188,14 @@
           type: lidarr
           url: http://192.168.4.59:8686
           key: "{{HOMEPAGE_VAR_LIDARR_API_KEY}}"
+    - Immich:
+        icon: immich.png
+        href: https://immich.lan/
+        description: Photos (LXC 113)
+        proxmoxNode: p50
+        proxmoxVMID: 113
+        proxmoxType: lxc
+        siteMonitor: http://192.168.4.100:2283/
     - SABnzbd:
         icon: sabnzbd.png
         href: https://sabnzbd.lan/

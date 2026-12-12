@@ -34,6 +34,7 @@ Proxmox guest IPs are in [Server (live)](live/server.md). Other devices, identif
 | 192.168.4.49 | Backup Pi-hole, LXC 111 on the P50 (static IP set in the container) | Proxmox |
 | 192.168.4.50 | P50 Proxmox host | Confirmed |
 | 192.168.4.59 | Lidarr, LXC 112 on the P50 (static IP set in the container) | Proxmox. Also reserved in the eero app |
+| 192.168.4.100 | Immich, LXC 113 on the P50 (static IP set in the container) | Proxmox. Picked because .60 to .69 were already handed out by the eero. **Reserve it in the eero app** (MAC `BC:24:11:5E:6B:28`) |
 | 192.168.4.53 | Windows PC RD-G16 (Wi-Fi) | Confirmed |
 | 192.168.4.58 | MacBook Pro RDMBP14 | Confirmed |
 | 192.168.4.23, .35 | Two TP-Link Matter devices, web on 80 (server "SHIP 2.0") | TP-Link MACs, mDNS `_matter`. Model unknown |
@@ -67,10 +68,10 @@ Two Pi-holes, both v6. Live versions are on [Apps (live)](live/apps.md).
 | Upstream DNS | Google, 8.8.8.8 and 8.8.4.4 |
 | DHCP | Off (the eero does it) |
 | Listening mode | Local network |
-| Local DNS records | None. Friendly names use mDNS instead (below) |
+| Local DNS records | The `.lan` names, see [.lan names](#lan-names). The `.local` names use mDNS instead |
 | Blocklists | StevenBlack hosts, HaGeZi Pro, HaGeZi TIF (about 1.13M blocked domains) |
 | What the eero hands out | Custom DNS in the eero app (Settings > Network settings > DNS): Primary `192.168.4.48`, Secondary `192.168.4.49` |
-| Leak | Devices also get the eero's own IPv6 address (`fdf4:2efc:a856:1::1`) as DNS, which bypasses both Pi-holes |
+| IPv6 | **Off** in the eero app (Settings > Network settings > IPv6) since 2026-12-11. With it on, the eero handed out Comcast IPv6 DNS (`2001:558:feed::1`, `::2`), which answers "no such name" for every `.lan` name, so `.lan` failed at home while `.local` kept working. If `.lan` breaks again, check this first: a device should list only `192.168.4.48` and `.49` as DNS. The eero app manages more than one network; make sure it is set on the home one |
 | Backup container's own DNS | 1.1.1.1, so it doesn't depend on either Pi-hole |
 
 Live query and list numbers are on [Apps (live)](live/apps.md).
@@ -91,6 +92,7 @@ The RHaus names work over both `https://` and `http://` (no redirect). Use `http
 | `https://jellyfin.local` | Jellyfin (192.168.4.40:8096) | RHaus |
 | `https://sonarr.local`, `radarr.local`, `prowlarr.local`, `sabnzbd.local` | Sonarr .38:8989, Radarr .29:7878, Prowlarr .27:9696, SABnzbd .39:7777 | RHaus |
 | `https://lidarr.local` | Lidarr (192.168.4.59:8686) | RHaus |
+| `https://immich.local` | Immich photos (192.168.4.100:2283) | RHaus |
 | `https://backups.local` | Backrest, the offsite backup UI (P50 host, 192.168.4.50:9898) | RHaus |
 | `https://albumscout.local`, `slskd.local` | Album Scout .21:8484 and slskd .21:5030 (musicworker) | RHaus |
 | `https://shelves.local` | Shelf Lights (192.168.4.51:8787) | RHaus |
@@ -125,6 +127,7 @@ The `.lan` names are Local DNS records on Pi-hole (192.168.4.48, copied to the b
 | Prowlarr | `prowlarr.local` | `prowlarr.lan` | RHaus, proxied to .27:9696 |
 | Lidarr | `lidarr.local` | `lidarr.lan` | RHaus, proxied to .59:8686 |
 | Backrest | `backups.local` | `backups.lan` | RHaus, proxied to .50:9898 |
+| Immich | `immich.local` | `immich.lan` | RHaus, proxied to .100:2283 (large uploads and websockets pass through) |
 | SABnzbd | `sabnzbd.local` | `sabnzbd.lan` | RHaus, proxied to .39:7777 |
 | Album Scout | `albumscout.local` | `albumscout.lan` | RHaus, proxied to .21:8484 |
 | slskd | `slskd.local` | `slskd.lan` | RHaus, proxied to .21:5030 |
@@ -180,6 +183,7 @@ Tailnet `rowandunfey@me.com`, MagicDNS suffix `tailb6b73c.ts.net`. On it: the P5
 ??? abstract "Dated changes to the network (newest first). Full details are in the [Changelog](changelog.md)."
     | Date | Change |
     | --- | --- |
+    | 2026-12-11 | `.lan` fixed at home by turning IPv6 off in the eero. Immich at .100 with `immich.lan` and `immich.local`. |
     | 2026-12-07 | Dashboard and KB links switched to `.lan`. `backups.lan` Pi-hole record added. |
     | 2026-12-06 | `.lan` names for every service (Pi-hole Local DNS records + Caddy), for use at home and over Tailscale. |
     | 2026-12-06 | LAN speed test added (OpenSpeedTest on RHaus port 3000, `speedtest.local`). |

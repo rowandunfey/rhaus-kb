@@ -81,7 +81,11 @@
         "/mnt/storage/backup/caddy-ca",
         "/mnt/storage/backup/hdd-archive-records",
         "/mnt/storage/backup/host",
-        "/mnt/storage/backup/roon"
+        "/mnt/storage/backup/roon",
+        "/mnt/pool/photos/immich/library",
+        "/mnt/pool/photos/immich/upload",
+        "/mnt/pool/photos/immich/profile",
+        "/mnt/pool/photos/immich/backups"
       ],
       "schedule": {
         "cron": "30 3 * * *",

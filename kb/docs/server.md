@@ -20,10 +20,13 @@ A Lenovo P50 at **192.168.4.50** running Proxmox VE: i7-6820HQ, 64 GB RAM. Live 
 | 110 | rhaus | LXC | .42 | This dashboard (Homepage) and KB, ports 80 and 443. LAN speed test (OpenSpeedTest), port 3000 | Starts last. See the [Runbook](runbook.md) |
 | 111 | pihole-backup | LXC | .49 (static) | Backup Pi-hole | Starts first (order 1). See [Updating the Pi-hole safely](pihole-update.md) |
 | 112 | lidarr | LXC | .59 (static) | Music (:8686) | Debian 13, installed by hand. Pool at `/data`. See [Music](music.md#lidarr) |
+| 113 | immich | LXC | .100 (static) | Immich photos (Docker, :2283) | Debian 13, 4 cores, 8 GB. Photos at `/data/immich` (pool), archive read-only at `/mnt/archive`. See [Photos (Immich)](media.md#photos-immich) |
 
 - LXCs 103 to 109 came from the community-scripts (tteck) installers.
 - Guest disks live on `local-lvm`, a thin pool on the Micron NVMe.
 - The media guests (104, 106, 107, 108, 112) mount the storage pool `/mnt/pool` as `/data`. Jellyfin's is read-only.
+- Immich (113) mounts only `/mnt/pool/photos/immich` (as `/data/immich`) and the photo archive `/mnt/slow/archive` read-only (as `/mnt/archive`).
+- **No graphics card is used by any guest.** The P50's NVIDIA Quadro M2000M (Maxwell, driver `nouveau`) is the only GPU the host sees: `/dev/dri/renderD128` is the NVIDIA card. The CPU's Intel HD 530 doesn't show up at all (no `00:02.0` device, no `i915`), most likely because the BIOS graphics setting is *Discrete Graphics*. Switching it to *Hybrid Graphics* (BIOS > Config > Display, needs a reboot at the P50) should bring the Intel GPU back for Quick Sync video in Immich and Jellyfin.
 
 ## Host jobs and services
 
@@ -103,6 +106,7 @@ Glances runs on the P50 as `glances.service`, in its own Python folder at `/opt/
 ??? abstract "Dated changes to the server (newest first). Full details are in the [Changelog](changelog.md)."
     | Date | Change |
     | --- | --- |
+    | 2026-12-11 | LXC 113 immich created (Immich photos, .100). Checked: the host sees only the NVIDIA GPU; the Intel GPU is hidden. |
     | 2026-12-05 | Network moved to the 2.5G adapter (`nic2`, 2.5 Gb/s); built-in port kept as a boot-time fallback. About 50 minutes offline during the cable swap. |
     | 2026-12-04 | 20 TB joined the pool as `disk3` (USB-A). |
     | 2026-12-02 | Glances installed for the dashboard's Performance tab. |

@@ -17,7 +17,8 @@ No secrets belong on this page or anywhere in this repo. Where a key or password
 | Pi-hole (.48) | Teleporter export, same script | `/mnt/storage/backup/host/`, and offsite | Sundays 02:15 |
 | Roon database | Roon's own scheduled backup (Settings, Backups), keeps Roon's default set. Path in Roon: `/mnt/music/Roon Database Backups/RoonBackups`, which on VM 101 is an NFS mount of the P50 folder (not the music pool) | `/mnt/storage/backup/roon/`, and offsite | Daily 03:00 |
 | Home HTTPS CA key (Caddy `pki` on LXC 110) | `/usr/local/sbin/rhaus-caddy-ca-backup.sh` (timer `rhaus-caddy-ca-backup.timer`), keeps 7. Also inside LXC 110's vzdump | `/mnt/storage/backup/caddy-ca/` (folder 700, files 600), and offsite | Nightly 02:20 |
-| All 13 guests (VMs 100-102, LXCs 103-112) | Proxmox job `nightly-guests`: vzdump, snapshot mode, zstd | Proxmox storage `backup` = `/mnt/storage/backup/dump/`. The newest night also goes offsite | Nightly 02:30 |
+| All 14 guests (VMs 100-102, LXCs 103-113) | Proxmox job `nightly-guests`: vzdump, snapshot mode, zstd | Proxmox storage `backup` = `/mnt/storage/backup/dump/`. The newest night also goes offsite | Nightly 02:30 |
+| Immich photos (phone uploads) | Originals, profile pictures and Immich's own nightly database dump (02:00, keeps 14) in `/mnt/pool/photos/immich`. Thumbnails and encoded video are skipped (Immich rebuilds them). See [Photos (Immich)](media.md#photos-immich) | Pool (one copy), and offsite | Offsite nightly |
 | Photo archive | Third copy on the P50 (`/mnt/slow/archive`, on the WD disk). Master is `D:\Archive` on RD-G16, second copy on the T7. See [Storage and archive](storage.md) | P50, offsite, and Backblaze from RD-G16 | Offsite nightly |
 | Archive records (drive consolidation manifests) | One-off copy, refreshed by hand | `/mnt/storage/backup/hdd-archive-records/`, and offsite | Nightly offsite |
 | Offsite copy | Backrest (restic over rclone, encrypted FTP) to the HostBrr box. See [Offsite copy](#offsite-copy) | HostBrr `ftpus1.hostypanel.com`, repo `p50-restic` | Nightly 03:00 and 03:30 |
@@ -40,7 +41,7 @@ A restic repository on a 4 TB HostBrr storage box, run and managed by **Backrest
 | Box | HostBrr storage, DirectAdmin account `rhausbac` on `ftpus1.hostypanel.com`, FTPS port 21. Web panel on port 2222 |
 | Repo | `rclone:hostbrr:p50-restic` (restic repo format 2, compressed). About 1.2 TB of 4 TB used after the first upload |
 | Plan `dumps` | Backrest, nightly 03:00. Newest night of vzdumps only, keeps the last 7 |
-| Plan `files` | Backrest, nightly 03:30. `/mnt/slow/archive`, `/mnt/storage/backup/roon`, `host`, `caddy-ca`, `hdd-archive-records`. Keeps 7 daily, 4 weekly, 12 monthly |
+| Plan `files` | Backrest, nightly 03:30. `/mnt/slow/archive`, `/mnt/storage/backup/roon`, `host`, `caddy-ca`, `hdd-archive-records`, and Immich's `/mnt/pool/photos/immich/library`, `upload`, `profile`, `backups` (not `thumbs` or `encoded-video`). Keeps 7 daily, 4 weekly, 12 monthly |
 | Prune | Backrest, Sundays 06:00 (when more than 10% of the data is unused) |
 | Check | Backrest, Sundays 12:00, re-downloads 25% of the data at random. This matters because the P50 has had RAM bit flips |
 | Settings | `/root/.config/restic/env` (no secrets; copy in `host/restic-env.example`) for restic by hand: repo, password file, cache `/var/cache/restic`, 8 connections, `RCLONE_BIND=0.0.0.0`. Backrest has the same values in its repo settings |
@@ -70,7 +71,7 @@ The tile shows **stale** if there has been no good `files` run for 36 hours, and
 | restic | The system restic 0.18.0 (`BACKREST_RESTIC_COMMAND=/usr/bin/restic`). Backrest 1.14.1 asks for 0.19.1 and logs a warning; it works |
 | Repo | `hostbrr` = `rclone:hostbrr:p50-restic`, password file and rclone settings as in the env file, idle I/O and low CPU priority |
 | Plan `dumps` | `/mnt/storage/backup/offsite-dumps`. A start hook (`/usr/local/sbin/rhaus-offsite-dumps-stage.sh`) waits for vzdump, then hardlinks the newest night of guest backups into that folder (no extra space while the originals exist; one night's worth stays until the next run) |
-| Plan `files` | The archive and the small backup folders, with `--ignore-inode` |
+| Plan `files` | The archive, the small backup folders and the Immich photos, with `--ignore-inode` |
 | Hooks | After each plan's backup, `/usr/local/sbin/rhaus-offsite-backrest-hook.sh` updates the dashboard tile and the run history |
 | Tags | Backrest only manages snapshots tagged `plan:<id>` and `created-by:p50`. The first upload's snapshots got those tags at the switch-over, so retention and the parent snapshot carry on from them |
 
@@ -131,6 +132,7 @@ Sizes as measured on 2026-11-29.
 | 106 radarr | `/var/lib/radarr` | 20 MB |
 | 107 sonarr | `/var/lib/sonarr` | 70 MB |
 | 112 lidarr | `/var/lib/lidarr` | small |
+| 113 immich | `/opt/immich` (`.env`, compose file, Postgres). Photos are on the pool, see [Photos (Immich)](media.md#photos-immich) | new |
 | 108 jellyfin | `/var/lib/jellyfin`, `/etc/jellyfin` | 302 MB |
 | 109 recyclarr | `/root/.config/recyclarr` | 78 MB |
 | 110 rhaus | `/opt/rhaus` (git), `/opt/rhaus/secrets.env`, and the HTTPS CA in `/opt/rhaus/caddy/data` (not in git) | small |
@@ -151,7 +153,7 @@ If the WD disk is lost too, first get the newest guest backups and host config f
    ```
 4. **Read the last host inventory** (`/mnt/storage/backup/host/p50-inventory-<date>.txt`). It lists every guest's config and the disk layout.
 5. **Restore host config** from `p50-config-<date>.tar.gz`. Extract to a temp folder and compare rather than overwrite: `/etc/network/interfaces`, apt sources (no-subscription and Tailscale repos), `/etc/fstab`, `/usr/local/sbin`, `/etc/systemd/system`. Don't copy `/etc/pve` back wholesale. Restoring the guests recreates their configs.
-6. **Restore the guests** from Datacenter > `backup`, or with `qmrestore` and `pct restore`. Do 100 Home Assistant, 101 Roon and 102 musicworker first, then 103 to 112. Start 111 first if the Pi is also down, so the network has DNS.
+6. **Restore the guests** from Datacenter > `backup`, or with `qmrestore` and `pct restore`. Do 100 Home Assistant, 101 Roon and 102 musicworker first, then 103 to 113. Start 111 first if the Pi is also down, so the network has DNS.
 7. **Music share.** Roon and musicworker get the music from the P50 over NFS. Reinstall `nfs-kernel-server`, the `/srv/pool-nfs` fstab line and `/etc/exports` (see [Storage pool design](storage-pool.md#music-and-the-nfs-view-2026-11-30)). VM 101 has no USB passthrough any more. The same `/etc/exports` has a second line for `/mnt/storage/backup/roon` (Roon backups), and VM 101's fstab mounts it at `/mnt/music/Roon Database Backups` (see [Music](music.md#roon-backups)).
 8. **Reinstall Tailscale** on the host (`tailscale up`) and approve it in the Tailscale admin console.
 9. **Check IP reservations** in the eero app. Restored guests keep their MAC addresses, so they get the same IPs back.
@@ -193,6 +195,7 @@ The backup Pi-hole (LXC 111) is in the nightly guest backup. Restoring it is rar
 
     | Date | Change |
     | --- | --- |
+    | 2026-12-11 | LXC 113 immich joins the nightly vzdump. Immich originals, profile pictures and database dumps added to Backrest plan `files` |
     | 2026-12-09 | First offsite upload finished (46.5 h). Switched the nightly offsite backup from the script to Backrest |
     | 2026-12-07 | Offsite copy to a HostBrr storage box with restic (archive, Roon backups, host config, CA, records, newest guest backups). Weekly check. Offsite backup tile. Backblaze Computer Backup on RD-G16 |
     | 2026-12-02 | Roon backups moved to their own NFS share |

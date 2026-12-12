@@ -1,14 +1,14 @@
 # Server (live)
 
 !!! info "Generated"
-    This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-12-11 05:34 EST**. Edits here are overwritten; put notes in the other pages.
+    This page is rebuilt every night by `scripts/refresh.py` from the live systems. Last refresh: **2026-12-11 21:08 EST**. Edits here are overwritten; put notes in the other pages.
 
-**P50** runs Proxmox VE 9.3.1 (kernel 7.0.14-30-pve), up 2d 8h. RAM 18.8 GB of 62.6 GB used, CPU 6%, load 0.75 0.70 0.75. 13 guests, 13 running.
+**P50** runs Proxmox VE 9.3.1 (kernel 7.0.14-30-pve), up 3d 0h. RAM 20.6 GB of 62.6 GB used, CPU 7%, load 0.66 1.05 1.95. 14 guests, 14 running.
 
 
 ## Needs attention
 
-Nothing right now.
+- **SSD tier fast1 is 87% full**: the mover brings it to 60% at 5 AM
 
 The same list is on the dashboard's Needs attention tile, updated every 15 minutes. Thresholds are at the top of `scripts/status.py`.
 
@@ -16,35 +16,36 @@ The same list is on the dashboard's Needs attention tile, updated every 15 minut
 
 | ID | Name | Type | Status | IP | Cores | RAM | Disk | Uptime | On boot | Startup |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 100 | homeassistant | VM | running | 192.168.4.15 | 4 | 8.0 GB | 32.0 GB | 2d 8h | yes |  |
-| 101 | roon | VM | running | 192.168.4.20 | 4 | 8.0 GB | 96.0 GB | 2d 8h | yes | order=1,up=60 |
-| 102 | musicworker | VM | running | 192.168.4.21 | 2 | 4.0 GB | 64.0 GB | 2d 8h | yes | order=2 |
-| 103 | shelflights | LXC | running | 192.168.4.51 (static) | 1 | 0.2 GB | 1.9 GB | 2d 8h | yes |  |
-| 104 | sabnzbd | LXC | running | 192.168.4.39 | 2 | 4.0 GB | 4.8 GB | 2d 8h | yes |  |
-| 105 | prowlarr | LXC | running | 192.168.4.27 | 2 | 1.0 GB | 3.9 GB | 2d 8h | yes |  |
-| 106 | radarr | LXC | running | 192.168.4.29 | 2 | 1.0 GB | 3.9 GB | 2d 8h | yes |  |
-| 107 | sonarr | LXC | running | 192.168.4.38 | 2 | 1.0 GB | 3.9 GB | 2d 8h | yes |  |
-| 108 | jellyfin | LXC | running | 192.168.4.40 | 2 | 2.0 GB | 15.6 GB | 2d 8h | yes |  |
-| 109 | recyclarr | LXC | running | 192.168.4.41 | 1 | 0.5 GB | 1.9 GB | 2d 8h | yes |  |
-| 110 | rhaus | LXC | running | 192.168.4.42 | 1 | 1.0 GB | 7.8 GB | 2d 8h | yes | order=9,up=10 |
-| 111 | pihole-backup | LXC | running | 192.168.4.49 (static) | 1 | 0.5 GB | 3.9 GB | 2d 8h | yes | order=1 |
-| 112 | lidarr | LXC | running | 192.168.4.59 (static) | 2 | 1.0 GB | 5.8 GB | 2d 8h | yes |  |
+| 100 | homeassistant | VM | running | 192.168.4.15 | 4 | 8.0 GB | 32.0 GB | 3d 0h | yes |  |
+| 101 | roon | VM | running | 192.168.4.20 | 4 | 8.0 GB | 96.0 GB | 3d 0h | yes | order=1,up=60 |
+| 102 | musicworker | VM | running | 192.168.4.21 | 2 | 4.0 GB | 64.0 GB | 3d 0h | yes | order=2 |
+| 103 | shelflights | LXC | running | 192.168.4.51 (static) | 1 | 0.2 GB | 1.9 GB | 3d 0h | yes |  |
+| 104 | sabnzbd | LXC | running | 192.168.4.39 | 2 | 4.0 GB | 4.8 GB | 3d 0h | yes |  |
+| 105 | prowlarr | LXC | running | 192.168.4.27 | 2 | 1.0 GB | 3.9 GB | 3d 0h | yes |  |
+| 106 | radarr | LXC | running | 192.168.4.29 | 2 | 1.0 GB | 3.9 GB | 3d 0h | yes |  |
+| 107 | sonarr | LXC | running | 192.168.4.38 | 2 | 1.0 GB | 3.9 GB | 3d 0h | yes |  |
+| 108 | jellyfin | LXC | running | 192.168.4.40 | 2 | 2.0 GB | 15.6 GB | 3d 0h | yes |  |
+| 109 | recyclarr | LXC | running | 192.168.4.41 | 1 | 0.5 GB | 1.9 GB | 3d 0h | yes |  |
+| 110 | rhaus | LXC | running | 192.168.4.42 | 1 | 1.0 GB | 7.8 GB | 3d 0h | yes | order=9,up=10 |
+| 111 | pihole-backup | LXC | running | 192.168.4.49 (static) | 1 | 0.5 GB | 3.9 GB | 3d 0h | yes | order=1 |
+| 112 | lidarr | LXC | running | 192.168.4.59 (static) | 2 | 1.0 GB | 5.8 GB | 3d 0h | yes |  |
+| 113 | immich | LXC | running | 192.168.4.100 (static) | 4 | 8.0 GB | 46.9 GB | 0h | yes |  |
 
 ## Storage
 
 | Storage | Type | Used | Total | Use |
 | --- | --- | --- | --- | --- |
-| local | dir | 26.4 GB | 93.9 GB | 28% |
 | backup | dir | 2729.1 GB | 3666.4 GB | 74% |
-| local-lvm | lvmthin | 95.8 GB | 347.9 GB | 28% |
+| local | dir | 26.4 GB | 93.9 GB | 28% |
+| local-lvm | lvmthin | 103.1 GB | 347.9 GB | 30% |
 
 ## Storage pool
 
 | Branch | Path | Used | Free | Use |
 | --- | --- | --- | --- | --- |
-| Pool (all branches) | /mnt/pool | 4756.0 GB | 20288.9 GB | 19% |
-| Hard-drive tier | /mnt/slow | 4196.7 GB | 19922.4 GB | 18% |
-| SSD tier `fast1` | /mnt/disks/fast1 | 271.2 GB | 186.1 GB | 60% |
+| Pool (all branches) | /mnt/pool | 5376.5 GB | 19668.4 GB | 22% |
+| Hard-drive tier | /mnt/slow | 4612.5 GB | 19506.6 GB | 20% |
+| SSD tier `fast1` | /mnt/disks/fast1 | 394.3 GB | 63.1 GB | 87% |
 | SSD tier `fast3` | /mnt/disks/fast3 | 282.3 GB | 175.1 GB | 62% |
 
 Mover last run: **2026-12-11 05:01**, OK. moved 318 files from /mnt/disks/scratch/pool;    now 62% used;    now 60% used
@@ -92,12 +93,12 @@ Last backup run: **2026-12-11 02:40**, OK.
 
 - Host config: 2026-12-11 02:15
 - Pi-hole export (Sundays): 2026-12-06 02:15
-- Home Assistant (its own daily backup): 4 h ago
+- Home Assistant (its own daily backup): 19 h ago
 - Backup disk: 2729.1 GB used, 937.3 GB free
 
 ### Offsite backup
 
-Status: **uploading (Backrest)**. Last good run: Thu 10 Dec 5:13 AM, 1.25 TB stored. Box used: 1.25 / 4 TB (31%). Speed (7-run average): 4.9 MB/s over 3 uploads. Snapshots: 6. Setup and how to manage it: [Offsite copy](../backup-rebuild.md#offsite-copy).
+Status: **idle**. Last good run: Fri 11 Dec 5:50 AM, 1.30 TB stored. Box used: 1.30 / 4 TB (33%). Speed (7-run average): 5.0 MB/s over 4 uploads. Snapshots: 8. Setup and how to manage it: [Offsite copy](../backup-rebuild.md#offsite-copy).
 
 #### Offsite backup runs
 
@@ -105,6 +106,8 @@ Last 30 runs, newest first. Plan all is a run of the nightly script (dumps and f
 
 | Started | Plan | Duration | Uploaded | Avg speed | Files new or changed | Result |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-11 05:48 | files | 0h 01m | 0.0 GB | 0.3 MB/s | 63 | ok |
+| 2026-12-11 03:00 | dumps | 2h 48m | 49.1 GB | 5.2 MB/s | 39 | ok |
 | 2026-12-10 05:11 | files | 0h 01m | 0.1 GB | 0.7 MB/s | 119 | ok |
 | 2026-12-10 03:00 | dumps | 2h 11m | 49.6 GB | 6.8 MB/s | 39 | ok |
 | 2026-12-08 21:14 | all | 10h 25m | 41.5 GB | 1.2 MB/s | 332220 | ok |
